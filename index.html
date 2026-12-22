@@ -94,14 +94,14 @@ button,select{font:inherit;color:inherit;touch-action:manipulation}
 #evl .crow .ed{min-height:46px;padding:0 12px;display:flex;align-items:center;font-size:13px;color:var(--dim)}
 #evl i.cust,#myl i.cust{border-radius:50%;transform:none;border:2px solid #fff}
 .lab.cust{font-size:11px;font-weight:500;border-color:var(--c)}
-#cedWrap,#synWrap{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:calc(12px + var(--st)) calc(12px + var(--sr)) calc(12px + var(--sb)) calc(12px + var(--sl))}
-#cedWrap[hidden],#synWrap[hidden]{display:none}
-#cedF,#synF{width:min(100%,440px);max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px;display:grid;gap:12px;background:rgba(12,16,28,.94)}
-#cedF h2,#synF h2{margin:0;font-size:19px;font-weight:600}
-#cedF label.f,#synF label.f{display:grid;gap:5px;font-size:13px;color:var(--dim)}
-#cedF input:not([type=radio]):not([type=checkbox]),#cedF textarea,#synF input:not([type=radio]):not([type=checkbox]),#synF textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;color-scheme:dark;user-select:text;-webkit-user-select:text}
-#cedF textarea,#synF textarea{resize:vertical;min-height:72px}
-#cedF input:focus-visible,#cedF textarea:focus-visible,#synF input:focus-visible,#synF textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+#cedWrap,#synWrap,#plWrap{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:calc(12px + var(--st)) calc(12px + var(--sr)) calc(12px + var(--sb)) calc(12px + var(--sl))}
+#cedWrap[hidden],#synWrap[hidden],#plWrap[hidden]{display:none}
+#cedF,#synF,#plF{width:min(100%,440px);max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px;display:grid;gap:12px;background:rgba(12,16,28,.94)}
+#cedF h2,#synF h2,#plF h2{margin:0;font-size:19px;font-weight:600}
+#cedF label.f,#synF label.f,#plF label.f{display:grid;gap:5px;font-size:13px;color:var(--dim)}
+#cedF input:not([type=radio]):not([type=checkbox]),#cedF textarea,#synF input:not([type=radio]):not([type=checkbox]),#synF textarea,#plF input:not([type=radio]):not([type=checkbox]),#plF textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;color-scheme:dark;user-select:text;-webkit-user-select:text}
+#cedF textarea,#synF textarea,#plF textarea{resize:vertical;min-height:72px}
+#cedF input:focus-visible,#cedF textarea:focus-visible,#synF input:focus-visible,#synF textarea:focus-visible,#plF input:focus-visible,#plF textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .row2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px}
 .cats{display:flex;flex-wrap:wrap;gap:6px;border:0;margin:0;padding:0}
 .cats legend{font-size:13px;color:var(--dim);margin-bottom:5px;padding:0}
@@ -123,6 +123,22 @@ button,select{font:inherit;color:inherit;touch-action:manipulation}
 #myl:empty{display:none}
 .smL{display:none}
 @media(max-height:620px) and (min-width:640px) and (max-width:900px){#yr button{display:none}#yr{margin-left:0}#bMine .lgL{display:none}#bMine .smL{display:inline}}
+#spot{display:flex;flex-wrap:wrap;align-items:center;column-gap:7px;row-gap:1px;width:100%;margin:5px 0 0;padding:2px 0;border:0;background:none;color:var(--dim);font:inherit;font-size:13px;text-align:left;cursor:pointer;min-height:26px;font-variant-numeric:tabular-nums}
+#spot b{color:var(--ink);font-weight:500;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#spot svg{width:14px;height:14px;fill:currentColor;flex:none;vertical-align:-2px}#spot .sr{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+#spot:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+body.celeb #spot{display:none}
+.mdot{position:absolute;top:8px;width:6px;height:6px;border-radius:50%;transform:translateX(-50%);pointer-events:none;box-sizing:border-box}
+.mdot.full{background:#eef2ff;box-shadow:0 0 5px rgba(220,230,255,.9)}
+.mdot.new{border:1.5px solid rgba(190,202,230,.7)}
+.pin.ecl::after{width:11px;height:11px;border-radius:50%;transform:none;background:#04060c;border:2px solid var(--c);box-shadow:0 0 8px var(--c),inset -3px 0 0 var(--c)}
+#evl i.moon{border-radius:50%;transform:none;box-shadow:0 0 6px var(--c)}
+#evl i.ecl{border-radius:50%;transform:none;background:#04060c!important;border:2px solid var(--c);box-shadow:inset -4px 0 0 var(--c)}
+#moonNote{margin:-2px 0 6px;font-size:12px;color:var(--dim);flex:none}#moonNote:empty{display:none}
+#plList{display:grid;gap:5px;max-height:min(40vh,300px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#plList button{display:flex;align-items:baseline;gap:8px;text-align:left;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);min-height:44px;cursor:pointer;font-size:15px}
+#plList button.on{border-color:#ffd66b}#plList small{color:var(--dim);font-size:12px}
+#plList:empty{display:none}#plF .acts{flex-wrap:wrap}#plMsg:empty{display:none}
 #sync{display:flex;align-items:center;gap:10px;flex:none;margin:0 0 6px;padding:7px 8px 7px 11px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04)}
 #sync[hidden]{display:none}
 #syncTxt{flex:1;min-width:0;font-size:13px;line-height:1.3}#syncTxt b{font-weight:600}#syncTxt small{display:block;font-size:12px;color:var(--dim)}
@@ -190,6 +206,7 @@ body.celeb #next{flex-basis:100%;margin-top:0;font-size:13px}
     <h1><span class="ttl">Solstices and equinoxes</span><span id="mode" class="live">Live</span></h1>
     <div id="time">&nbsp;</div>
     <div class="dz"><span id="date">&nbsp;</span><span id="zone"></span></div>
+    <button id="spot" type="button"></button>
     <div id="next"></div>
     <div id="sub"></div>
   </div>
@@ -204,6 +221,8 @@ body.celeb #next{flex-basis:100%;margin-top:0;font-size:13px}
     <label class="sw"><input type="checkbox" id="xqOn" checked><span></span>Show cross-quarter days</label>
     <label class="sw"><input type="checkbox" id="leapOn" checked><span></span>Show leap day</label>
     <p id="leapNote"></p>
+    <label class="sw"><input type="checkbox" id="moonOn" checked><span></span>Show the Moon and eclipses</label>
+    <p id="moonNote"></p>
     <div id="evl"></div>
   </div>
 <div class="glass" id="mine" role="region" aria-labelledby="mineH">
@@ -212,6 +231,16 @@ body.celeb #next{flex-basis:100%;margin-top:0;font-size:13px}
     <p id="myEmpty"></p>
     <div id="myl"></div>
   </div>
+<div id="plWrap" hidden>
+<form class="glass" id="plF" novalidate role="dialog" aria-modal="true" aria-labelledby="plH">
+  <h2 id="plH">Your spot on Earth</h2>
+  <p class="fine">Pick a city to see sunrise, sunset and hours of daylight for the date shown, with a pin on the globe. Your choice stays in this browser.</p>
+  <label class="f">City<input id="plQ" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Search cities" enterkeyhint="search"></label>
+  <div id="plList"></div>
+  <p class="fine" id="plMsg" aria-live="polite"></p>
+  <div class="acts"><button type="button" class="btn" id="plGeo">Use my location</button><button type="button" class="btn dan" id="plDel" hidden>Remove</button><span class="sp"></span><button type="button" class="btn" id="plCancel">Done</button></div>
+</form>
+</div>
 <div id="cedWrap" hidden>
 <form class="glass" id="cedF" novalidate role="dialog" aria-modal="true" aria-labelledby="cedH">
   <h2 id="cedH">Add your own event</h2>
@@ -291,7 +320,70 @@ function sunLon(ms){ // apparent geocentric ecliptic longitude of the sun, degre
   return {lon:((lam%360)+360)%360,R};}
 function gmst(ms){const jd=msToJd(ms),T=(jd-2451545)/36525;
   const th=280.46061837+360.98564736629*(jd-2451545)+0.000387933*T*T-T**3/38710000;return ((th%360)+360)%360;}
-if(typeof module!=='undefined')module.exports={eventUTC,sunLon,gmst,deltaT};
+
+// ---- Moon phases (Meeus ch. 49) and eclipses (Meeus ch. 54) ----
+const sn=x=>Math.sin(x*D2R),cs=x=>Math.cos(x*D2R);
+function moonArgs(k){const T=k/1236.85;
+  return {T,E:1-0.002516*T-0.0000074*T*T,
+   M:2.5534+29.10535670*k-0.0000014*T*T-0.00000011*T**3,
+   Mp:201.5643+385.81693528*k+0.0107582*T*T+0.00001238*T**3-0.000000058*T**4,
+   F:160.7108+390.67050284*k-0.0016118*T*T-0.00000227*T**3+0.000000011*T**4,
+   Om:124.7746-1.56375588*k+0.0020672*T*T+0.00000215*T**3,
+   jde:2451550.09766+29.530588861*k+0.00015437*T*T-0.000000150*T**3+0.00000000073*T**4};}
+const AC=[[299.77,0.107408,0.000325],[251.88,0.016321,0.000165],[251.83,26.651886,0.000164],[349.42,36.412478,0.000126],[84.66,18.206239,0.000110],[141.74,53.303771,0.000062],[207.14,2.453732,0.000060],[154.84,7.306860,0.000056],[34.52,27.261239,0.000047],[207.19,0.121824,0.000042],[291.34,1.844379,0.000040],[161.72,24.198154,0.000037],[239.56,25.513099,0.000035],[331.55,3.592518,0.000023]];
+// phase q: 0 new, 1 first quarter, 2 full, 3 last quarter; k integer count of new moons from 2000
+function phaseJDE(kk,q){const k=kk+q/4,{T,E,M,Mp,F,Om,jde}=moonArgs(k);let c;
+  if(q===0||q===2){const a=q===0?[-0.40720,0.17241,0.01608,0.01039,0.00739,-0.00514,0.00208]:[-0.40614,0.17302,0.01614,0.01043,0.00734,-0.00515,0.00209];
+   c=a[0]*sn(Mp)+a[1]*E*sn(M)+a[2]*sn(2*Mp)+a[3]*sn(2*F)+a[4]*E*sn(Mp-M)+a[5]*E*sn(Mp+M)+a[6]*E*E*sn(2*M)
+    -0.00111*sn(Mp-2*F)-0.00057*sn(Mp+2*F)+0.00056*E*sn(2*Mp+M)-0.00042*sn(3*Mp)+0.00042*E*sn(M+2*F)+0.00038*E*sn(M-2*F)-0.00024*E*sn(2*Mp-M)
+    -0.00017*sn(Om)-0.00007*sn(Mp+2*M)+0.00004*sn(2*Mp-2*F)+0.00004*sn(3*M)+0.00003*sn(Mp+M-2*F)+0.00003*sn(2*Mp+2*F)-0.00003*sn(Mp+M+2*F)+0.00003*sn(Mp-M+2*F)-0.00002*sn(Mp-M-2*F)-0.00002*sn(3*Mp+M)+0.00002*sn(4*Mp);}
+  else{c=-0.62801*sn(Mp)+0.17172*E*sn(M)-0.01183*E*sn(Mp+M)+0.00862*sn(2*Mp)+0.00804*sn(2*F)+0.00454*E*sn(Mp-M)+0.00204*E*E*sn(2*M)-0.00180*sn(Mp-2*F)-0.00070*sn(Mp+2*F)
+    -0.00040*sn(3*Mp)-0.00034*E*sn(2*Mp-M)+0.00032*E*sn(M+2*F)+0.00032*E*sn(M-2*F)-0.00028*E*E*sn(Mp+2*M)+0.00027*E*sn(2*M)-0.00017*sn(Om)-0.00005*sn(Mp-M-2*F)
+    +0.00004*sn(2*Mp+2*F)-0.00004*sn(Mp+M+2*F)+0.00004*sn(Mp-2*M)+0.00003*sn(Mp+M-2*F)+0.00003*sn(3*M)+0.00002*sn(2*Mp-2*F)+0.00002*sn(Mp-M+2*F)-0.00002*sn(3*Mp+M);
+   const W=0.00306-0.00038*E*cs(M)+0.00026*cs(Mp)-0.00002*cs(Mp-M)+0.00002*cs(Mp+M)+0.00002*cs(2*F);c+=q===1?W:-W;}
+  let add=0;AC.forEach((a,i)=>{add+=a[2]*sn(a[0]+a[1]*k-(i===0?0.009173*T*T:0));});
+  return jde+c+add;}
+function jdeToMs(jde){const ms=jdToMs(jde),y=new Date(ms).getUTCFullYear();return ms-deltaT(y)*1000;}
+// eclipse at new moon (solar) or full moon (lunar), or null
+function eclipseAt(kk,lunar){const k=kk+(lunar?0.5:0),{T,E,M,Mp,F,Om,jde}=moonArgs(k);
+  if(Math.abs(sn(F))>0.36)return null;
+  const F1=F-0.02665*sn(Om),A1=299.77+0.107408*k-0.009173*T*T;
+  let c=(lunar?-0.4065*sn(Mp)+0.1727*E*sn(M):-0.4075*sn(Mp)+0.1721*E*sn(M))+0.0161*sn(2*Mp)-0.0097*sn(2*F1)+0.0073*E*sn(Mp-M)-0.0050*E*sn(Mp+M)-0.0023*sn(Mp-2*F1)
+   +0.0021*E*sn(2*M)+0.0012*sn(Mp+2*F1)+0.0006*E*sn(2*Mp+M)-0.0004*sn(3*Mp)-0.0003*E*sn(M+2*F1)+0.0003*sn(A1)-0.0002*E*sn(M-2*F1)-0.0002*E*sn(2*Mp-M)-0.0002*sn(Om);
+  const P=0.2070*E*sn(M)+0.0024*E*sn(2*M)-0.0392*sn(Mp)+0.0116*sn(2*Mp)-0.0073*E*sn(Mp+M)+0.0067*E*sn(Mp-M)+0.0118*sn(2*F1);
+  const Q=5.2207-0.0048*E*cs(M)+0.0020*E*cs(2*M)-0.3299*cs(Mp)-0.0060*E*cs(Mp+M)+0.0041*E*cs(Mp-M);
+  const W=Math.abs(cs(F1)),g=(P*cs(F1)+Q*sn(F1))*(1-0.0048*W),u=0.0059+0.0046*E*cs(M)-0.0182*cs(Mp)+0.0004*cs(2*Mp)-0.0005*cs(M+Mp),ag=Math.abs(g);
+  const t=jdeToMs(jde+c);
+  if(!lunar){if(ag>1.5433+u)return null;let type;
+    if(ag<0.9972){if(u<0)type='total';else if(u>0.0047)type='annular';else type=u<0.00464*Math.sqrt(1-g*g)?'hybrid':'annular';}
+    else if(ag<1.0260)type=u<0?'total':'annular'; // non-central: edge of the path grazes the poles
+    else type='partial';
+    return {t,lunar:false,type,gamma:g,mag:type==='partial'?(1.5433+u-ag)/(0.5461+2*u):null};}
+  const pen=(1.5573+u-ag)/0.5450,umb=(1.0128-u-ag)/0.5450;if(pen<0)return null;
+  return {t,lunar:true,type:umb>=1?'total':umb>0?'partial':'penumbral',gamma:g,mag:umb>0?umb:pen};}
+// all new/quarter/full moons and eclipses whose times fall in [a,b)
+function moonEventsBetween(a,b){const out=[],y=new Date(a).getUTCFullYear()+new Date(a).getUTCMonth()/12;
+  let k=Math.floor((y-2000)*12.3685)-2;
+  for(;;k++){if(jdeToMs(phaseJDE(k,0))>=b)break;
+   for(let q=0;q<4;q++){const t=jdeToMs(phaseJDE(k,q));if(t>=a&&t<b)out.push({q,t,k});}
+   for(const lun of [false,true]){const e=eclipseAt(k,lun);if(e&&e.t>=a&&e.t<b)out.push({ecl:e,t:e.t,k});}}
+  return out.sort((p,q)=>p.t-q.t);}
+// ---- sunrise and sunset ----
+const OBL=23.4392911;
+function sunRaDec(ms){const l=sunLon(ms).lon,T=(msToJd(ms)-2451545)/36525,e=OBL-0.0130042*T;
+  return {ra:((Math.atan2(cs(e)*sn(l),cs(l))/D2R)+360)%360,dec:Math.asin(sn(e)*sn(l))/D2R};}
+function sunAlt(ms,lat,lon){const {ra,dec}=sunRaDec(ms),H=gmst(ms)+lon-ra;return Math.asin(sn(lat)*sn(dec)+cs(lat)*cs(dec)*cs(H))/D2R;}
+// sunrise, sunset and day length around a local noon guess (ms); h0 = -0.833 deg
+function sunTimes(noonGuess,lat,lon){const DAYMS=864e5,wrap=x=>((x+540)%360)-180;let tr=noonGuess;
+  for(let i=0;i<3;i++){const {ra}=sunRaDec(tr);tr-=wrap(gmst(tr)+lon-ra)/360.98564736629*DAYMS;}
+  const ev=sign=>{let t=tr;for(let i=0;i<4;i++){const {dec}=sunRaDec(t),c=(sn(-0.833)-sn(lat)*sn(dec))/(cs(lat)*cs(dec));
+     if(c>1)return 'down';if(c<-1)return 'up';const H0=Math.acos(c)/D2R,{ra}=sunRaDec(t);const H=wrap(gmst(t)+lon-ra);t-= (H-sign*H0)/360.98564736629*DAYMS;}return t;};
+  const rise=ev(-1),set=ev(1);
+  if(rise==='down'||set==='down')return {polar:'night',noon:tr};
+  if(rise==='up'||set==='up')return {polar:'day',noon:tr};
+  return {rise,set,noon:tr,len:set-rise};}
+
+if(typeof module!=='undefined')module.exports={eventUTC,sunLon,gmst,deltaT,phaseJDE,jdeToMs,eclipseAt,moonEventsBetween,sunTimes,sunAlt,sunRaDec};
 
 </script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
@@ -321,6 +413,202 @@ const XQ=[
 function solveLon(y,q){let t=Date.UTC(y,q.m,q.d,12);for(let i=0;i<6;i++){let d=q.lon-sunLon(t).lon;d=((d+540)%360)-180;t+=d/360*365.2422*DAY;if(Math.abs(d)<1e-6)break;}return t;}
 const xqCache={};
 function xqEvents(y){return xqCache[y]||(xqCache[y]=XQ.map((q,i)=>({...q,k:4+i,y,t:solveLon(y,q),minor:true,kind:'Cross-quarter day'})));}
+/* ---------- the Moon and eclipses ---------- */
+const MOONNAMES=['Wolf Moon','Snow Moon','Worm Moon','Pink Moon','Flower Moon','Strawberry Moon','Buck Moon','Sturgeon Moon','Corn Moon',"Hunter's Moon",'Beaver Moon','Cold Moon'];
+const ECLTXT={
+ 'solar total':'The Moon fully covers the Sun along a narrow path on Earth, and day turns to twilight there. A wider area sees a partial eclipse.',
+ 'solar annular':'The Moon is a little too far away to cover the Sun, leaving a ring of fire along a narrow path. A wider area sees a partial eclipse.',
+ 'solar hybrid':'Total along part of its path and a ring of fire along the rest.',
+ 'solar partial':'The Moon covers part of the Sun, seen from part of the Earth.',
+ 'lunar total':"Earth's shadow covers the whole Moon and turns it a deep red. Anyone on the night side can see it.",
+ 'lunar partial':"Earth's dark shadow covers part of the Moon. Anyone on the night side can see it.",
+ 'lunar penumbral':"The Moon slips through Earth's faint outer shadow and dims slightly. It's easy to miss."};
+const moonCache={};
+function moonRaw(y){const k='r'+y;return moonCache[k]||(moonCache[k]=moonEventsBetween(yStart(y)-40*DAY,yEnd(y)+40*DAY));}
+function moonEvents(y){if(moonCache[y])return moonCache[y];const a=yStart(y),b=yEnd(y),raw=moonRaw(y),out=[];
+ const fulls=raw.filter(r=>r.q===2),sep=events(y)[2].t;let harvest=null,best=1e18;
+ for(const f of fulls){const d=Math.abs(f.t-sep);if(d<best){best=d;harvest=f;}}
+ fulls.forEach((f,i)=>{if(f.t<a||f.t>=b)return;const d=new Date(f.t),m=d.getMonth(),pv=fulls[i-1];
+  const blue=pv&&new Date(pv.t).getMonth()===m&&new Date(pv.t).getFullYear()===d.getFullYear();
+  let name=f===harvest?'Harvest Moon':pv&&pv===harvest?"Hunter's Moon":MOONNAMES[m];if(m===8&&f!==harvest)name='Corn Moon';if(blue)name='Blue Moon';
+  out.push({k:'fm'+f.k,y,t:f.t,moon:true,full:true,name,short:name,col:'#e8edfa',fx:'moon',kind:'Full moon',
+   note:blue?'The second full moon in one calendar month, which happens about every two and a half years.':name==='Harvest Moon'?'The full moon closest to the September equinox. Its light once helped farmers bring in the harvest after sunset.':'Its name comes from North American folk tradition for this time of year.'});});
+ for(const r of raw){if(!r.ecl||r.t<a||r.t>=b)continue;const e=r.ecl,key=(e.lunar?'lunar ':'solar ')+e.type;
+  const label=(e.type==='hybrid'?'Hybrid':e.type[0].toUpperCase()+e.type.slice(1))+(e.lunar?' lunar eclipse':' solar eclipse');
+  out.push({k:(e.lunar?'el':'es')+r.k,y,t:r.t,moon:true,ecl:e,name:label,short:label,col:e.lunar?(e.type==='total'?'#ff6a4d':e.type==='partial'?'#ff9a76':'#c8b3c4'):(e.type==='total'?'#ffe27a':'#ffbf5a'),
+   fx:e.lunar?'blood':'solar',kind:e.lunar?'Lunar eclipse':'Solar eclipse',note:ECLTXT[key]});}
+ return moonCache[y]=out.sort((p,q)=>p.t-q.t);}
+function moonDots(y){const a=yStart(y),b=yEnd(y);return moonRaw(y).filter(r=>(r.q===0||r.q===2)&&r.t>=a&&r.t<b);}
+const PHN=['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent'];
+function moonNow(t){const y=yearOf(t),ph=moonRaw(y).filter(r=>r.q!==undefined);let pn=null,nn=null,nf=null;
+ for(const r of ph){if(r.q===0){if(r.t<=t)pn=r;else if(!nn)nn=r;}if(r.q===2&&r.t>t&&!nf)nf=r;}
+ if(!pn||!nn)return '';const f=(t-pn.t)/(nn.t-pn.t),il=Math.round((1-Math.cos(2*Math.PI*f))/2*100);
+ let near=null;for(const r of ph)if(Math.abs(r.t-t)<0.9*DAY)near=r;
+ const name=near?['New moon','First quarter','Full moon','Last quarter'][near.q]:PHN[[1,3,5,7][Math.min(3,Math.floor(f*4))]];
+ return name+', '+il+'% lit'+(nf&&(!near||near.q!==2)?'. Next full moon '+fMoon.format(new Date(nf.t))+'.':'.');}
+const fMoon=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric'});
+function setMoonNote(t){const mn=S.moon?'Moon: '+moonNow(t):'';if($('moonNote').textContent!==mn)$('moonNote').textContent=mn;}
+function lunarVis(e){if(!e.ecl||!e.ecl.lunar||!PLACE)return '';const alt=sunAlt(e.t,PLACE.lat,PLACE.lon);
+ return alt<-1?' The Moon is up in '+PLACE.n+' then.':alt>1?' The Moon is below the horizon in '+PLACE.n+' then.':' The Moon is on the horizon in '+PLACE.n+' then.';}
+
+/* ---------- your spot on Earth ---------- */
+const PLACES=`Los Angeles|USA|34.05|-118.24|America/Los_Angeles
+San Francisco|USA|37.77|-122.42|America/Los_Angeles
+San Diego|USA|32.72|-117.16|America/Los_Angeles
+San Jose|USA|37.34|-121.89|America/Los_Angeles
+Sacramento|USA|38.58|-121.49|America/Los_Angeles
+Seattle|USA|47.61|-122.33|America/Los_Angeles
+Portland|USA|45.52|-122.68|America/Los_Angeles
+Las Vegas|USA|36.17|-115.14|America/Los_Angeles
+Phoenix|USA|33.45|-112.07|America/Phoenix
+Denver|USA|39.74|-104.99|America/Denver
+Salt Lake City|USA|40.76|-111.89|America/Denver
+Albuquerque|USA|35.08|-106.65|America/Denver
+Dallas|USA|32.78|-96.80|America/Chicago
+Houston|USA|29.76|-95.37|America/Chicago
+Austin|USA|30.27|-97.74|America/Chicago
+San Antonio|USA|29.42|-98.49|America/Chicago
+Chicago|USA|41.88|-87.63|America/Chicago
+Minneapolis|USA|44.98|-93.27|America/Chicago
+Kansas City|USA|39.10|-94.58|America/Chicago
+St. Louis|USA|38.63|-90.20|America/Chicago
+New Orleans|USA|29.95|-90.07|America/Chicago
+Nashville|USA|36.16|-86.78|America/Chicago
+Atlanta|USA|33.75|-84.39|America/New_York
+Miami|USA|25.76|-80.19|America/New_York
+Orlando|USA|28.54|-81.38|America/New_York
+Charlotte|USA|35.23|-80.84|America/New_York
+Washington, DC|USA|38.91|-77.04|America/New_York
+Philadelphia|USA|39.95|-75.17|America/New_York
+New York|USA|40.71|-74.01|America/New_York
+Boston|USA|42.36|-71.06|America/New_York
+Detroit|USA|42.33|-83.05|America/Detroit
+Pittsburgh|USA|40.44|-80.00|America/New_York
+Honolulu|USA|21.31|-157.86|Pacific/Honolulu
+Anchorage|USA|61.22|-149.90|America/Anchorage
+Fairbanks|USA|64.84|-147.72|America/Anchorage
+Utqiagvik|USA|71.29|-156.79|America/Anchorage
+Vancouver|Canada|49.28|-123.12|America/Vancouver
+Calgary|Canada|51.05|-114.07|America/Edmonton
+Winnipeg|Canada|49.90|-97.14|America/Winnipeg
+Toronto|Canada|43.65|-79.38|America/Toronto
+Montreal|Canada|45.50|-73.57|America/Toronto
+Halifax|Canada|44.65|-63.57|America/Halifax
+Mexico City|Mexico|19.43|-99.13|America/Mexico_City
+Guadalajara|Mexico|20.67|-103.35|America/Mexico_City
+Cancún|Mexico|21.16|-86.85|America/Cancun
+Havana|Cuba|23.11|-82.37|America/Havana
+San Juan|Puerto Rico|18.47|-66.11|America/Puerto_Rico
+Panama City|Panama|8.98|-79.52|America/Panama
+Bogotá|Colombia|4.71|-74.07|America/Bogota
+Quito|Ecuador|-0.18|-78.47|America/Guayaquil
+Lima|Peru|-12.05|-77.04|America/Lima
+La Paz|Bolivia|-16.50|-68.15|America/La_Paz
+Santiago|Chile|-33.45|-70.67|America/Santiago
+Buenos Aires|Argentina|-34.60|-58.38|America/Argentina/Buenos_Aires
+Ushuaia|Argentina|-54.80|-68.30|America/Argentina/Ushuaia
+Montevideo|Uruguay|-34.90|-56.16|America/Montevideo
+São Paulo|Brazil|-23.55|-46.63|America/Sao_Paulo
+Rio de Janeiro|Brazil|-22.91|-43.17|America/Sao_Paulo
+Manaus|Brazil|-3.12|-60.02|America/Manaus
+Reykjavík|Iceland|64.15|-21.94|Atlantic/Reykjavik
+Dublin|Ireland|53.35|-6.26|Europe/Dublin
+London|UK|51.51|-0.13|Europe/London
+Edinburgh|UK|55.95|-3.19|Europe/London
+Lisbon|Portugal|38.72|-9.14|Europe/Lisbon
+Madrid|Spain|40.42|-3.70|Europe/Madrid
+Barcelona|Spain|41.39|2.17|Europe/Madrid
+Paris|France|48.86|2.35|Europe/Paris
+Brussels|Belgium|50.85|4.35|Europe/Brussels
+Amsterdam|Netherlands|52.37|4.90|Europe/Amsterdam
+Berlin|Germany|52.52|13.40|Europe/Berlin
+Munich|Germany|48.14|11.58|Europe/Berlin
+Zurich|Switzerland|47.38|8.54|Europe/Zurich
+Vienna|Austria|48.21|16.37|Europe/Vienna
+Rome|Italy|41.90|12.50|Europe/Rome
+Milan|Italy|45.46|9.19|Europe/Rome
+Prague|Czechia|50.08|14.44|Europe/Prague
+Warsaw|Poland|52.23|21.01|Europe/Warsaw
+Copenhagen|Denmark|55.68|12.57|Europe/Copenhagen
+Oslo|Norway|59.91|10.75|Europe/Oslo
+Tromsø|Norway|69.65|18.96|Europe/Oslo
+Longyearbyen|Svalbard|78.22|15.65|Arctic/Longyearbyen
+Stockholm|Sweden|59.33|18.07|Europe/Stockholm
+Helsinki|Finland|60.17|24.94|Europe/Helsinki
+Athens|Greece|37.98|23.73|Europe/Athens
+Istanbul|Türkiye|41.01|28.98|Europe/Istanbul
+Kyiv|Ukraine|50.45|30.52|Europe/Kyiv
+Moscow|Russia|55.76|37.62|Europe/Moscow
+Cairo|Egypt|30.04|31.24|Africa/Cairo
+Casablanca|Morocco|33.57|-7.59|Africa/Casablanca
+Lagos|Nigeria|6.52|3.38|Africa/Lagos
+Accra|Ghana|5.60|-0.19|Africa/Accra
+Dakar|Senegal|14.72|-17.47|Africa/Dakar
+Nairobi|Kenya|-1.29|36.82|Africa/Nairobi
+Addis Ababa|Ethiopia|9.03|38.74|Africa/Addis_Ababa
+Kinshasa|DR Congo|-4.44|15.27|Africa/Kinshasa
+Johannesburg|South Africa|-26.20|28.05|Africa/Johannesburg
+Cape Town|South Africa|-33.92|18.42|Africa/Johannesburg
+Dubai|UAE|25.20|55.27|Asia/Dubai
+Riyadh|Saudi Arabia|24.71|46.68|Asia/Riyadh
+Tel Aviv|Israel|32.09|34.78|Asia/Jerusalem
+Tehran|Iran|35.69|51.39|Asia/Tehran
+Karachi|Pakistan|24.86|67.01|Asia/Karachi
+Delhi|India|28.61|77.21|Asia/Kolkata
+Mumbai|India|19.08|72.88|Asia/Kolkata
+Bengaluru|India|12.97|77.59|Asia/Kolkata
+Kolkata|India|22.57|88.36|Asia/Kolkata
+Kathmandu|Nepal|27.72|85.32|Asia/Kathmandu
+Dhaka|Bangladesh|23.81|90.41|Asia/Dhaka
+Colombo|Sri Lanka|6.93|79.86|Asia/Colombo
+Bangkok|Thailand|13.76|100.50|Asia/Bangkok
+Hanoi|Vietnam|21.03|105.85|Asia/Ho_Chi_Minh
+Ho Chi Minh City|Vietnam|10.82|106.63|Asia/Ho_Chi_Minh
+Singapore|Singapore|1.35|103.82|Asia/Singapore
+Kuala Lumpur|Malaysia|3.14|101.69|Asia/Kuala_Lumpur
+Jakarta|Indonesia|-6.21|106.85|Asia/Jakarta
+Bali|Indonesia|-8.65|115.22|Asia/Makassar
+Manila|Philippines|14.60|120.98|Asia/Manila
+Hong Kong|China|22.32|114.17|Asia/Hong_Kong
+Taipei|Taiwan|25.03|121.57|Asia/Taipei
+Shanghai|China|31.23|121.47|Asia/Shanghai
+Beijing|China|39.90|116.41|Asia/Shanghai
+Seoul|South Korea|37.57|126.98|Asia/Seoul
+Tokyo|Japan|35.68|139.69|Asia/Tokyo
+Osaka|Japan|34.69|135.50|Asia/Tokyo
+Sapporo|Japan|43.06|141.35|Asia/Tokyo
+Ulaanbaatar|Mongolia|47.89|106.91|Asia/Ulaanbaatar
+Sydney|Australia|-33.87|151.21|Australia/Sydney
+Melbourne|Australia|-37.81|144.96|Australia/Melbourne
+Brisbane|Australia|-27.47|153.03|Australia/Brisbane
+Perth|Australia|-31.95|115.86|Australia/Perth
+Adelaide|Australia|-34.93|138.60|Australia/Adelaide
+Darwin|Australia|-12.46|130.84|Australia/Darwin
+Hobart|Australia|-42.88|147.33|Australia/Hobart
+Auckland|New Zealand|-36.85|174.76|Pacific/Auckland
+Wellington|New Zealand|-41.29|174.78|Pacific/Auckland
+Suva|Fiji|-18.14|178.44|Pacific/Fiji
+Papeete|French Polynesia|-17.53|-149.57|Pacific/Tahiti
+McMurdo Station|Antarctica|-77.85|166.67|Antarctica/McMurdo`.trim().split('\n').map(l=>{const [n,c,la,lo,z]=l.split('|');return {n,c,lat:+la,lon:+lo,tz:z};});
+function validTz(z){try{new Intl.DateTimeFormat('en',{timeZone:z});return z;}catch(e){return tz||'UTC';}}
+let PLACE=null;try{const p=JSON.parse(localStorage.getItem('place')||'null');if(p&&isFinite(p.lat)&&isFinite(p.lon)&&Math.abs(p.lat)<=90&&typeof p.n==='string')PLACE={n:String(p.n).slice(0,40),c:String(p.c||'').slice(0,40),lat:+p.lat,lon:+p.lon,tz:validTz(p.tz)};}catch(e){}
+const ICPIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
+const ICUP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l4 4h-3v4h-2V8H8zM5 18a7 7 0 0 1 14 0zM2 19h20v2H2z"/></svg>';
+const ICDN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13l-4-4h3V5h2v4h3zM5 18a7 7 0 0 1 14 0zM2 19h20v2H2z"/></svg>';
+const hmin=ms=>{const m=Math.round(ms/6e4);return Math.floor(m/60)+' h '+(m%60)+' min';};
+let spotKey='',spotHTML='',spotLabel='';
+function spotLine(t){if(!PLACE){spotLabel='Add your city for sunrise and sunset';return ICPIN+'<span>Add your city for sunrise and sunset</span>';}
+ const day=new Intl.DateTimeFormat('en-CA',{timeZone:PLACE.tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(t)),key=PLACE.n+'|'+PLACE.lat+'|'+PLACE.lon+'|'+day;
+ if(key===spotKey)return spotHTML;const [y,m,d]=day.split('-').map(Number);
+ const r=sunTimes(Date.UTC(y,m-1,d,12)-PLACE.lon/15*36e5,PLACE.lat,PLACE.lon);
+ const F=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',timeZone:PLACE.tz}),FZ=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',timeZone:PLACE.tz,timeZoneName:'short'});
+ const other=PLACE.tz!==tz;let h=ICPIN+'<b>'+esc(PLACE.n)+'</b>';
+ if(r.polar==='night'){h+='<span>Sun stays down all day</span>';spotLabel=PLACE.n+': the sun stays down all day';}
+ else if(r.polar==='day'){h+='<span>Sun stays up all day</span>';spotLabel=PLACE.n+': the sun stays up all day';}
+ else{h+='<span class="sr">'+ICUP+F.format(r.rise)+'</span><span class="sr">'+ICDN+(other?FZ:F).format(r.set)+'</span><span>'+hmin(r.len)+'</span>';
+  spotLabel=PLACE.n+': sunrise '+F.format(r.rise)+', sunset '+(other?FZ:F).format(r.set)+', '+hmin(r.len)+' of daylight';}
+ spotKey=key;spotHTML=h;return h;}
+function setPlace(p){PLACE=p;try{p?localStorage.setItem('place',JSON.stringify(p)):localStorage.removeItem('place');}catch(e){}spotKey='';setPinPos();updateCard();}
 /* custom events, saved in this browser */
 const CATS={
  birthday:{label:'Birthday',col:'#ff6fae',fx:'party',rep:true,ph:'Mom\'s birthday'},
@@ -348,7 +636,7 @@ const fLeap=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day
 function leapEvents(y){if(!isLeap(y))return [];const n=nextLeap(y+1);
  return [{k:'leap',y,t:new Date(y,1,29,0,0).getTime(),leap:true,name:'Leap day',short:'Leap day',col:LEAPCOL,fx:'leap',kind:'Leap year',
   note:'A year is about 365.2422 days, so an extra day every four years keeps the calendar in step with the seasons. Next one: '+fLeap.format(new Date(n,1,29))+'.'}];}
-function evAll(y){let a=events(y);if(S.xq)a=a.concat(xqEvents(y));if(S.leap)a=a.concat(leapEvents(y));return a.concat(custEvents(y)).sort((p,q)=>p.t-q.t);}
+function evAll(y){let a=events(y);if(S.xq)a=a.concat(xqEvents(y));if(S.leap)a=a.concat(leapEvents(y));if(S.moon)a=a.concat(moonEvents(y));return a.concat(custEvents(y)).sort((p,q)=>p.t-q.t);}
 const yStart=y=>new Date(y,0,1).getTime(), yEnd=y=>new Date(y+1,0,1).getTime();
 const yearOf=t=>new Date(t).getFullYear();
 const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
@@ -358,15 +646,15 @@ const fEv=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'
 const fEvLong=new Intl.DateTimeFormat(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
 const zoneName=t=>{try{return new Intl.DateTimeFormat(undefined,{timeZoneName:'long'}).formatToParts(new Date(t)).find(p=>p.type==='timeZoneName').value}catch(e){return ''}};
 const rMin=t=>Math.round(t/6e4)*6e4;
-function nextEvent(t){for(let y=yearOf(t)-1;y<=yearOf(t)+1;y++)for(const e of evAll(y))if(e.t>t)return e;return null;}
-function prevEvent(t){let p=null;for(let y=yearOf(t)-1;y<=yearOf(t);y++)for(const e of evAll(y))if(e.t<=t)p=e;return p;}
+function nextEvent(t){for(let y=yearOf(t)-1;y<=yearOf(t)+1;y++)for(const e of evAll(y))if(e.t>t&&!e.full)return e;return null;}
+function prevEvent(t){let p=null;for(let y=yearOf(t)-1;y<=yearOf(t);y++)for(const e of evAll(y))if(e.t<=t&&!e.full)p=e;return p;}
 function dur(ms){const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),ss=s%60;
  if(d>=2)return d+' days '+h+' h';if(d===1)return '1 day '+h+' h';if(h)return h+' h '+String(m).padStart(2,'0')+' min '+String(ss).padStart(2,'0')+' s';if(m)return m+' min '+String(ss).padStart(2,'0')+' s';return ss+' s';}
 
 /* ---------- state ---------- */
 const SPEEDS=[{d:1,l:'Day/s'},{d:7,l:'Week/s'},{d:30,l:'Month/s'}];
-const S={t:Date.now(),live:true,playing:false,spd:1,globe:false,xq:true,leap:true};
-try{if(localStorage.getItem('xq')==='0')S.xq=false;if(localStorage.getItem('leap')==='0')S.leap=false;}catch(e){}
+const S={t:Date.now(),live:true,playing:false,spd:1,globe:false,xq:true,leap:true,moon:true};
+try{if(localStorage.getItem('xq')==='0')S.xq=false;if(localStorage.getItem('leap')==='0')S.leap=false;if(localStorage.getItem('moon')==='0')S.moon=false;}catch(e){}
 const clampT=t=>Math.min(Math.max(t,yStart(Y0)),yEnd(Y1)-1000);
 
 /* ---------- three.js scene ---------- */
@@ -457,6 +745,10 @@ const earthMat=new THREE.ShaderMaterial({uniforms:{map:{value:tex},sunDir:sunDir
  float fr=pow(1.0-max(dot(n,v),0.0),3.0);c+=fr*vec3(0.35,0.6,1.0)*(0.15+0.85*smoothstep(-0.3,0.4,d))+fr*glow*vec3(0.3,0.5,1.0)*0.6;
  gl_FragColor=vec4(c,1.0);}`});
 const earth=new THREE.Mesh(new THREE.SphereGeometry(ER,96,64),earthMat);spin.add(earth);
+const placePin=new THREE.Group();placePin.add(new THREE.Mesh(new THREE.SphereGeometry(0.026,12,8),new THREE.MeshBasicMaterial({color:0xfff1b8})));placePin.add(spr(softTex,'#ffcf5a',0.26,0.95));spin.add(placePin);
+function setPinPos(){if(!PLACE){placePin.visible=false;return;}const la=PLACE.lat*Math.PI/180,lo=PLACE.lon*Math.PI/180;
+ placePin.position.set(Math.cos(la)*Math.cos(lo),Math.sin(la),-Math.cos(la)*Math.sin(lo)).multiplyScalar(ER*1.01);placePin.visible=true;}
+setPinPos();
 const atmo=new THREE.Mesh(new THREE.SphereGeometry(ER*1.16,64,48),new THREE.ShaderMaterial({uniforms:{sunDir:sunDirU,glow:glowU},transparent:true,depthWrite:false,side:THREE.BackSide,blending:THREE.AdditiveBlending,
  vertexShader:'varying vec3 vVN;varying vec3 vWN;void main(){vVN=normalize(normalMatrix*normal);vWN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
  fragmentShader:'uniform vec3 sunDir;uniform float glow;varying vec3 vVN;varying vec3 vWN;void main(){float i=pow(smoothstep(0.0,0.52,-vVN.z),2.0);float s=smoothstep(-0.35,0.45,dot(vWN,sunDir));vec3 c=vec3(0.3,0.6,1.0)*i*(0.25+1.1*s)+vec3(0.35,0.55,1.0)*i*glow*1.2;gl_FragColor=vec4(c,1.0);}'}));
@@ -508,14 +800,14 @@ function buildYear(y){builtYear=y;const a=yStart(y),b=yEnd(y),span=b-a,ev=events
  $('ticks').innerHTML=h;
  const all=evAll(y);
  curList=all;
- $('pins').innerHTML=all.map(e=>'<div class="pin'+(e.minor?' ring':e.leap?' leap':e.custom?' cust':'')+'" style="left:'+fr(e.t)+'%;--c:'+e.col+'" title="'+esc(e.name)+'"></div>').join('');
+ $('pins').innerHTML=(S.moon?moonDots(y).map(r=>'<i class="mdot '+(r.q===2?'full':'new')+'" style="left:'+fr(r.t)+'%"></i>').join(''):'')+all.filter(e=>!e.full).map(e=>'<div class="pin'+(e.minor?' ring':e.leap?' leap':e.ecl?' ecl':e.custom?' cust':'')+'" style="left:'+fr(e.t)+'%;--c:'+e.col+'" title="'+esc(e.name)+'"></div>').join('');
  $('year').value=y;$('yPrev').disabled=y<=Y0;$('yNext').disabled=y>=Y1;
  $('sheetH').textContent='Events in '+y;
  $('sheetP').textContent='Times in your time zone'+(tz?' ('+tz.replace(/_/g,' ')+')':'')+'. Seasons named for the Northern Hemisphere.';
  const nowT=Date.now();
- $('evl').innerHTML=all.map((e,i)=>{const row='<button data-i="'+i+'" class="'+(e.t<nowT?'past':'')+'"><i class="'+(e.minor?'ring':e.leap?'leap':e.custom?'cust':'')+'" style="background:'+e.col+';--c:'+e.col+'"></i><span><b>'+esc(e.name)+'</b><small>'+(e.minor?'Cross-quarter · ':e.leap?'Leap year · ':e.custom?esc(CATS[e.cat].label)+' · ':'')+fEv.format(new Date(rMin(e.t)))+'</small></span><em>'+(e.t>nowT?'in '+dur(e.t-nowT).replace(/ \d+ s$/,''):'')+'</em></button>';
+ $('evl').innerHTML=all.map((e,i)=>{const row='<button data-i="'+i+'" class="'+(e.t<nowT?'past':'')+'"><i class="'+(e.minor?'ring':e.leap?'leap':e.ecl?'ecl':e.full?'moon':e.custom?'cust':'')+'" style="background:'+e.col+';--c:'+e.col+'"></i><span><b>'+esc(e.name)+'</b><small>'+(e.minor?'Cross-quarter · ':e.leap?'Leap year · ':e.full?'Full moon · ':e.ecl?esc(e.kind)+' · ':e.custom?esc(CATS[e.cat].label)+' · ':'')+fEv.format(new Date(rMin(e.t)))+'</small></span><em>'+(e.t>nowT?'in '+dur(e.t-nowT).replace(/ \d+ s$/,''):'')+'</em></button>';
   return e.custom?'<div class="crow">'+row+'<button class="ed" data-id="'+esc(e.id)+'" aria-label="Edit '+esc(e.name)+'">Edit</button></div>':row;}).join('');
- $('xqOn').checked=S.xq;$('leapOn').checked=S.leap;
+ $('xqOn').checked=S.xq;$('leapOn').checked=S.leap;$('moonOn').checked=S.moon;setMoonNote(S.t);
  $('leapNote').textContent=S.leap&&!isLeap(y)?(y%100===0?'No leap day in '+y+'. Century years skip it unless they divide evenly by 400.':'No leap day in '+y+'. The next one is '+fLeap.format(new Date(nextLeap(y),1,29))+'.'):'';
  for(const m of markers)m.el.dataset.y=y;
  const ys=events(y).concat(xqEvents(y));markers.forEach((m,k)=>earthPos(ys[k].t,m.g.position));
@@ -551,6 +843,7 @@ function buildMine(){const now=Date.now(),rows=CUSTOM.map(c=>({c,e:nextOf(c)})).
  $('myl').innerHTML=rows.map(({c,e})=>'<button data-id="'+esc(c.id)+'" class="'+(e.t<now?'past':'')+'"><i class="cust" style="background:'+e.col+';--c:'+e.col+'"></i><span><b>'+esc(e.name)+'</b><small>'+esc(CATS[c.cat].label)+(c.repeat?' · every year · next ':' · ')+fMy.format(new Date(rMin(e.t)))+'</small></span><em>'+(e.t>now?'in '+dur(e.t-now).replace(/ \d+ h.*$| \d+ min.*$| \d+ s$/,''):'')+'</em></button>').join('');}
 $('myl').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openForm(b.dataset.id);});
 $('leapOn').addEventListener('change',e=>{S.leap=e.target.checked;try{localStorage.setItem('leap',S.leap?'1':'0');}catch(err){}buildYear(curYear());updateCard();saveHot();});
+$('moonOn').addEventListener('change',e=>{S.moon=e.target.checked;try{localStorage.setItem('moon',S.moon?'1':'0');}catch(err){}buildYear(curYear());updateCard();saveHot();});
 $('xqOn').addEventListener('change',e=>{S.xq=e.target.checked;try{localStorage.setItem('xq',S.xq?'1':'0');}catch(err){}buildYear(curYear());updateCard();saveHot();});
 $('evl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('ed')){openForm(b.dataset.id);return;}const ev=curList[+b.dataset.i];if(!ev)return;stopLive();setT(ev.t,{cross:false});celebrate(ev);
  panel(null);});
@@ -647,6 +940,29 @@ $('bSyncDel').onclick=async()=>{if(!SY)return;const b=$('bSyncDel');
  finally{b.disabled=false;b.textContent='Delete';}};
 syncUI();if(SY)setTimeout(syncPull,300);
 
+/* city picker */
+const fold=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function renderPl(){const q=fold($('plQ').value.trim());let list;
+ if(!q){const here=PLACES.filter(p=>p.tz===tz);list=(PLACE?[PLACE]:[]).concat(here,PLACES.filter(p=>p.tz!==tz&&['London','New York','Tokyo','Sydney','Paris'].includes(p.n)));}
+ else list=PLACES.filter(p=>fold(p.n).includes(q)||fold(p.c).startsWith(q)).sort((p,r)=>(fold(r.n).startsWith(q)-fold(p.n).startsWith(q))||p.n.localeCompare(r.n));
+ const seen=new Set();list=list.filter(p=>{const k=p.n+p.lat;if(seen.has(k))return false;seen.add(k);return true;}).slice(0,8);
+ $('plList').innerHTML=list.map((p,i)=>'<button type="button" data-i="'+i+'"'+(PLACE&&p.n===PLACE.n&&p.lat===PLACE.lat?' class="on"':'')+'>'+esc(p.n)+'<small>'+esc(p.c||'')+'</small></button>').join('');
+ $('plList')._l=list;$('plMsg').textContent=q&&!list.length?'No match. Try a nearby big city, or use your location.':'';}
+function openPlace(){$('plQ').value='';renderPl();$('plDel').hidden=!PLACE;$('plGeo').hidden=!navigator.geolocation;$('plWrap').hidden=false;panel(null);}
+function closePlace(){$('plWrap').hidden=true;$('spot').focus({preventScroll:true});}
+$('spot').onclick=openPlace;
+$('plQ').addEventListener('input',renderPl);
+$('plList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=$('plList')._l[+b.dataset.i];if(p){setPlace({n:p.n,c:p.c,lat:p.lat,lon:p.lon,tz:p.tz});closePlace();}});
+$('plCancel').onclick=closePlace;
+$('plWrap').addEventListener('click',e=>{if(e.target===$('plWrap'))closePlace();});
+$('plF').addEventListener('submit',e=>{e.preventDefault();const l=$('plList')._l;if(l&&l[0]){const p=l[0];setPlace({n:p.n,c:p.c,lat:p.lat,lon:p.lon,tz:p.tz});closePlace();}});
+$('plDel').onclick=()=>{setPlace(null);closePlace();};
+$('plGeo').onclick=()=>{$('plMsg').textContent='Finding your location…';
+ navigator.geolocation.getCurrentPosition(pos=>{const lat=Math.round(pos.coords.latitude*100)/100,lon=Math.round(pos.coords.longitude*100)/100;
+  let near=null,bd=1e9;for(const p of PLACES){const d=Math.acos(Math.min(1,Math.sin(lat*Math.PI/180)*Math.sin(p.lat*Math.PI/180)+Math.cos(lat*Math.PI/180)*Math.cos(p.lat*Math.PI/180)*Math.cos((lon-p.lon)*Math.PI/180)))*6371;if(d<bd){bd=d;near=p;}}
+  const close=near&&bd<150;setPlace({n:close?'Near '+near.n:'Your location',c:close?near.c:'',lat,lon,tz:close?near.tz:validTz(tz)});closePlace();},
+  ()=>{$('plMsg').textContent="Couldn't get your location. You can pick a city instead.";},{timeout:12000,maximumAge:6e5});};
+
 /* ---------- celebrations ---------- */
 let parts=[],lastCeleb={},banT=null,banT2=null,flare=0,glowT=0;
 /* add / edit form */
@@ -664,7 +980,7 @@ function closeForm(){$('cedWrap').hidden=true;$('bAdd').focus({preventScroll:tru
 $('bAdd').onclick=()=>openForm(null);
 $('cCancel').onclick=closeForm;
 $('cedWrap').addEventListener('click',e=>{if(e.target===$('cedWrap'))closeForm();});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cedWrap').hidden)closeForm();if(e.key==='Escape'&&!$('synWrap').hidden)closeSync();});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cedWrap').hidden)closeForm();if(e.key==='Escape'&&!$('synWrap').hidden)closeSync();if(e.key==='Escape'&&!$('plWrap').hidden)closePlace();});
 $('cats').addEventListener('change',e=>setCat(e.target.value));
 $('cRep').addEventListener('change',()=>repTouched=true);
 $('cDel').onclick=()=>{if(Date.now()-delArm>8000){delArm=Date.now();$('cDel').textContent='Tap again to delete';setTimeout(()=>{if(Date.now()-delArm>=8000)$('cDel').textContent='Delete';},8100);return;}
@@ -677,9 +993,33 @@ $('cedF').addEventListener('submit',e=>{e.preventDefault();const date=$('cDate')
  panel('mine');});
 function checkCross(a,b){if(a===b||Math.abs(b-a)>60*DAY)return;const lo=Math.min(a,b),hi=Math.max(a,b);
  for(let y=yearOf(lo);y<=yearOf(hi);y++)for(const e of evAll(y))if(e.t>lo&&e.t<=hi)celebrate(e);}
+function moonDisk(c,x,y,r,a,sh,depth,pen){c.save();c.globalAlpha=a;
+ const red=depth>=1?sh:0;
+ let g=c.createRadialGradient(x,y,r*0.9,x,y,r*3.4);g.addColorStop(0,red?'rgba(255,110,80,'+(0.32*red+0.3*(1-red))+')':'rgba(220,230,255,.32)');g.addColorStop(1,'rgba(0,0,0,0)');
+ c.fillStyle=g;c.beginPath();c.arc(x,y,r*3.4,0,7);c.fill();
+ g=c.createRadialGradient(x-r*0.3,y-r*0.3,r*0.1,x,y,r);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#cfd6e6');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();
+ c.fillStyle='rgba(140,150,178,.35)';for(const [dx,dy,rr] of [[-0.3,-0.2,0.22],[0.18,-0.35,0.16],[0.25,0.15,0.26],[-0.2,0.35,0.14]]){c.beginPath();c.arc(x+dx*r,y+dy*r,rr*r,0,7);c.fill();}
+ if(sh>0){c.save();c.beginPath();c.arc(x,y,r,0,7);c.clip();
+  if(pen){c.fillStyle='rgba(40,30,40,'+(0.38*sh)+')';c.fillRect(x-r,y-r,2*r,2*r);}
+  else{const R2=r*2.7,cov=depth>=1?1:depth,cx=x-r-R2+2*r*cov*sh+(depth>=1?(R2-r)*sh:0);
+   c.fillStyle=depth>=1?'rgba(120,28,16,'+(0.86*sh)+')':'rgba(30,14,12,.82)';c.beginPath();c.arc(cx,y,R2,0,7);c.fill();
+   if(depth>=1){c.fillStyle='rgba(160,40,20,'+(0.55*sh)+')';c.fillRect(x-r,y-r,2*r,2*r);}}
+  c.restore();}
+ c.restore();}
+function sunEclipse(c,p,a){const k=p.life/p.max,mid=Math.max(0,1-Math.abs(k-0.5)/0.22),x=p.x,y=p.y,r=p.r;
+ const cover=p.type==='partial'?Math.min(0.9,p.mag)*mid:mid;
+ c.save();c.globalAlpha=a*0.45*cover;c.fillStyle='#02030a';c.fillRect(0,0,W,H);c.restore();
+ c.save();c.globalAlpha=a;c.globalCompositeOperation='lighter';
+ let g=c.createRadialGradient(x,y,r*0.8,x,y,r*(p.type==='total'||p.type==='hybrid'?4.2:3)*(1+0.3*cover));
+ g.addColorStop(0,p.type==='total'||p.type==='hybrid'?'rgba(235,240,255,'+(0.25+0.55*cover)+')':'rgba(255,210,120,.55)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r*5,0,7);c.fill();
+ if((p.type==='total'||p.type==='hybrid')&&cover>0.7){c.strokeStyle='rgba(240,245,255,'+(0.5*(cover-0.7)/0.3)+')';c.lineWidth=1.4;for(let i=0;i<28;i++){const an=i/28*Math.PI*2+Math.sin(i*7)*0.1,l=r*(1.4+((i*37)%11)/11*1.4);c.beginPath();c.moveTo(x+Math.cos(an)*r*1.02,y+Math.sin(an)*r*1.02);c.lineTo(x+Math.cos(an)*l,y+Math.sin(an)*l);c.stroke();}}
+ c.restore();
+ c.save();c.globalAlpha=a;g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#fffbe8');g.addColorStop(1,'#ffcc55');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();
+ const t=(k-0.5)/0.32,ease=Math.sign(t)*Math.pow(Math.min(1,Math.abs(t)),1.6),mx=x-ease*r*2.6,my=y+(p.type==='partial'?r*2*(1-Math.min(0.9,p.mag)):0),mr=p.type==='annular'?r*0.9:r*1.02;
+ c.fillStyle='#04050b';c.beginPath();c.arc(mx,my,mr,0,7);c.fill();c.restore();}
 function celebrate(e){const key=e.y+'-'+e.k,now=performance.now();if(lastCeleb[key]&&now-lastCeleb[key]<3500)return;lastCeleb[key]=now;
  const b=$('banner');b.querySelector('.kick').textContent=e.kind;b.querySelector('h3').textContent=e.name+' '+e.y;b.querySelector('h3').style.color=e.col;
- b.querySelector('.when').textContent=fEvLong.format(new Date(rMin(e.t)));b.querySelector('.note').textContent=e.minor?e.note+' Traditionally '+e.trad+'.':(e.note||'');b.querySelector('.note').style.display=(e.note||e.minor)?'':'none';
+ b.querySelector('.when').textContent=fEvLong.format(new Date(rMin(e.t)));b.querySelector('.note').textContent=e.minor?e.note+' Traditionally '+e.trad+'.':(e.note||'')+lunarVis(e);b.querySelector('.note').style.display=(e.note||e.minor)?'':'none';
  b.style.borderColor=e.col+'66';b.style.boxShadow='0 0 60px '+e.col+'33';b.classList.remove('out');b.classList.add('show');document.body.classList.add('celeb');clearTimeout(banT);clearTimeout(banT2);banT=setTimeout(()=>{b.classList.add('out');banT2=setTimeout(()=>{b.classList.remove('show','out');document.body.classList.remove('celeb');},RM?0:340);},5600);
  if(e.fx==='snow')glowT=now;
  if(RM)return;
@@ -703,6 +1043,9 @@ function celebrate(e){const key=e.y+'-'+e.k,now=performance.now();if(lastCeleb[k
  if(e.fx==='fireworks'){const C=['#8fb8ff','#ffffff','#ffd166','#5fe0c8','#ff6fae'];for(let b=0;b<6;b++){const bx=rnd(W*0.15,W*0.85),by=rnd(H*0.12,H*0.5),c=C[b%5],d=b*0.55+rnd(0,0.3);
   for(let i=0;i<54;i++){const a=i/54*Math.PI*2+rnd(-0.05,0.05),v=rnd(110,190);parts.push({k:'fw',x:bx,y:by,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c,life:-d,max:rnd(1.8,2.4)});}}}
  if(e.fx==='glitter'){const C=['#ffd166','#fff2c2','#ffffff','#ffb84d'];for(let i=0;i<170;i++)parts.push({k:'gl',x:rnd(0,W),y:rnd(-H*0.8,0),vx:rnd(-10,10),vy:rnd(60,130),r:rnd(1,2.6),ph:rnd(0,6),c:C[i%4],life:0,max:rnd(5,7)});}
+ if(e.fx==='moon'){parts.push({k:'mo',x:W*0.5,y0:H*0.66,r:Math.min(W,H)*0.11,life:0,max:6.4});for(let i=0;i<46;i++)parts.push({k:'tw',x:rnd(0,W),y:rnd(0,H*0.75),r:rnd(0.7,2),ph:rnd(0,6),life:-rnd(0,1.6),max:rnd(3.2,5)});}
+ if(e.fx==='blood'){parts.push({k:'bl',x:W*0.5,y0:H*0.6,r:Math.min(W,H)*0.12,depth:e.ecl.type==='total'?1:e.ecl.type==='partial'?Math.min(0.95,Math.max(0.25,e.ecl.mag)):0,pen:e.ecl.type==='penumbral',life:0,max:7});for(let i=0;i<40;i++)parts.push({k:'tw',x:rnd(0,W),y:rnd(0,H*0.75),r:rnd(0.7,2),ph:rnd(0,6),life:-rnd(0,1.6),max:rnd(3.2,5)});}
+ if(e.fx==='solar'){parts.push({k:'se',x:W*0.5,y:H*0.34,r:Math.min(W,H)*0.09,type:e.ecl.type,mag:e.ecl.mag||0.6,life:0,max:7});}
  if(e.fx==='snow'){for(let i=0;i<140;i++){parts.push({k:'w',x:Math.random()*W,y:-20-Math.random()*H*0.9,vx:(Math.random()-.5)*20,vy:40+Math.random()*70,r:3+Math.random()*(i%7?6:13),rot:Math.random()*6,vr:(Math.random()-.5)*1.2,sw:Math.random()*6,life:0,max:8+Math.random()*2});}}
 }
 function toScreen(v){const p=v.clone().project(cam);return {x:(p.x+1)/2*W,y:(1-p.y)/2*H,z:p.z};}
@@ -743,6 +1086,10 @@ function drawFx(dt){fxc.clearRect(0,0,W,H);if(!parts.length)return;const c=fxc;
   else if(p.k==='wh'){p.x+=(p.vx+Math.sin(p.life*1.4+p.sw)*25)*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;wheat(c,p,a);}
   else if(p.k==='ln'){p.x+=Math.sin(p.life*0.9+p.sw)*14*dt;p.y+=p.vy*dt;lantern(c,p,a);}
   else if(p.k==='fg'){p.x+=p.dir*p.v*dt;const ph=(p.life*p.hz)%1,air=Math.sin(Math.PI*ph);p.y=p.y0-air*p.hh;frog(c,p,a,air);}
+  else if(p.k==='tw'){const tw=0.45+0.55*Math.sin(p.life*5+p.ph);c.save();c.globalCompositeOperation='lighter';c.globalAlpha=a*tw*0.9;c.fillStyle='#e9f0ff';c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill();c.globalAlpha=a*tw*0.25;c.beginPath();c.arc(p.x,p.y,p.r*4,0,7);c.fill();c.restore();}
+  else if(p.k==='mo'){const s=1-Math.pow(1-Math.min(1,p.life/2.6),3);moonDisk(c,p.x,p.y0-s*H*0.24,p.r,a,0,0,false);}
+  else if(p.k==='bl'){const s=1-Math.pow(1-Math.min(1,p.life/2.2),3),sh=Math.min(1,Math.max(0,(p.life-1.2)/2.6));moonDisk(c,p.x,p.y0-s*H*0.2,p.r,a,sh,p.depth,p.pen);}
+  else if(p.k==='se'){sunEclipse(c,p,a);}
   else if(p.k==='n29'){const s=Math.min(1,p.life/0.5);c.save();c.globalAlpha=a;c.font='700 '+Math.round(64*(0.6+0.4*s))+'px Outfit,system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.shadowColor='#c4f56b';c.shadowBlur=24;c.fillStyle='#eaffc8';c.fillText('29',p.x,p.y-60*s);c.restore();}
   else if(p.k==='cf'){p.x+=(p.vx+Math.sin(p.life*2+p.sw)*30)*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;c.save();c.translate(p.x,p.y);c.rotate(p.rot);c.scale(Math.cos(p.life*6+p.sw),1);c.globalAlpha=a;c.fillStyle=p.c;c.fillRect(-p.w/2,-p.h/2,p.w,p.h);c.restore();}
   else if(p.k==='bl'){p.x+=Math.sin(p.life*1.1+p.sw)*18*dt;p.y+=p.vy*dt;balloon(c,p,a);}
@@ -766,6 +1113,8 @@ function updateCard(){const t=S.t,d=new Date(t);$('date').textContent=fDate.form
  else if(pv&&t-pv.t<DAY)h='<i style="background:'+pv.col+'"></i><span>'+Nm(pv)+' was '+dur(t-pv.t).replace(/ \d+ s$/,'')+' ago</span>';
  else if(nx)h='<i style="background:'+nx.col+'"></i><span>'+Nm(nx)+' in '+(S.live?dur(nx.t-t):dur(nx.t-t).replace(/ \d+ s$/,''))+'</span>';
  $('next').innerHTML=h;
+ {const sh=spotLine(t);if($('spot').innerHTML!==sh){$('spot').innerHTML=sh;$('spot').setAttribute('aria-label',spotLabel+'. Change city');}
+  if($('sheet').classList.contains('open'))setMoonNote(t);}
  if(S.globe){const s=sunLon(t).lon*Math.PI/180,dec=Math.asin(Math.sin(EPS)*Math.sin(s))*180/Math.PI;const ad=Math.abs(dec);
   let w=ad>23.3?(dec>0?' · Tropic of Cancer':' · Tropic of Capricorn'):ad<0.15?' · the equator':'';
   $('sub').style.display='flex';$('sub').innerHTML='<i style="background:#fff1b0"></i><span>Sun overhead at '+ad.toFixed(1)+'° '+(dec>=0?'N':'S')+w+'</span>';}
@@ -774,7 +1123,7 @@ function updateCard(){const t=S.t,d=new Date(t);$('date').textContent=fDate.form
  tl.setAttribute('aria-valuenow',Math.round((t-yStart(y))/(yEnd(y)-yStart(y))*100));tl.setAttribute('aria-valuetext',fDate.format(d)+' '+fTime.format(d));}
 
 /* ---------- persistence across republish ---------- */
-function saveHot(){window.claude?.hot?.snapshot?.(()=>({t:S.t,live:S.live,playing:S.playing,spd:S.spd,globe:S.globe,xq:S.xq,leap:S.leap}));}
+function saveHot(){window.claude?.hot?.snapshot?.(()=>({t:S.t,live:S.live,playing:S.playing,spd:S.spd,globe:S.globe,xq:S.xq,leap:S.leap,moon:S.moon}));}
 
 /* ---------- loop ---------- */
 const sd=new THREE.Vector3(),ep=new THREE.Vector3(),lastEp=new THREE.Vector3(),tmp=new THREE.Vector3();
@@ -811,7 +1160,7 @@ function frame(now){const dt=Math.min(0.1,(now-prevF)/1000);prevF=now;
  drawFx(dt);
  R.render(scene,cam);requestAnimationFrame(frame);}
 
-function start(d){if(d&&d.t){S.t=d.live?Date.now():clampT(d.t);S.live=!!d.live;S.playing=!!d.playing;S.spd=d.spd|0;if(d.xq===false||d.xq===true)S.xq=d.xq;if(d.leap===false||d.leap===true)S.leap=d.leap;}
+function start(d){if(d&&d.t){S.t=d.live?Date.now():clampT(d.t);S.live=!!d.live;S.playing=!!d.playing;S.spd=d.spd|0;if(d.xq===false||d.xq===true)S.xq=d.xq;if(d.leap===false||d.leap===true)S.leap=d.leap;if(d.moon===false||d.moon===true)S.moon=d.moon;}
  resize();buildYear(curYear());earthPos(S.t,ep);earthRoot.position.copy(ep);
  setOrbitView(false);if(d&&d.globe)setGlobeView(false);syncBtns();updateCard();if(noGL){$('load').textContent='This browser can\'t draw 3D graphics, so the orbit is hidden. The times, countdown and events still work.';$('load').className='note';}else $('load').remove();requestAnimationFrame(frame);
  // on a solstice, equinox or (when shown) cross-quarter day in the viewer's local date, play its celebration once per page load

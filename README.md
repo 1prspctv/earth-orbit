@@ -8,6 +8,8 @@ An interactive 3D view of Earth orbiting the sun, showing the exact date and tim
 - Each event plays a seasonal celebration, and on an event day it plays once when the page opens.
 - Cross-quarter days (Imbolc, Beltane, Lughnasadh, Samhain) are marked at the sun's true midpoints, with smaller celebrations and a switch in Events to hide them.
 - Leap day (Feb 29, Gregorian rule, so 2100 has none) with its own card, celebration and switch in Events.
+- Your spot on Earth: pick a city (or use your location) to see sunrise, sunset and hours of daylight for the date shown, with a pin on the globe. Saved in the browser.
+- The Moon: full and new moons on the timeline, full moons (with their traditional names) and solar and lunar eclipses in Events, each with a celebration, and a switch to hide them. Phases use Meeus chapter 49 and eclipses chapter 54; 2026 to 2028 eclipses match NASA's times to within a minute.
 - Add your own events (birthday, anniversary, personal, work, other) with a title, card text and a celebration for each category. They're saved in the visitor's browser, and can also be saved under a name and 4-digit PIN to load on other devices (see below).
 
 Event times use Meeus, *Astronomical Algorithms*, chapter 27, with a Delta T correction. They match published times to within about a minute.

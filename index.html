@@ -419,13 +419,13 @@ function xqEvents(y){return xqCache[y]||(xqCache[y]=XQ.map((q,i)=>({...q,k:4+i,y
 /* ---------- the Moon and eclipses ---------- */
 const MOONNAMES=['Wolf Moon','Snow Moon','Worm Moon','Pink Moon','Flower Moon','Strawberry Moon','Buck Moon','Sturgeon Moon','Corn Moon',"Hunter's Moon",'Beaver Moon','Cold Moon'];
 const ECLTXT={
- 'solar total':'The Moon fully covers the Sun along a narrow path on Earth, and day turns to twilight there. A wider area sees a partial eclipse.',
- 'solar annular':'The Moon is a little too far away to cover the Sun, leaving a ring of fire along a narrow path. A wider area sees a partial eclipse.',
+ 'solar total':'The Moon covers the whole Sun along a narrow path, and day turns to twilight there.',
+ 'solar annular':'The Moon is too far away to cover the Sun, leaving a ring of fire along a narrow path.',
  'solar hybrid':'Total along part of its path and a ring of fire along the rest.',
  'solar partial':'The Moon covers part of the Sun, seen from part of the Earth.',
- 'lunar total':"Earth's shadow covers the whole Moon and turns it a deep red. Anyone on the night side can see it.",
- 'lunar partial':"Earth's dark shadow covers part of the Moon. Anyone on the night side can see it.",
- 'lunar penumbral':"The Moon slips through Earth's faint outer shadow and dims slightly. It's easy to miss."};
+ 'lunar total':"Earth's shadow turns the whole Moon a deep red.",
+ 'lunar partial':"Earth's shadow covers part of the Moon.",
+ 'lunar penumbral':"The Moon dims slightly in Earth's faint outer shadow."};
 const moonCache={};
 function moonRaw(y){const k='r'+y;return moonCache[k]||(moonCache[k]=moonEventsBetween(yStart(y)-40*DAY,yEnd(y)+40*DAY));}
 function moonEvents(y){if(moonCache[y])return moonCache[y];const a=yStart(y),b=yEnd(y),raw=moonRaw(y),out=[];
@@ -435,7 +435,7 @@ function moonEvents(y){if(moonCache[y])return moonCache[y];const a=yStart(y),b=y
   const blue=pv&&new Date(pv.t).getMonth()===m&&new Date(pv.t).getFullYear()===d.getFullYear();
   let name=f===harvest?'Harvest Moon':pv&&pv===harvest?"Hunter's Moon":MOONNAMES[m];if(m===8&&f!==harvest)name='Corn Moon';if(blue)name='Blue Moon';
   out.push({k:'fm'+f.k,y,t:f.t,moon:true,full:true,name,short:name,col:'#e8edfa',fx:'moon',kind:'Full moon',
-   note:blue?'The second full moon in one calendar month, which happens about every two and a half years.':name==='Harvest Moon'?'The full moon closest to the September equinox. Its light once helped farmers bring in the harvest after sunset.':'Its name comes from North American folk tradition for this time of year.'});});
+   note:blue?'The second full moon in a calendar month, which happens every two or three years.':name==='Harvest Moon'?'The full moon nearest the September equinox, when farmers worked late by its light.':'Named in North American folk tradition for this time of year.'});});
  for(const r of raw){if(!r.ecl||r.t<a||r.t>=b)continue;const e=r.ecl,key=(e.lunar?'lunar ':'solar ')+e.type;
   const label=(e.type==='hybrid'?'Hybrid':e.type[0].toUpperCase()+e.type.slice(1))+(e.lunar?' lunar eclipse':' solar eclipse');
   out.push({k:(e.lunar?'el':'es')+r.k,y,t:r.t,moon:true,ecl:e,name:label,short:label,col:e.lunar?(e.type==='total'?'#ff6a4d':e.type==='partial'?'#ff9a76':'#c8b3c4'):(e.type==='total'?'#ffe27a':'#ffbf5a'),
@@ -451,8 +451,8 @@ function moonNow(t){const y=yearOf(t),ph=moonRaw(y).filter(r=>r.q!==undefined);l
  return name+', '+il+'% lit'+(nf&&(!near||near.q!==2)?'. Next full moon '+fMoon.format(new Date(nf.t))+'.':'.');}
 const fMoon=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric'});
 function setMoonNote(t){const mn=S.moon?'Moon: '+moonNow(t):'';if($('moonNote').textContent!==mn)$('moonNote').textContent=mn;}
-function lunarVis(e){if(!e.ecl||!e.ecl.lunar||!PLACE)return '';const alt=sunAlt(e.t,PLACE.lat,PLACE.lon);
- return alt<-1?' The Moon is up in '+PLACE.n+' then.':alt>1?' The Moon is below the horizon in '+PLACE.n+' then.':' The Moon is on the horizon in '+PLACE.n+' then.';}
+function lunarVis(e){if(!e.ecl||!e.ecl.lunar)return '';if(!PLACE)return ' Seen from anywhere on the night side of Earth.';const alt=sunAlt(e.t,PLACE.lat,PLACE.lon);
+ return alt<-1?' Visible from '+PLACE.n+' if the sky is clear.':alt>1?' The Moon is below the horizon in '+PLACE.n+' then.':' The Moon is just at the horizon in '+PLACE.n+' then.';}
 
 /* ---------- your spot on Earth ---------- */
 const PLACES=`Los Angeles|USA|34.05|-118.24|America/Los_Angeles
@@ -1111,7 +1111,7 @@ function drawFx(dt){fxc.clearRect(0,0,W,H);if(!parts.length)return;const c=fxc;
 let lastCard=0;
 function updateCard(){const t=S.t,d=new Date(t);$('date').textContent=fDate.format(d);$('time').textContent=fTime.format(d);$('zone').textContent=zoneName(t);
  const nx=nextEvent(t),pv=prevEvent(t);let h='';
- const nm=e=>e.custom||e.minor?esc(e.name):e.leap?'leap day':'the '+esc(e.name),Nm=e=>esc(e.name);
+ const nm=e=>e.custom||e.minor?esc(e.name):e.leap?'leap day':e.ecl?(/^[AEIOU]/.test(e.name)?'an ':'a ')+esc(e.name.toLowerCase()):'the '+esc(e.name),Nm=e=>esc(e.name);
  if(pv&&t-pv.t<6e4)h='<i style="background:'+pv.col+'"></i><span>It\'s '+nm(pv)+' right now</span>';
  else if(pv&&t-pv.t<DAY)h='<i style="background:'+pv.col+'"></i><span>'+Nm(pv)+' was '+dur(t-pv.t).replace(/ \d+ s$/,'')+' ago</span>';
  else if(nx)h='<i style="background:'+nx.col+'"></i><span>'+Nm(nx)+' in '+(S.live?dur(nx.t-t):dur(nx.t-t).replace(/ \d+ s$/,''))+'</span>';

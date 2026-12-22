@@ -10,3 +10,5 @@ An interactive 3D view of Earth orbiting the sun, showing the exact date and tim
 Event times use Meeus, *Astronomical Algorithms*, chapter 27, with a Delta T correction. They match published times to within about a minute.
 
 Static site: `index.html` and `earth.jpg`, with three.js loaded from a CDN.
+
+Link previews use `preview.jpg` and the Open Graph tags in `index.html`, which point at https://1prspctv.github.io/earth-orbit/. If the site moves to another address, update those URLs.

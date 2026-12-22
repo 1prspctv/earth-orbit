@@ -12,6 +12,8 @@ const ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://solstice.medalkatz.com'
 const CATS = new Set(['birthday', 'anniversary', 'personal', 'work', 'other']);
 const MAX_EVENTS = 100;
 const TOKEN_DAYS = 180;
+// Every key starts with this prefix, so a shared database's other data is never touched.
+const P = 'solstice:';
 const LIMITS = {
   req: [60, 60],          // requests per IP per minute
   nameFail: [5, 15 * 60], // wrong PINs per name per 15 minutes
@@ -51,7 +53,7 @@ function cleanName(v) {
   const name = v.normalize('NFKC').trim().replace(/\s+/g, ' ');
   if (name.length < 3 || name.length > 24) throw new HttpError(400, 'Names are 3 to 24 characters.');
   if (!/^[\p{L}\p{N}][\p{L}\p{N} ._'-]*$/u.test(name)) throw new HttpError(400, 'Use letters, numbers, spaces, dots, dashes or underscores.');
-  return { name, key: 'acct:' + encodeURIComponent(name.toLowerCase()) };
+  return { name, key: P + 'acct:' + encodeURIComponent(name.toLowerCase()) };
 }
 function cleanPin(v) {
   if (typeof v !== 'string' || !/^\d{4}$/.test(v)) throw new HttpError(400, 'The PIN is 4 digits.');
@@ -80,12 +82,12 @@ function clientIp(req) {
 
 async function newToken(key) {
   const tok = crypto.randomBytes(24).toString('base64url');
-  await redis(['SET', 'tok:' + sha(tok), key, 'EX', String(TOKEN_DAYS * 86400)]);
+  await redis(['SET', P + 'tok:' + sha(tok), key, 'EX', String(TOKEN_DAYS * 86400)]);
   return tok;
 }
 async function fromToken(tok) {
   if (typeof tok !== 'string' || tok.length < 20 || tok.length > 64) throw new HttpError(401, 'Please sign in again.');
-  const key = await redis(['GET', 'tok:' + sha(tok)]);
+  const key = await redis(['GET', P + 'tok:' + sha(tok)]);
   if (!key) throw new HttpError(401, 'Please sign in again.');
   const acct = await getAcct(key);
   if (!acct) throw new HttpError(401, 'Please sign in again.');
@@ -98,7 +100,7 @@ async function getAcct(key) {
 const view = a => ({ name: a.name, events: a.events, rev: a.rev });
 
 async function act(body, ip) {
-  if ((await hit('rl:req:' + ip, LIMITS.req[1])) > LIMITS.req[0]) throw new HttpError(429, 'Too many tries. Please wait a minute.');
+  if ((await hit(P + 'rl:req:' + ip, LIMITS.req[1])) > LIMITS.req[0]) throw new HttpError(429, 'Too many tries. Please wait a minute.');
   const action = body.action;
 
   if (action === 'check') {
@@ -109,18 +111,18 @@ async function act(body, ip) {
   if (action === 'claim') {
     const { name, key } = cleanName(body.name), pin = cleanPin(body.pin);
     const events = cleanEvents(body.events || []);
-    if ((await count('rl:claim:' + ip)) >= LIMITS.claim[0]) throw new HttpError(429, 'Too many new names from here today. Please try tomorrow.');
+    if ((await count(P + 'rl:claim:' + ip)) >= LIMITS.claim[0]) throw new HttpError(429, 'Too many new names from here today. Please try tomorrow.');
     const salt = crypto.randomBytes(16).toString('hex');
     const acct = { name, salt, pin: hashPin(pin, salt), events, rev: 1, created: Date.now(), updated: Date.now() };
     const ok = await redis(['SET', key, JSON.stringify(acct), 'NX']);
     if (!ok) throw new HttpError(409, 'That name is taken. Please pick another.', { taken: true });
-    await hit('rl:claim:' + ip, LIMITS.claim[1]);
+    await hit(P + 'rl:claim:' + ip, LIMITS.claim[1]);
     return { ...view(acct), token: await newToken(key) };
   }
 
   if (action === 'login') {
     const { key } = cleanName(body.name), pin = cleanPin(body.pin);
-    const nf = 'rl:fail:n:' + key, ipf = 'rl:fail:ip:' + ip;
+    const nf = P + 'rl:fail:n:' + key.slice(P.length), ipf = P + 'rl:fail:ip:' + ip;
     if ((await count(nf)) >= LIMITS.nameFail[0]) throw new HttpError(429, 'Too many wrong PINs for this name. Please wait 15 minutes.');
     if ((await count(ipf)) >= LIMITS.ipFail[0]) throw new HttpError(429, 'Too many wrong PINs. Please wait an hour.');
     const acct = await getAcct(key);
@@ -149,7 +151,7 @@ async function act(body, ip) {
   }
 
   if (action === 'logout') {
-    if (typeof body.token === 'string') await redis(['DEL', 'tok:' + sha(body.token)]);
+    if (typeof body.token === 'string') await redis(['DEL', P + 'tok:' + sha(body.token)]);
     return { ok: true };
   }
 

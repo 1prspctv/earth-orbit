@@ -24,6 +24,7 @@ Link previews use `preview.jpg` and the Open Graph tags in `index.html`, which p
 - Only a salted scrypt hash of the PIN is stored. The browser keeps a sign-in token, never the PIN. There's no PIN reset.
 - Wrong PINs are limited to 5 per name per 15 minutes and 20 per address per hour; new names to 5 per address per day; all requests to 60 per address per minute. Up to 100 events per name.
 - Requests are accepted only from https://solstice.medalkatz.com (set `ALLOWED_ORIGINS`, comma separated, to change that).
+- Every key it writes starts with `solstice:`, and it never lists or scans keys, so it can share a database with other projects without touching their data.
 - It reads `KV_REST_API_URL` and `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`), which Vercel's Upstash integration adds.
 
 Setup: import this repo as a Vercel project, connect an Upstash Redis database to it from the project's Storage tab, redeploy, then set `SYNC_API` in `index.html` to the project's address. Until `SYNC_API` is set, the page keeps events on the device only. Opening `<address>/api/events` in a browser shows `{"ok":true,"ready":true}` once the database is connected.

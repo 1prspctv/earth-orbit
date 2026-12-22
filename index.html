@@ -94,14 +94,14 @@ button,select{font:inherit;color:inherit;touch-action:manipulation}
 #evl .crow .ed{min-height:46px;padding:0 12px;display:flex;align-items:center;font-size:13px;color:var(--dim)}
 #evl i.cust{border-radius:50%;transform:none;border:2px solid #fff}
 .lab.cust{font-size:11px;font-weight:500;border-color:var(--c)}
-#cedWrap{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:calc(12px + var(--st)) calc(12px + var(--sr)) calc(12px + var(--sb)) calc(12px + var(--sl))}
-#cedWrap[hidden]{display:none}
-#cedF{width:min(100%,440px);max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px;display:grid;gap:12px;background:rgba(12,16,28,.94)}
-#cedF h2{margin:0;font-size:19px;font-weight:600}
-#cedF label.f{display:grid;gap:5px;font-size:13px;color:var(--dim)}
-#cedF input:not([type=radio]):not([type=checkbox]),#cedF textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;color-scheme:dark;user-select:text;-webkit-user-select:text}
-#cedF textarea{resize:vertical;min-height:72px}
-#cedF input:focus-visible,#cedF textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+#cedWrap,#synWrap{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:calc(12px + var(--st)) calc(12px + var(--sr)) calc(12px + var(--sb)) calc(12px + var(--sl))}
+#cedWrap[hidden],#synWrap[hidden]{display:none}
+#cedF,#synF{width:min(100%,440px);max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px;display:grid;gap:12px;background:rgba(12,16,28,.94)}
+#cedF h2,#synF h2{margin:0;font-size:19px;font-weight:600}
+#cedF label.f,#synF label.f{display:grid;gap:5px;font-size:13px;color:var(--dim)}
+#cedF input:not([type=radio]):not([type=checkbox]),#cedF textarea,#synF input:not([type=radio]):not([type=checkbox]),#synF textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;color-scheme:dark;user-select:text;-webkit-user-select:text}
+#cedF textarea,#synF textarea{resize:vertical;min-height:72px}
+#cedF input:focus-visible,#cedF textarea:focus-visible,#synF input:focus-visible,#synF textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .row2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px}
 .cats{display:flex;flex-wrap:wrap;gap:6px;border:0;margin:0;padding:0}
 .cats legend{font-size:13px;color:var(--dim);margin-bottom:5px;padding:0}
@@ -119,6 +119,12 @@ button,select{font:inherit;color:inherit;touch-action:manipulation}
 .btn.dan{color:#ff9a8a}
 .btn[hidden]{display:none}
 #sheet p{margin:0 0 6px;font-size:12px;color:var(--dim);flex:none}
+#sync{display:flex;align-items:center;gap:10px;flex:none;margin:0 0 6px;padding:7px 8px 7px 11px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04)}
+#sync[hidden]{display:none}
+#syncTxt{flex:1;min-width:0;font-size:13px;line-height:1.3}#syncTxt b{font-weight:600}#syncTxt small{display:block;font-size:12px;color:var(--dim)}
+#syncTxt small.warn{color:#ffc37a}
+.seg{display:flex;gap:6px}.seg .chip span::before{display:none}
+#sAvail.ok{color:#7fe3a8}#sAvail.bad{color:#ffb08a}#sErr{color:#ffb08a}#sErr:empty,#sAvail:empty{display:none}
 #evl{display:grid;gap:5px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;min-height:0;flex:1 1 auto;touch-action:pan-y;padding-bottom:2px}
 @media(min-width:560px){#evl{grid-template-columns:1fr 1fr}}
 #evl button{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:6px 11px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;min-height:46px}
@@ -190,6 +196,7 @@ body.celeb #next{flex-basis:100%;margin-top:0;font-size:13px}
 <div class="glass" id="sheet">
     <div class="shh"><h2 id="sheetH">Events in 2026</h2><button class="btn sm" id="bAdd">Add event</button></div>
     <p id="sheetP">Times in your time zone. Seasons named for the Northern Hemisphere.</p>
+    <div id="sync" hidden><span id="syncTxt"></span><button class="btn sm" id="bSync"></button></div>
     <label class="sw"><input type="checkbox" id="xqOn" checked><span></span>Show cross-quarter days</label>
     <label class="sw"><input type="checkbox" id="leapOn" checked><span></span>Show leap day</label>
     <p id="leapNote"></p>
@@ -205,6 +212,19 @@ body.celeb #next{flex-basis:100%;margin-top:0;font-size:13px}
   <label class="f">Card text<textarea id="cBody" maxlength="240" rows="3" placeholder="Shown on the card when the moment arrives"></textarea></label>
   <p class="fine" id="cNote">Saved only in this browser on this device. Times are in your time zone.</p>
   <div class="acts"><button type="button" class="btn dan" id="cDel" hidden>Delete</button><span class="sp"></span><button type="button" class="btn" id="cCancel">Cancel</button><button type="submit" class="btn pri" id="cSave">Save</button></div>
+</form>
+</div>
+<div id="synWrap" hidden>
+<form class="glass" id="synF" novalidate role="dialog" aria-modal="true" aria-labelledby="synH">
+  <h2 id="synH">Save your events across devices</h2>
+  <p class="fine">Pick a name and a 4-digit PIN. Enter the same name and PIN on another phone or computer to bring your events there.</p>
+  <div class="seg" role="radiogroup" aria-label="Name"><label class="chip"><input type="radio" name="smode" value="new" checked><span>New name</span></label><label class="chip"><input type="radio" name="smode" value="have"><span>I have a name</span></label></div>
+  <label class="f">Name<input id="sName" maxlength="24" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next"></label>
+  <p class="fine" id="sAvail" aria-live="polite"></p>
+  <div class="row2"><label class="f">PIN<input id="sPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password"></label><label class="f" id="sPin2L">Repeat PIN<input id="sPin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password"></label></div>
+  <p class="fine" id="sNote"></p>
+  <p class="fine" id="sErr" role="alert"></p>
+  <div class="acts"><span class="sp"></span><button type="button" class="btn" id="sCancel">Cancel</button><button type="submit" class="btn pri" id="sGo">Save</button></div>
 </form>
 </div>
 <div class="ui glass" id="dock">
@@ -299,8 +319,10 @@ const CATS={
  other:{label:'Other',col:'#ffd166',fx:'glitter',rep:false,ph:'Something to celebrate'}};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let CUSTOM=[],canSave=true;
-function loadCustom(){try{const a=JSON.parse(localStorage.getItem('customEvents')||'[]');if(Array.isArray(a))CUSTOM=a.filter(c=>c&&CATS[c.cat]&&/^\d{4}-\d{2}-\d{2}$/.test(c.date)&&/^\d{2}:\d{2}$/.test(c.time)).map(c=>({id:String(c.id||Math.random().toString(36).slice(2)),cat:c.cat,title:String(c.title||'').slice(0,60),body:String(c.body||'').slice(0,240),date:c.date,time:c.time,repeat:!!c.repeat}));}catch(e){canSave=false;}}
-function saveCustom(){try{localStorage.setItem('customEvents',JSON.stringify(CUSTOM));canSave=true;}catch(e){canSave=false;}}
+const normList=a=>Array.isArray(a)?a.filter(c=>c&&CATS[c.cat]&&/^\d{4}-\d{2}-\d{2}$/.test(c.date)&&/^\d{2}:\d{2}$/.test(c.time)).map(c=>({id:String(c.id||Math.random().toString(36).slice(2)).replace(/[^a-z0-9]/gi,'').slice(0,32)||Math.random().toString(36).slice(2),cat:c.cat,title:String(c.title||'').slice(0,60),body:String(c.body||'').slice(0,240),date:c.date,time:c.time,repeat:!!c.repeat,u:+c.u||0})):[];
+function loadCustom(){try{CUSTOM=normList(JSON.parse(localStorage.getItem('customEvents')||'[]'));}catch(e){canSave=false;}}
+function saveLocal(){try{localStorage.setItem('customEvents',JSON.stringify(CUSTOM));canSave=true;}catch(e){canSave=false;}}
+function saveCustom(){saveLocal();if(typeof syncChanged==='function')syncChanged();}
 loadCustom();
 const ord=n=>{const t=['th','st','nd','rd'],v=n%100;return n+(t[(v-20)%10]||t[v]||t[0]);};
 function custEvents(y){const out=[];for(const c of CUSTOM){const [Y,M,D]=c.date.split('-').map(Number),[h,m]=c.time.split(':').map(Number);
@@ -505,7 +527,7 @@ $('yPrev').onclick=()=>jumpYear(curYear()-1);$('yNext').onclick=()=>jumpYear(cur
 $('bNow').onclick=()=>{S.live=true;S.playing=false;setT(Date.now(),{cross:false});syncBtns();};
 $('bPlay').onclick=()=>{S.playing=!S.playing;if(S.playing){S.live=false;if(S.t>=yEnd(Y1)-2*DAY)S.t=yStart(Y0);}syncBtns();};
 $('bSpd').onclick=()=>{S.spd=(S.spd+1)%SPEEDS.length;syncBtns();};
-$('bEv').onclick=()=>{const o=$('sheet').classList.toggle('open');$('bEv').setAttribute('aria-expanded',o);$('bEv').classList.toggle('on',o);if(o)buildYear(curYear());};
+$('bEv').onclick=()=>{const o=$('sheet').classList.toggle('open');$('bEv').setAttribute('aria-expanded',o);$('bEv').classList.toggle('on',o);if(o){buildYear(curYear());syncPull();}};
 $('leapOn').addEventListener('change',e=>{S.leap=e.target.checked;try{localStorage.setItem('leap',S.leap?'1':'0');}catch(err){}buildYear(curYear());updateCard();saveHot();});
 $('xqOn').addEventListener('change',e=>{S.xq=e.target.checked;try{localStorage.setItem('xq',S.xq?'1':'0');}catch(err){}buildYear(curYear());updateCard();saveHot();});
 $('evl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('ed')){openForm(b.dataset.id);return;}const ev=curList[+b.dataset.i];if(!ev)return;stopLive();setT(ev.t,{cross:false});celebrate(ev);
@@ -524,6 +546,78 @@ cv.addEventListener('wheel',hideHint,{passive:true});
 let hintGone=false;function hideHint(){if(!hintGone){hintGone=true;$('hint').style.opacity=0;}}
 setTimeout(hideHint,9000);
 
+/* ---------- saving across devices (name + PIN) ---------- */
+const SYNC_API='';
+let SY=null;try{SY=JSON.parse(localStorage.getItem('sync')||'null');if(!SY||typeof SY.token!=='string'||typeof SY.name!=='string')SY=null;}catch(e){SY=null;}
+const syncOn=!!SYNC_API&&canSave&&typeof fetch==='function';
+let syncState='',syncMsg='',pushing=null,pushAgain=false,pullAt=0;
+function sySave(){try{SY?localStorage.setItem('sync',JSON.stringify(SY)):localStorage.removeItem('sync');}catch(e){}}
+async function api(body){let r;try{r=await fetch(SYNC_API.replace(/\/+$/,'')+'/api/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}
+ catch(e){const er=new Error("Couldn't reach the save service. Please check your connection.");er.status=0;throw er;}
+ let j={};try{j=await r.json();}catch(e){}
+ if(!r.ok){const er=new Error(j.error||'Something went wrong. Please try again.');er.status=r.status;er.data=j;throw er;}return j;}
+const strip=a=>a.map(c=>({id:c.id,cat:c.cat,title:c.title,body:c.body,date:c.date,time:c.time,repeat:c.repeat,u:c.u||0}));
+const same=(a,b)=>JSON.stringify(strip(a).sort((p,q)=>p.id<q.id?-1:1))===JSON.stringify(strip(b).sort((p,q)=>p.id<q.id?-1:1));
+function mergeEv(srv,loc){const m=new Map();for(const c of srv)m.set(c.id,c);for(const c of loc){const o=m.get(c.id);if(!o||(c.u||0)>(o.u||0))m.set(c.id,c);}return [...m.values()];}
+function setCustom(list){if(same(list,CUSTOM))return;CUSTOM=normList(list);saveLocal();buildYear(curYear());updateCard();}
+function syncUI(){const row=$('sync');if(!syncOn&&!SY){row.hidden=true;return;}row.hidden=false;
+ if(SY){$('syncTxt').innerHTML='Saved to <b>'+esc(SY.name)+'</b><small'+(syncState==='warn'?' class="warn"':'')+'>'+esc(syncMsg||'Up to date')+'</small>';$('bSync').textContent='Sign out';}
+ else{$('syncTxt').innerHTML='Your events are on this device only'+(syncMsg?'<small>'+esc(syncMsg)+'</small>':'');$('bSync').textContent='Save across devices';}}
+function setSync(st,msg){syncState=st;syncMsg=msg||'';syncUI();}
+function syncFail(e){if(e.status===401){SY=null;sySave();setSync('','Please sign in again to keep saving across devices.');return;}
+ setSync('warn',"Couldn't save just now. Your changes are kept here and will save later.");}
+function syncChanged(){if(!SY)return;SY.dirty=true;sySave();pushSoon();}
+function pushSoon(){if(!SY||!syncOn)return;if(pushing){pushAgain=true;return;}pushing=doPush().finally(()=>{pushing=null;if(pushAgain){pushAgain=false;pushSoon();}});}
+async function doPush(){setSync('busy','Saving…');
+ try{let j;try{j=await api({action:'push',token:SY.token,rev:SY.rev,events:strip(CUSTOM)});}
+  catch(e){if(e.status!==409||!e.data||!Array.isArray(e.data.events))throw e;
+   j=await api({action:'push',token:SY.token,rev:e.data.rev,events:strip(normList(mergeEv(e.data.events,CUSTOM)))});}
+  if(!SY)return;SY.rev=j.rev;SY.name=j.name||SY.name;SY.dirty=false;sySave();setCustom(j.events);setSync('ok','');}
+ catch(e){if(SY)syncFail(e);}}
+async function syncPull(){if(!SY||!syncOn||pushing||Date.now()-pullAt<4000)return;pullAt=Date.now();
+ try{const j=await api({action:'pull',token:SY.token});if(!SY||pushing)return;SY.name=j.name||SY.name;
+  if(SY.dirty){if(j.rev!==SY.rev){SY.rev=j.rev;setCustom(mergeEv(j.events,CUSTOM));}sySave();pushSoon();}
+  else{SY.rev=j.rev;sySave();setCustom(j.events);setSync('ok','');}}
+ catch(e){if(SY)syncFail(e);}}
+/* the save dialog */
+let sMode='new',chkT=null,chkN=0,busy=false;
+function setMode(m){sMode=m;$('synF').querySelector('input[name=smode][value="'+m+'"]').checked=true;$('sPin2L').hidden=m!=='new';
+ $('sPin').autocomplete=m==='new'?'new-password':'current-password';$('sGo').textContent=m==='new'?'Save':'Load my events';
+ $('sNote').textContent=m==='new'?"There's no way to reset a forgotten PIN, so pick one you'll remember. Anyone with your name and PIN can see and change these events.":
+  (CUSTOM.length?'Events already on this device will be added to the ones saved under your name.':'');
+ $('sErr').textContent='';checkName();}
+function openSync(){$('sName').value='';$('sPin').value='';$('sPin2').value='';$('sAvail').textContent='';setMode('new');$('synWrap').hidden=false;setTimeout(()=>$('sName').focus({preventScroll:true}),50);}
+function closeSync(){$('synWrap').hidden=true;$('bSync').focus({preventScroll:true});}
+const nameOk=v=>{v=v.trim().replace(/\s+/g,' ');return v.length>=3&&v.length<=24&&/^[\p{L}\p{N}][\p{L}\p{N} ._'-]*$/u.test(v);};
+function checkName(){clearTimeout(chkT);const v=$('sName').value,a=$('sAvail');a.className='fine';
+ if(sMode!=='new'||!v.trim()){a.textContent='';return;}
+ if(!nameOk(v)){a.className='fine bad';a.textContent='Use 3 to 24 letters, numbers, spaces, dots or dashes.';return;}
+ a.textContent='Checking…';const n=++chkN;
+ chkT=setTimeout(async()=>{try{const j=await api({action:'check',name:v});if(n!==chkN)return;a.className='fine '+(j.free?'ok':'bad');
+  a.textContent=j.free?'"'+j.name+'" is free.':'"'+j.name+'" is taken. Try another, or pick "I have a name".';}
+  catch(e){if(n===chkN){a.className='fine';a.textContent='';}}},400);}
+$('sName').addEventListener('input',checkName);
+$('synF').querySelector('.seg').addEventListener('change',()=>{const r=$('synF').querySelector('input[name=smode]:checked');setMode(r?r.value:'new');});
+for(const id of ['sPin','sPin2'])$(id).addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4);});
+$('sCancel').onclick=closeSync;
+$('synWrap').addEventListener('click',e=>{if(e.target===$('synWrap'))closeSync();});
+$('synF').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const name=$('sName').value,pin=$('sPin').value,err=$('sErr');err.textContent='';
+ if(!nameOk(name)){err.textContent='Please enter a name of 3 to 24 letters or numbers.';$('sName').focus();return;}
+ if(!/^\d{4}$/.test(pin)){err.textContent='The PIN is 4 digits.';$('sPin').focus();return;}
+ if(sMode==='new'&&$('sPin2').value!==pin){err.textContent="The two PINs don't match.";$('sPin2').focus();return;}
+ busy=true;$('sGo').disabled=true;
+ try{if(sMode==='new'){const j=await api({action:'claim',name,pin,events:strip(CUSTOM)});
+   SY={name:j.name,token:j.token,rev:j.rev,dirty:false};sySave();setCustom(j.events);setSync('ok','');}
+  else{const j=await api({action:'login',name,pin});const merged=mergeEv(j.events,CUSTOM);
+   SY={name:j.name,token:j.token,rev:j.rev,dirty:false};
+   if(same(merged,j.events)){sySave();setCustom(j.events);setSync('ok','');}else{SY.dirty=true;sySave();setCustom(merged);pushSoon();}}
+  closeSync();}
+ catch(x){err.textContent=x.message;if(x.data&&x.data.taken){$('sAvail').className='fine bad';}}
+ finally{busy=false;$('sGo').disabled=false;}});
+$('bSync').onclick=async()=>{if(!SY){openSync();return;}const tok=SY.token;SY=null;sySave();setSync('','Signed out. Your events stay on this device.');
+ try{await api({action:'logout',token:tok});}catch(e){}};
+syncUI();if(SY)setTimeout(syncPull,300);
+
 /* ---------- celebrations ---------- */
 let parts=[],lastCeleb={},banT=null,banT2=null,flare=0,glowT=0;
 /* add / edit form */
@@ -535,13 +629,13 @@ function openForm(id){const c=CUSTOM.find(x=>x.id===id);editId=c?c.id:null;repTo
  $('cedH').textContent=c?'Edit event':'Add your own event';$('cDel').hidden=!c;$('cDel').textContent='Delete';
  setCat(c?c.cat:'birthday');if(c)$('cRep').checked=c.repeat;
  $('cTitle').value=c?c.title:'';$('cBody').value=c?c.body:'';$('cDate').value=c?c.date:isoDay(S.t);$('cTime').value=c?c.time:'09:00';
- $('cNote').textContent=canSave?'Saved only in this browser on this device. Times are in your time zone.':'This browser isn\'t letting the page save, so your events will last until you close it.';
+ $('cNote').textContent=canSave?(SY?'Saved to "'+SY.name+'" and on this device. Times are in your time zone.':'Saved only in this browser on this device. Times are in your time zone.'):'This browser isn\'t letting the page save, so your events will last until you close it.';
  $('cedWrap').hidden=false;setTimeout(()=>$('cTitle').focus({preventScroll:true}),50);}
 function closeForm(){$('cedWrap').hidden=true;$('bAdd').focus({preventScroll:true});}
 $('bAdd').onclick=()=>openForm(null);
 $('cCancel').onclick=closeForm;
 $('cedWrap').addEventListener('click',e=>{if(e.target===$('cedWrap'))closeForm();});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cedWrap').hidden)closeForm();});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cedWrap').hidden)closeForm();if(e.key==='Escape'&&!$('synWrap').hidden)closeSync();});
 $('cats').addEventListener('change',e=>setCat(e.target.value));
 $('cRep').addEventListener('change',()=>repTouched=true);
 $('cDel').onclick=()=>{if(Date.now()-delArm>8000){delArm=Date.now();$('cDel').textContent='Tap again to delete';setTimeout(()=>{if(Date.now()-delArm>=8000)$('cDel').textContent='Delete';},8100);return;}
@@ -549,7 +643,7 @@ $('cDel').onclick=()=>{if(Date.now()-delArm>8000){delArm=Date.now();$('cDel').te
 $('cedF').addEventListener('submit',e=>{e.preventDefault();const date=$('cDate').value,time=$('cTime').value||'00:00';
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){$('cDate').focus();$('cNote').textContent='Please pick a date.';return;}
  const cat=($('cedF').querySelector('input[name=cat]:checked')||{}).value||'other';
- const rec={id:editId||Date.now().toString(36)+Math.random().toString(36).slice(2,6),cat,title:$('cTitle').value.trim().slice(0,60),body:$('cBody').value.trim().slice(0,240),date,time:/^\d{2}:\d{2}/.test(time)?time.slice(0,5):'00:00',repeat:$('cRep').checked};
+ const rec={id:editId||Date.now().toString(36)+Math.random().toString(36).slice(2,6),cat,title:$('cTitle').value.trim().slice(0,60),body:$('cBody').value.trim().slice(0,240),date,time:/^\d{2}:\d{2}/.test(time)?time.slice(0,5):'00:00',repeat:$('cRep').checked,u:Date.now()};
  const i=CUSTOM.findIndex(x=>x.id===rec.id);if(i>=0)CUSTOM[i]=rec;else CUSTOM.push(rec);saveCustom();closeForm();buildYear(curYear());updateCard();
  $('sheet').classList.add('open');$('bEv').classList.add('on');$('bEv').setAttribute('aria-expanded','true');});
 function checkCross(a,b){if(a===b||Math.abs(b-a)>60*DAY)return;const lo=Math.min(a,b),hi=Math.max(a,b);
@@ -695,7 +789,7 @@ function start(d){if(d&&d.t){S.t=d.live?Date.now():clampT(d.t);S.live=!!d.live;S
  const td=new Date(Date.now()),same=x=>{const e=new Date(x);return e.getFullYear()===td.getFullYear()&&e.getMonth()===td.getMonth()&&e.getDate()===td.getDate();};
  const today=evAll(td.getFullYear()).find(e=>same(e.t));if(today)setTimeout(()=>celebrate(today),1200);}
 addEventListener('resize',()=>{resize();if(!S.globe&&!tween){const dir=cam.position.clone().normalize();const dd=cam.position.length();if(dd<fitDist()*0.9||dd>fitDist()*1.6)cam.position.copy(dir.multiplyScalar(fitDist()));}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)prevF=performance.now();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){prevF=performance.now();syncPull();}});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>

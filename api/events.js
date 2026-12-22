@@ -1,0 +1,198 @@
+// Saves custom events under a name + 4-digit PIN.
+// Runs as a Vercel serverless function, storing data in Upstash Redis
+// over its REST API (no npm packages needed).
+'use strict';
+const crypto = require('crypto');
+
+const REDIS_URL = (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '').replace(/\/+$/, '');
+const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
+const ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://solstice.medalkatz.com')
+  .split(',').map(s => s.trim()).filter(Boolean);
+
+const CATS = new Set(['birthday', 'anniversary', 'personal', 'work', 'other']);
+const MAX_EVENTS = 100;
+const TOKEN_DAYS = 180;
+const LIMITS = {
+  req: [60, 60],          // requests per IP per minute
+  nameFail: [5, 15 * 60], // wrong PINs per name per 15 minutes
+  ipFail: [20, 60 * 60],  // wrong PINs per IP per hour
+  claim: [5, 24 * 3600],  // new names per IP per day
+};
+
+class HttpError extends Error { constructor(status, msg, extra) { super(msg); this.status = status; this.extra = extra || {}; } }
+
+async function redis(cmd) {
+  const r = await fetch(REDIS_URL, { method: 'POST', headers: { Authorization: 'Bearer ' + REDIS_TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) throw new Error('storage error: ' + (j.error || r.status));
+  return j.result;
+}
+async function pipe(cmds) {
+  const r = await fetch(REDIS_URL + '/pipeline', { method: 'POST', headers: { Authorization: 'Bearer ' + REDIS_TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify(cmds) });
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !Array.isArray(j)) throw new Error('storage error: ' + r.status);
+  return j.map(x => { if (x.error) throw new Error('storage error: ' + x.error); return x.result; });
+}
+
+// count one hit; returns the new count
+async function hit(key, ttl) {
+  const [, n] = await pipe([['SET', key, '0', 'EX', String(ttl), 'NX'], ['INCR', key]]);
+  return Number(n);
+}
+async function count(key) { return Number(await redis(['GET', key]) || 0); }
+
+const sha = s => crypto.createHash('sha256').update(s).digest('hex');
+function hashPin(pin, salt) {
+  return crypto.scryptSync(pin, Buffer.from(salt, 'hex'), 32, { N: 16384, r: 8, p: 1 }).toString('hex');
+}
+
+function cleanName(v) {
+  if (typeof v !== 'string') throw new HttpError(400, 'Please enter a name.');
+  const name = v.normalize('NFKC').trim().replace(/\s+/g, ' ');
+  if (name.length < 3 || name.length > 24) throw new HttpError(400, 'Names are 3 to 24 characters.');
+  if (!/^[\p{L}\p{N}][\p{L}\p{N} ._'-]*$/u.test(name)) throw new HttpError(400, 'Use letters, numbers, spaces, dots, dashes or underscores.');
+  return { name, key: 'acct:' + encodeURIComponent(name.toLowerCase()) };
+}
+function cleanPin(v) {
+  if (typeof v !== 'string' || !/^\d{4}$/.test(v)) throw new HttpError(400, 'The PIN is 4 digits.');
+  return v;
+}
+function cleanEvents(a) {
+  if (!Array.isArray(a)) throw new HttpError(400, 'Events must be a list.');
+  if (a.length > MAX_EVENTS) throw new HttpError(400, 'You can save up to ' + MAX_EVENTS + ' events.');
+  const seen = new Set(), out = [];
+  for (const c of a) {
+    if (!c || typeof c !== 'object') continue;
+    const id = String(c.id || '').slice(0, 32);
+    if (!/^[a-z0-9]+$/i.test(id) || seen.has(id)) continue;
+    if (!CATS.has(c.cat) || !/^\d{4}-\d{2}-\d{2}$/.test(c.date) || !/^\d{2}:\d{2}$/.test(c.time)) continue;
+    seen.add(id);
+    out.push({ id, cat: c.cat, title: String(c.title || '').slice(0, 60), body: String(c.body || '').slice(0, 240),
+      date: c.date, time: c.time, repeat: !!c.repeat, u: Number.isFinite(+c.u) ? Math.max(0, Math.floor(+c.u)) : 0 });
+  }
+  return out;
+}
+
+function clientIp(req) {
+  const f = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  return f || String(req.headers['x-real-ip'] || '') || 'unknown';
+}
+
+async function newToken(key) {
+  const tok = crypto.randomBytes(24).toString('base64url');
+  await redis(['SET', 'tok:' + sha(tok), key, 'EX', String(TOKEN_DAYS * 86400)]);
+  return tok;
+}
+async function fromToken(tok) {
+  if (typeof tok !== 'string' || tok.length < 20 || tok.length > 64) throw new HttpError(401, 'Please sign in again.');
+  const key = await redis(['GET', 'tok:' + sha(tok)]);
+  if (!key) throw new HttpError(401, 'Please sign in again.');
+  const acct = await getAcct(key);
+  if (!acct) throw new HttpError(401, 'Please sign in again.');
+  return { key, acct };
+}
+async function getAcct(key) {
+  const s = await redis(['GET', key]);
+  return s ? JSON.parse(s) : null;
+}
+const view = a => ({ name: a.name, events: a.events, rev: a.rev });
+
+async function act(body, ip) {
+  if ((await hit('rl:req:' + ip, LIMITS.req[1])) > LIMITS.req[0]) throw new HttpError(429, 'Too many tries. Please wait a minute.');
+  const action = body.action;
+
+  if (action === 'check') {
+    const { name, key } = cleanName(body.name);
+    return { name, free: !(await redis(['EXISTS', key])) };
+  }
+
+  if (action === 'claim') {
+    const { name, key } = cleanName(body.name), pin = cleanPin(body.pin);
+    const events = cleanEvents(body.events || []);
+    if ((await count('rl:claim:' + ip)) >= LIMITS.claim[0]) throw new HttpError(429, 'Too many new names from here today. Please try tomorrow.');
+    const salt = crypto.randomBytes(16).toString('hex');
+    const acct = { name, salt, pin: hashPin(pin, salt), events, rev: 1, created: Date.now(), updated: Date.now() };
+    const ok = await redis(['SET', key, JSON.stringify(acct), 'NX']);
+    if (!ok) throw new HttpError(409, 'That name is taken. Please pick another.', { taken: true });
+    await hit('rl:claim:' + ip, LIMITS.claim[1]);
+    return { ...view(acct), token: await newToken(key) };
+  }
+
+  if (action === 'login') {
+    const { key } = cleanName(body.name), pin = cleanPin(body.pin);
+    const nf = 'rl:fail:n:' + key, ipf = 'rl:fail:ip:' + ip;
+    if ((await count(nf)) >= LIMITS.nameFail[0]) throw new HttpError(429, 'Too many wrong PINs for this name. Please wait 15 minutes.');
+    if ((await count(ipf)) >= LIMITS.ipFail[0]) throw new HttpError(429, 'Too many wrong PINs. Please wait an hour.');
+    const acct = await getAcct(key);
+    const good = acct && crypto.timingSafeEqual(Buffer.from(hashPin(pin, acct.salt), 'hex'), Buffer.from(acct.pin, 'hex'));
+    if (!good) {
+      if (!acct) hashPin(pin, '00'); // same work either way
+      await hit(nf, LIMITS.nameFail[1]); await hit(ipf, LIMITS.ipFail[1]);
+      throw new HttpError(401, "That name and PIN don't match.");
+    }
+    await redis(['DEL', nf]);
+    return { ...view(acct), token: await newToken(key) };
+  }
+
+  if (action === 'pull') {
+    const { acct } = await fromToken(body.token);
+    return view(acct);
+  }
+
+  if (action === 'push') {
+    const { key, acct } = await fromToken(body.token);
+    const events = cleanEvents(body.events);
+    if (Number(body.rev) !== acct.rev) throw new HttpError(409, 'Your events changed on another device.', view(acct));
+    acct.events = events; acct.rev += 1; acct.updated = Date.now();
+    await redis(['SET', key, JSON.stringify(acct)]);
+    return view(acct);
+  }
+
+  if (action === 'logout') {
+    if (typeof body.token === 'string') await redis(['DEL', 'tok:' + sha(body.token)]);
+    return { ok: true };
+  }
+
+  throw new HttpError(400, 'Unknown request.');
+}
+
+module.exports = async function handler(req, res) {
+  const origin = req.headers.origin;
+  const send = (status, obj) => {
+    res.statusCode = status;
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    res.end(JSON.stringify(obj));
+  };
+  res.setHeader('Vary', 'Origin');
+  if (origin && ORIGINS.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Access-Control-Max-Age', '86400');
+  } else if (origin) {
+    return send(403, { error: 'Not allowed from this site.' });
+  }
+  if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
+  if (req.method === 'GET') return send(200, { ok: true, ready: !!(REDIS_URL && REDIS_TOKEN) });
+  if (req.method !== 'POST') return send(405, { error: 'Use POST.' });
+  if (!REDIS_URL || !REDIS_TOKEN) return send(503, { error: 'Saving is not set up yet.' });
+
+  let body = req.body;
+  try {
+    if (typeof body === 'string') body = JSON.parse(body);
+    if (!body || typeof body !== 'object') {
+      const chunks = []; for await (const c of req) chunks.push(c);
+      body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+    }
+  } catch (e) { return send(400, { error: 'Bad request.' }); }
+  if (JSON.stringify(body).length > 80000) return send(413, { error: 'Too much to save at once.' });
+
+  try {
+    send(200, await act(body, clientIp(req)));
+  } catch (e) {
+    if (e instanceof HttpError) return send(e.status, { error: e.message, ...e.extra });
+    console.error(e);
+    send(500, { error: 'Something went wrong. Please try again.' });
+  }
+};

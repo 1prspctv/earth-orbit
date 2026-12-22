@@ -8,10 +8,22 @@ An interactive 3D view of Earth orbiting the sun, showing the exact date and tim
 - Each event plays a seasonal celebration, and on an event day it plays once when the page opens.
 - Cross-quarter days (Imbolc, Beltane, Lughnasadh, Samhain) are marked at the sun's true midpoints, with smaller celebrations and a switch in Events to hide them.
 - Leap day (Feb 29, Gregorian rule, so 2100 has none) with its own card, celebration and switch in Events.
-- Add your own events (birthday, anniversary, personal, work, other) with a title, card text and a celebration for each category. They're saved only in the visitor's browser.
+- Add your own events (birthday, anniversary, personal, work, other) with a title, card text and a celebration for each category. They're saved in the visitor's browser, and can also be saved under a name and 4-digit PIN to load on other devices (see below).
 
 Event times use Meeus, *Astronomical Algorithms*, chapter 27, with a Delta T correction. They match published times to within about a minute.
 
 Static site: `index.html` and `earth.jpg`, with three.js loaded from a CDN.
 
 Link previews use `preview.jpg` and the Open Graph tags in `index.html`, which point at https://solstice.medalkatz.com/. If the site moves to another address, update those URLs.
+
+## Saving events across devices
+
+`api/events.js` is a small Vercel serverless function that keeps custom events under a name and 4-digit PIN, stored in Upstash Redis through its REST API (no npm packages).
+
+- A visitor picks a name; if it's free they set a PIN, and their events are saved under it. On another device they enter the same name and PIN to load them, and events already on that device are added in.
+- Only a salted scrypt hash of the PIN is stored. The browser keeps a sign-in token, never the PIN. There's no PIN reset.
+- Wrong PINs are limited to 5 per name per 15 minutes and 20 per address per hour; new names to 5 per address per day; all requests to 60 per address per minute. Up to 100 events per name.
+- Requests are accepted only from https://solstice.medalkatz.com (set `ALLOWED_ORIGINS`, comma separated, to change that).
+- It reads `KV_REST_API_URL` and `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`), which Vercel's Upstash integration adds.
+
+Setup: import this repo as a Vercel project, connect an Upstash Redis database to it from the project's Storage tab, redeploy, then set `SYNC_API` in `index.html` to the project's address. Until `SYNC_API` is set, the page keeps events on the device only. Opening `<address>/api/events` in a browser shows `{"ok":true,"ready":true}` once the database is connected.

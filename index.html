@@ -140,6 +140,7 @@ button,select{font:inherit;color:inherit;touch-action:manipulation}
   </div>
 </div>
 
+<script>addEventListener('error',e=>{const l=document.getElementById('load');if(l&&!/WebGL/.test(l.textContent))l.textContent='Something went wrong loading the 3D view: '+(e.message||'unknown error');});</script>
 <script>
 // Meeus, Astronomical Algorithms, ch. 27 (equinoxes & solstices), ch. 25 (sun), ch. 12 (sidereal time)
 const D2R=Math.PI/180;
@@ -207,7 +208,8 @@ const clampT=t=>Math.min(Math.max(t,yStart(Y0)),yEnd(Y1)-1000);
 
 /* ---------- three.js scene ---------- */
 const cv=$('stage');
-const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
+let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});}
+catch(err){$('load').textContent='This browser could not start 3D graphics (WebGL). Try another browser, or turn on hardware acceleration.';throw err;}
 R.setPixelRatio(Math.min(devicePixelRatio||1,2));
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(40,1,0.05,2000);

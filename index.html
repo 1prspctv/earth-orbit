@@ -386,7 +386,15 @@ function sunTimes(noonGuess,lat,lon){const DAYMS=864e5,wrap=x=>((x+540)%360)-180
   if(rise==='up'||set==='up')return {polar:'day',noon:tr};
   return {rise,set,noon:tr,len:set-rise};}
 
-if(typeof module!=='undefined')module.exports={eventUTC,sunLon,gmst,deltaT,phaseJDE,jdeToMs,eclipseAt,moonEventsBetween,sunTimes,sunAlt,sunRaDec};
+// geocentric ecliptic longitude/latitude of the Moon, degrees (Meeus ch. 47, largest terms, ~0.1 deg)
+function moonPos(ms){const jd=msToJd(ms)+deltaT(new Date(ms).getUTCFullYear())/86400,T=(jd-2451545)/36525;
+  const Lp=218.3164477+481267.88123421*T,D=297.8501921+445267.1114034*T,M=357.5291092+35999.0502909*T,Mp=134.9633964+477198.8675055*T,F=93.2720950+483202.0175233*T,E=1-0.002516*T;
+  const lon=Lp+6.288774*sn(Mp)+1.274027*sn(2*D-Mp)+0.658314*sn(2*D)+0.213618*sn(2*Mp)-0.185116*E*sn(M)-0.114332*sn(2*F)+0.058793*sn(2*D-2*Mp)+0.057066*E*sn(2*D-M-Mp)
+   +0.053322*sn(2*D+Mp)+0.045758*E*sn(2*D-M)-0.040923*E*sn(M-Mp)-0.034720*sn(D)-0.030383*E*sn(M+Mp)+0.015327*sn(2*D-2*F)-0.012528*sn(Mp+2*F)+0.010980*sn(Mp-2*F)+0.010675*sn(4*D-Mp)+0.010034*sn(3*Mp);
+  const lat=5.128122*sn(F)+0.280602*sn(Mp+F)+0.277693*sn(Mp-F)+0.173237*sn(2*D-F)+0.055413*sn(2*D-F+Mp)+0.046271*sn(2*D-F-Mp)+0.032573*sn(2*D+F)+0.017198*sn(2*Mp+F);
+  return {lon:((lon%360)+360)%360,lat,node:((125.0445479-1934.1362891*T)%360+360)%360};}
+
+if(typeof module!=='undefined')module.exports={moonPos,eventUTC,sunLon,gmst,deltaT,phaseJDE,jdeToMs,eclipseAt,moonEventsBetween,sunTimes,sunAlt,sunRaDec};
 
 </script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
@@ -752,6 +760,22 @@ const placePin=new THREE.Group();placePin.add(new THREE.Mesh(new THREE.SphereGeo
 function setPinPos(){if(!PLACE){placePin.visible=false;return;}const la=PLACE.lat*Math.PI/180,lo=PLACE.lon*Math.PI/180;
  placePin.position.set(Math.cos(la)*Math.cos(lo),Math.sin(la),-Math.cos(la)*Math.sin(lo)).multiplyScalar(ER*1.01);placePin.visible=true;}
 setPinPos();
+/* the Moon on its orbit around Earth; sizes are true to Earth, the distance is shortened so it fits */
+const MOONR=2.8,moonGrp=new THREE.Group();earthRoot.add(moonGrp);const moonEclU={value:0};
+const moonMat=new THREE.ShaderMaterial({uniforms:{sunDir:sunDirU,ecl:moonEclU},
+ vertexShader:'varying vec3 vN;varying vec3 vP;void main(){vP=position;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.0);}',
+ fragmentShader:'uniform vec3 sunDir;uniform float ecl;varying vec3 vN;varying vec3 vP;'+noiseGL+'void main(){float n=fbm(vP*9.0);float m=smoothstep(0.45,0.62,fbm(vP*3.2+3.0));vec3 base=mix(vec3(0.80,0.80,0.82),vec3(0.40,0.41,0.45),m)*(0.82+0.36*n);float d=max(dot(normalize(vN),sunDir),0.0);vec3 c=base*(0.035+1.1*d);c=mix(c,base*vec3(0.62,0.17,0.09)*(0.25+0.55*d),ecl);gl_FragColor=vec4(c,1.0);}'});
+const moonMesh=new THREE.Mesh(new THREE.SphereGeometry(0.27,40,28),moonMat);moonGrp.add(moonMesh);
+const moonNode=new THREE.Group(),moonTiltG=new THREE.Group();moonTiltG.rotation.x=5.145*Math.PI/180;moonNode.add(moonTiltG);moonGrp.add(moonNode);
+{const p=[];for(let i=0;i<=128;i++){const a=i/128*Math.PI*2;p.push(Math.cos(a)*MOONR,0,-Math.sin(a)*MOONR);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));moonTiltG.add(new THREE.Line(g,new THREE.LineBasicMaterial({color:0xb8c4e0,transparent:true,opacity:0.28,depthWrite:false})));}
+const moonWP=new THREE.Vector3();
+function placeMoon(t){moonGrp.visible=S.moon;if(!S.moon)return;const m=moonPos(t),lo=m.lon*Math.PI/180,la=m.lat*Math.PI/180;
+ moonMesh.position.set(Math.cos(la)*Math.cos(lo),Math.sin(la),-Math.cos(la)*Math.sin(lo)).multiplyScalar(MOONR);
+ moonNode.rotation.y=m.node*Math.PI/180;earthRoot.getWorldPosition(moonWP);moonMesh.lookAt(moonWP);
+ // red tint while the Moon is inside Earth's shadow (its angle from the point opposite the Sun)
+ const al=(sunLon(t).lon+180)*Math.PI/180,c=Math.cos(la)*Math.cos(lo-al),sep=Math.acos(Math.max(-1,Math.min(1,c)))*180/Math.PI;
+ moonEclU.value=Math.max(0,Math.min(1,(1.15-sep)/0.7));}
 const atmo=new THREE.Mesh(new THREE.SphereGeometry(ER*1.16,64,48),new THREE.ShaderMaterial({uniforms:{sunDir:sunDirU,glow:glowU},transparent:true,depthWrite:false,side:THREE.BackSide,blending:THREE.AdditiveBlending,
  vertexShader:'varying vec3 vVN;varying vec3 vWN;void main(){vVN=normalize(normalMatrix*normal);vWN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
  fragmentShader:'uniform vec3 sunDir;uniform float glow;varying vec3 vVN;varying vec3 vWN;void main(){float i=pow(smoothstep(0.0,0.52,-vVN.z),2.0);float s=smoothstep(-0.35,0.45,dot(vWN,sunDir));vec3 c=vec3(0.3,0.6,1.0)*i*(0.25+1.1*s)+vec3(0.35,0.55,1.0)*i*glow*1.2;gl_FragColor=vec4(c,1.0);}'}));
@@ -1136,7 +1160,7 @@ function frame(now){const dt=Math.min(0.1,(now-prevF)/1000);prevF=now;
  else if(S.playing){let nt=S.t+dt*SPEEDS[S.spd].d*DAY;if(nt>=yEnd(Y1)-1000){nt=yEnd(Y1)-1000;S.playing=false;syncBtns();}setT(nt);}
  // earth
  earthPos(S.t,ep);lastEp.copy(earthRoot.position);earthRoot.position.copy(ep);
- sd.copy(ep).negate().normalize();sunDirU.value.copy(sd);
+ sd.copy(ep).negate().normalize();sunDirU.value.copy(sd);placeMoon(S.t);
  if(S.playing&&SPEEDS[S.spd].d>1){cosmetic+=dt*1.2;spin.rotation.y=cosmetic;}else{spin.rotation.y=gmst(S.t)*Math.PI/180;cosmetic=spin.rotation.y;}
  subsolar.position.copy(sd).multiplyScalar(ER*1.02);subsolar.visible=S.globe;beam.visible=!S.globe;
  escale+=((S.globe?1:1.6)-escale)*Math.min(1,dt*4);earthRoot.scale.setScalar(escale);

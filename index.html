@@ -356,7 +356,7 @@ const nowGhost=spr(softTex,0xffffff,1.4,0.5);scene.add(nowGhost);
 let W=1,H=1;
 function fitDist(){const a=W/H,vt=Math.tan(cam.fov*Math.PI/360);return Math.max(26,(AU*1.2)/(vt*Math.min(a,1.6)),(AU*1.12)/vt);}
 function resize(){W=innerWidth;H=innerHeight;document.documentElement.style.setProperty('--dockH',$('dock').offsetHeight+'px');R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();fx.width=W*FXR;fx.height=H*FXR;fxc.setTransform(FXR,0,0,FXR,0,0);
- const dock=$('dock').getBoundingClientRect();$('hint').style.top=(dock.top-26)+'px';}
+ const dock=$('dock').getBoundingClientRect();$('hint').style.top=(dock.top-26)+'px';if(noGL)$('hint').style.display='none';}
 const fx=$('fx'),fxc=fx.getContext('2d'),FXR=Math.min(devicePixelRatio||1,2);
 let tween=null;
 function setOrbitView(anim){const d=fitDist(),dir=new THREE.Vector3(0.3,0.72,1).normalize();const to=dir.multiplyScalar(d);
@@ -521,7 +521,7 @@ function frame(now){const dt=Math.min(0.1,(now-prevF)/1000);prevF=now;
  flare=Math.max(0,flare-dt*0.35);sunMat.uniforms.flare.value=flare;sunGlow.scale.setScalar(SUNR*6.5*(1+flare*1.1+0.02*Math.sin(tt*2)));sunHalo.material.opacity=0.22+flare*0.4;
  const ge=glowT?(now-glowT)/1000:99;glowU.value=ge<1.2?ge/1.2:ge<6?1:Math.max(0,1-(ge-6)/2.5);
  // labels
- for(let k=0;k<markers.length;k++){const m=markers[k],p=toScreen(m.g.position);const vis=!S.globe&&p.z<1&&(!m.minor||S.xq);m.el.style.opacity=vis?1:0;if(vis)m.el.style.transform='translate('+p.x.toFixed(1)+'px,'+p.y.toFixed(1)+'px) translate(-50%,-160%)';m.g.visible=!S.globe&&(!m.minor||S.xq);}
+ for(let k=0;k<markers.length;k++){const m=markers[k],p=toScreen(m.g.position);const vis=!noGL&&!S.globe&&p.z<1&&(!m.minor||S.xq);m.el.style.opacity=vis?1:0;if(vis)m.el.style.transform='translate('+p.x.toFixed(1)+'px,'+p.y.toFixed(1)+'px) translate(-50%,-160%)';m.g.visible=!S.globe&&(!m.minor||S.xq);}
  // timeline thumb
  const y=yearOf(S.t),a=yStart(y),span=yEnd(y)-a;$('thumb').style.left=((S.t-a)/span*100)+'%';
  const nt=Date.now();const np=$('nowpin');if(yearOf(nt)===y&&!S.live){np.style.display='block';np.style.left=((nt-a)/span*100)+'%';}else np.style.display='none';

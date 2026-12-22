@@ -132,15 +132,19 @@ button,select{font:inherit;color:inherit;touch-action:manipulation}
 .sw input:checked+span::after{transform:translateX(18px)}
 .sw input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
 .lab.minor{font-size:11px;font-weight:400;color:#c8d0e0;background:rgba(6,9,18,.45);padding:1px 7px}
-#banner .kick{font-size:13px;color:var(--dim);margin-bottom:4px}
+#banner .kick{font-size:12px;color:var(--dim);margin-bottom:2px}
 #evl b{font-weight:600;font-size:14px}
 #evl small{display:block;font-size:12px;color:var(--dim)}
 #evl em{font-style:normal;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
-#banner{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.9);z-index:6;text-align:center;padding:18px 26px;border-radius:24px;opacity:0;pointer-events:none;transition:opacity .5s,transform .6s cubic-bezier(.2,1.4,.4,1);width:min(88vw,460px)}
-#banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#banner h3{margin:0;font-size:30px;line-height:1.1;font-weight:700}
-#banner .when{font-size:16px;font-weight:500;margin-top:6px}
-#banner .note{font-size:14px;color:var(--dim);margin-top:6px}
+/* the event card takes the place of the clock card at the top, so the model and the celebration stay in view */
+#banner{position:fixed;left:calc(12px + var(--sl));top:calc(10px + var(--st));width:min(calc(100% - 24px - var(--sl) - var(--sr)),420px);transform:translateY(-14px);z-index:6;text-align:left;padding:12px 16px;border-radius:18px;opacity:0;pointer-events:none;transition:opacity .45s,transform .5s cubic-bezier(.2,1.3,.4,1);background:rgba(12,16,28,.86)}
+#banner.show{opacity:1;transform:none}
+#banner h3{margin:0;font-size:26px;line-height:1.1;font-weight:700}
+#banner .when{font-size:15px;font-weight:500;margin-top:4px}
+#banner .note{font-size:13px;color:var(--dim);margin-top:4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#card{transition:opacity .35s}
+body.celeb #card{opacity:0}
+@media(max-height:620px){#banner h3{font-size:22px}#banner .note{-webkit-line-clamp:2}}
 #hint{position:fixed;z-index:4;left:50%;transform:translateX(-50%);font-size:12px;color:var(--dim);white-space:nowrap;transition:opacity .6s;pointer-events:none}
 @media(min-width:900px){#time{font-size:40px}}
 @media(max-width:420px){#ctl{gap:6px}.btn{padding:0 11px;font-size:14px}#playTxt{display:none}#time{font-size:31px}#dock{padding:8px 12px}}
@@ -524,7 +528,7 @@ function checkCross(a,b){if(a===b||Math.abs(b-a)>60*DAY)return;const lo=Math.min
 function celebrate(e){const key=e.y+'-'+e.k,now=performance.now();if(lastCeleb[key]&&now-lastCeleb[key]<3500)return;lastCeleb[key]=now;
  const b=$('banner');b.querySelector('.kick').textContent=e.kind;b.querySelector('h3').textContent=e.name+' '+e.y;b.querySelector('h3').style.color=e.col;
  b.querySelector('.when').textContent=fEvLong.format(new Date(rMin(e.t)));b.querySelector('.note').textContent=e.minor?e.note+' Traditionally '+e.trad+'.':(e.note||'');b.querySelector('.note').style.display=(e.note||e.minor)?'':'none';
- b.style.borderColor=e.col+'66';b.style.boxShadow='0 0 60px '+e.col+'33';b.classList.add('show');clearTimeout(banT);banT=setTimeout(()=>b.classList.remove('show'),5200);
+ b.style.borderColor=e.col+'66';b.style.boxShadow='0 0 60px '+e.col+'33';b.classList.add('show');document.body.classList.add('celeb');clearTimeout(banT);banT=setTimeout(()=>{b.classList.remove('show');document.body.classList.remove('celeb');},5600);
  if(e.fx==='snow')glowT=now;
  if(RM)return;
  parts=[];

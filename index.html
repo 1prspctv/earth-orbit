@@ -196,7 +196,7 @@ body.celeb #next{flex-basis:100%;margin-top:0;font-size:13px}
 <div class="glass" id="sheet">
     <div class="shh"><h2 id="sheetH">Events in 2026</h2><button class="btn sm" id="bAdd">Add event</button></div>
     <p id="sheetP">Times in your time zone. Seasons named for the Northern Hemisphere.</p>
-    <div id="sync" hidden><span id="syncTxt"></span><button class="btn sm" id="bSync"></button></div>
+    <div id="sync" hidden><span id="syncTxt"></span><button class="btn sm" id="bSync"></button><button class="btn sm dan" id="bSyncDel" hidden>Delete</button></div>
     <label class="sw"><input type="checkbox" id="xqOn" checked><span></span>Show cross-quarter days</label>
     <label class="sw"><input type="checkbox" id="leapOn" checked><span></span>Show leap day</label>
     <p id="leapNote"></p>
@@ -547,7 +547,7 @@ let hintGone=false;function hideHint(){if(!hintGone){hintGone=true;$('hint').sty
 setTimeout(hideHint,9000);
 
 /* ---------- saving across devices (name + PIN) ---------- */
-const SYNC_API='';
+const SYNC_API='https://earth-orbit-kappa.vercel.app';
 let SY=null;try{SY=JSON.parse(localStorage.getItem('sync')||'null');if(!SY||typeof SY.token!=='string'||typeof SY.name!=='string')SY=null;}catch(e){SY=null;}
 const syncOn=!!SYNC_API&&canSave&&typeof fetch==='function';
 let syncState='',syncMsg='',pushing=null,pushAgain=false,pullAt=0;
@@ -561,8 +561,8 @@ const same=(a,b)=>JSON.stringify(strip(a).sort((p,q)=>p.id<q.id?-1:1))===JSON.st
 function mergeEv(srv,loc){const m=new Map();for(const c of srv)m.set(c.id,c);for(const c of loc){const o=m.get(c.id);if(!o||(c.u||0)>(o.u||0))m.set(c.id,c);}return [...m.values()];}
 function setCustom(list){if(same(list,CUSTOM))return;CUSTOM=normList(list);saveLocal();buildYear(curYear());updateCard();}
 function syncUI(){const row=$('sync');if(!syncOn&&!SY){row.hidden=true;return;}row.hidden=false;
- if(SY){$('syncTxt').innerHTML='Saved to <b>'+esc(SY.name)+'</b><small'+(syncState==='warn'?' class="warn"':'')+'>'+esc(syncMsg||'Up to date')+'</small>';$('bSync').textContent='Sign out';}
- else{$('syncTxt').innerHTML='Your events are on this device only'+(syncMsg?'<small>'+esc(syncMsg)+'</small>':'');$('bSync').textContent='Save across devices';}}
+ if(SY){$('syncTxt').innerHTML='Saved to <b>'+esc(SY.name)+'</b><small'+(syncState==='warn'?' class="warn"':'')+'>'+esc(syncMsg||'Up to date')+'</small>';$('bSync').textContent='Sign out';$('bSyncDel').hidden=false;}
+ else{$('syncTxt').innerHTML='Your events are on this device only'+(syncMsg?'<small>'+esc(syncMsg)+'</small>':'');$('bSync').textContent='Save across devices';$('bSyncDel').hidden=true;}}
 function setSync(st,msg){syncState=st;syncMsg=msg||'';syncUI();}
 function syncFail(e){if(e.status===401){SY=null;sySave();setSync('','Please sign in again to keep saving across devices.');return;}
  setSync('warn',"Couldn't save just now. Your changes are kept here and will save later.");}
@@ -616,6 +616,13 @@ $('synF').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;
  finally{busy=false;$('sGo').disabled=false;}});
 $('bSync').onclick=async()=>{if(!SY){openSync();return;}const tok=SY.token;SY=null;sySave();setSync('','Signed out. Your events stay on this device.');
  try{await api({action:'logout',token:tok});}catch(e){}};
+let sdArm=0;
+$('bSyncDel').onclick=async()=>{if(!SY)return;const b=$('bSyncDel');
+ if(Date.now()-sdArm>8000){sdArm=Date.now();b.textContent='Tap again';setSync(syncState,'This removes "'+SY.name+'" and its saved events from every device. They stay on this one.');setTimeout(()=>{if(Date.now()-sdArm>=8000){b.textContent='Delete';if(SY)setSync('ok','');}},8100);return;}
+ sdArm=0;b.disabled=true;const nm=SY.name;
+ try{await api({action:'delete',token:SY.token});SY=null;sySave();setSync('','Deleted "'+nm+'" from the save service. Your events stay on this device.');}
+ catch(e){if(e.status===401){SY=null;sySave();setSync('','Please sign in again to delete "'+nm+'".');}else setSync('warn',e.message);}
+ finally{b.disabled=false;b.textContent='Delete';}};
 syncUI();if(SY)setTimeout(syncPull,300);
 
 /* ---------- celebrations ---------- */

@@ -80,17 +80,19 @@ function clientIp(req) {
   return f || String(req.headers['x-real-ip'] || '') || 'unknown';
 }
 
-async function newToken(key) {
+// a token is tied to one claim of a name (by its salt), so it stops working if the name is deleted and claimed again
+async function newToken(key, acct) {
   const tok = crypto.randomBytes(24).toString('base64url');
-  await redis(['SET', P + 'tok:' + sha(tok), key, 'EX', String(TOKEN_DAYS * 86400)]);
+  await redis(['SET', P + 'tok:' + sha(tok), key + '|' + acct.salt, 'EX', String(TOKEN_DAYS * 86400)]);
   return tok;
 }
 async function fromToken(tok) {
   if (typeof tok !== 'string' || tok.length < 20 || tok.length > 64) throw new HttpError(401, 'Please sign in again.');
-  const key = await redis(['GET', P + 'tok:' + sha(tok)]);
-  if (!key) throw new HttpError(401, 'Please sign in again.');
+  const v = await redis(['GET', P + 'tok:' + sha(tok)]);
+  if (!v) throw new HttpError(401, 'Please sign in again.');
+  const i = v.lastIndexOf('|'), key = v.slice(0, i);
   const acct = await getAcct(key);
-  if (!acct) throw new HttpError(401, 'Please sign in again.');
+  if (!acct || acct.salt !== v.slice(i + 1)) throw new HttpError(401, 'Please sign in again.');
   return { key, acct };
 }
 async function getAcct(key) {
@@ -117,7 +119,7 @@ async function act(body, ip) {
     const ok = await redis(['SET', key, JSON.stringify(acct), 'NX']);
     if (!ok) throw new HttpError(409, 'That name is taken. Please pick another.', { taken: true });
     await hit(P + 'rl:claim:' + ip, LIMITS.claim[1]);
-    return { ...view(acct), token: await newToken(key) };
+    return { ...view(acct), token: await newToken(key, acct) };
   }
 
   if (action === 'login') {
@@ -133,7 +135,7 @@ async function act(body, ip) {
       throw new HttpError(401, "That name and PIN don't match.");
     }
     await redis(['DEL', nf]);
-    return { ...view(acct), token: await newToken(key) };
+    return { ...view(acct), token: await newToken(key, acct) };
   }
 
   if (action === 'pull') {
@@ -148,6 +150,13 @@ async function act(body, ip) {
     acct.events = events; acct.rev += 1; acct.updated = Date.now();
     await redis(['SET', key, JSON.stringify(acct)]);
     return view(acct);
+  }
+
+  if (action === 'delete') {
+    const { key } = await fromToken(body.token);
+    await redis(['DEL', key]);
+    await redis(['DEL', P + 'tok:' + sha(body.token)]);
+    return { ok: true };
   }
 
   if (action === 'logout') {

@@ -121,6 +121,8 @@ button,select{font:inherit;color:inherit;touch-action:manipulation}
 #sheet p,#mine p{margin:0 0 6px;font-size:12px;color:var(--dim);flex:none}
 #myEmpty{margin:4px 0 2px!important;font-size:13px!important;line-height:1.4}
 #myl:empty{display:none}
+.smL{display:none}
+@media(max-height:620px) and (min-width:640px) and (max-width:900px){#yr button{display:none}#yr{margin-left:0}#bMine .lgL{display:none}#bMine .smL{display:inline}}
 #sync{display:flex;align-items:center;gap:10px;flex:none;margin:0 0 6px;padding:7px 8px 7px 11px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04)}
 #sync[hidden]{display:none}
 #syncTxt{flex:1;min-width:0;font-size:13px;line-height:1.3}#syncTxt b{font-weight:600}#syncTxt small{display:block;font-size:12px;color:var(--dim)}
@@ -244,7 +246,7 @@ body.celeb #next{flex-basis:100%;margin-top:0;font-size:13px}
       <button id="yNext" aria-label="Next year">›</button>
     </div>
     <span class="sp"></span>
-    <button class="btn" id="bMine" aria-expanded="false" aria-controls="mine">Your events</button>
+    <button class="btn" id="bMine" aria-expanded="false" aria-controls="mine" aria-label="Your events"><span class="lgL">Your events</span><span class="smL" aria-hidden="true">Yours</span></button>
     <button class="btn" id="bEv" aria-expanded="false" aria-controls="sheet">Events</button>
   </div>
   <div id="tl" role="slider" tabindex="0" aria-label="Time of year" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -582,7 +584,7 @@ function mergeEv(srv,loc){const m=new Map();for(const c of srv)m.set(c.id,c);for
 function setCustom(list){if(same(list,CUSTOM))return;CUSTOM=normList(list);saveLocal();buildYear(curYear());updateCard();if(openPanel()==='mine')buildMine();}
 function syncUI(){const row=$('sync');if(!syncOn&&!SY){row.hidden=true;return;}row.hidden=false;
  if(SY){$('syncTxt').innerHTML='Saved to <b>'+esc(SY.name)+'</b><small'+(syncState==='warn'?' class="warn"':'')+'>'+esc(syncMsg||'Up to date')+'</small>';$('bSync').textContent='Sign out';$('bSyncDel').hidden=false;}
- else{$('syncTxt').innerHTML='Your events are on this device only'+(syncMsg?'<small>'+esc(syncMsg)+'</small>':'');$('bSync').textContent='Save across devices';$('bSyncDel').hidden=true;}}
+ else{$('syncTxt').innerHTML='Saved on this device only'+(syncMsg?'<small>'+esc(syncMsg)+'</small>':'');$('bSync').textContent='Save across devices';$('bSyncDel').hidden=true;}}
 function setSync(st,msg){syncState=st;syncMsg=msg||'';syncUI();}
 function syncFail(e){if(e.status===401){SY=null;sySave();setSync('','Please sign in again to keep saving across devices.');return;}
  setSync('warn',"Couldn't save just now. Your changes are kept here and will save later.");}

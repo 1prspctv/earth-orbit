@@ -115,6 +115,7 @@ button,select{font:inherit;color:inherit;touch-action:manipulation}
 .acts{display:flex;gap:8px;align-items:center}
 .btn.pri{background:#5aa9f0;border-color:#5aa9f0;color:#04101e;font-weight:600}
 .btn.dan{color:#ff9a8a}
+.btn[hidden]{display:none}
 #sheet p{margin:0 0 6px;font-size:12px;color:var(--dim);flex:none}
 #evl{display:grid;gap:5px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;min-height:0;flex:1 1 auto;touch-action:pan-y;padding-bottom:2px}
 @media(min-width:560px){#evl{grid-template-columns:1fr 1fr}}
@@ -510,7 +511,7 @@ $('cedWrap').addEventListener('click',e=>{if(e.target===$('cedWrap'))closeForm()
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cedWrap').hidden)closeForm();});
 $('cats').addEventListener('change',e=>setCat(e.target.value));
 $('cRep').addEventListener('change',()=>repTouched=true);
-$('cDel').onclick=()=>{if(Date.now()-delArm>3000){delArm=Date.now();$('cDel').textContent='Tap again to delete';setTimeout(()=>{if(Date.now()-delArm>=3000)$('cDel').textContent='Delete';},3100);return;}
+$('cDel').onclick=()=>{if(Date.now()-delArm>8000){delArm=Date.now();$('cDel').textContent='Tap again to delete';setTimeout(()=>{if(Date.now()-delArm>=8000)$('cDel').textContent='Delete';},8100);return;}
  CUSTOM=CUSTOM.filter(x=>x.id!==editId);saveCustom();closeForm();buildYear(curYear());updateCard();};
 $('cedF').addEventListener('submit',e=>{e.preventDefault();const date=$('cDate').value,time=$('cTime').value||'00:00';
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){$('cDate').focus();$('cNote').textContent='Please pick a date.';return;}

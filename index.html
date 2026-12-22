@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Solstices and equinoxes</title>
-<meta name="claude:search" content="An interactive 3D model of Earth orbiting the sun that shows the exact date and time of each year's solstices and equinoxes from 2026 to 2100, plus the cross-quarter days between them (Imbolc, Beltane, Lughnasadh and Samhain) and your own events such as birthdays and anniversaries. It opens on the current moment and moves forward live, with a countdown to the next event, a scrubbable year timeline, a play control and a zoomable globe showing day and night. Each event sets off a seasonal celebration of flowers, sun rays, falling leaves or snow. Similar to an orrery or seasons simulator.">
+<meta name="claude:search" content="An interactive 3D model of Earth orbiting the sun that shows the exact date and time of each year's solstices and equinoxes from 2026 to 2100, plus the cross-quarter days between them (Imbolc, Beltane, Lughnasadh and Samhain) leap days, and your own events such as birthdays and anniversaries. It opens on the current moment and moves forward live, with a countdown to the next event, a scrubbable year timeline, a play control and a zoomable globe showing day and night. Each event sets off a seasonal celebration of flowers, sun rays, falling leaves or snow. Similar to an orrery or seasons simulator.">
 <meta name="description" content="A live 3D model of Earth orbiting the sun, with the exact date and time of every solstice and equinox from 2026 to 2100 in your time zone.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Solstices and equinoxes">
@@ -70,6 +70,7 @@ button,select{font:inherit;color:inherit;touch-action:manipulation}
 #ticks b{position:absolute;top:-12px;width:1px;height:4px;background:rgba(255,255,255,.35)}
 .pin{position:absolute;top:13px;width:14px;height:22px;transform:translateX(-50%);display:grid;place-items:center}
 .pin::after{content:"";width:12px;height:12px;border-radius:3px;transform:rotate(45deg);background:var(--c);box-shadow:0 0 10px var(--c);border:2px solid #04060c}
+.pin.leap::after{width:9px;height:9px;border-radius:2px;transform:none;background:#04060c;border:3px solid var(--c);box-shadow:0 0 6px var(--c)}
 .pin.ring::after{width:7px;height:7px;border-radius:50%;transform:none;background:#04060c;border:3px solid var(--c);box-shadow:0 0 6px var(--c)}
 #nowpin{position:absolute;top:2px;width:2px;height:34px;background:#fff;transform:translateX(-50%);border-radius:2px;display:none}
 #nowpin::before{content:"Now";position:absolute;top:-2px;left:5px;font-size:10px;font-weight:600;color:#fff}
@@ -122,6 +123,9 @@ button,select{font:inherit;color:inherit;touch-action:manipulation}
 #evl button{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:6px 11px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;min-height:46px}
 #evl button.past{opacity:.6}
 #evl i{width:12px;height:12px;border-radius:3px;transform:rotate(45deg)}
+#evl i.leap{border-radius:3px;transform:none;background:none!important;border:3px solid var(--c)}
+#leapNote{margin:-2px 0 6px;font-size:12px;color:var(--dim);flex:none}
+#leapNote:empty{display:none}
 #evl i.ring{border-radius:50%;transform:none;background:none!important;border:3px solid var(--c)}
 #evl .grp{font-size:12px;color:var(--dim);margin:6px 2px 0}
 .sw{display:flex;align-items:center;gap:12px;min-height:44px;margin:0 0 4px;font-size:15px;cursor:pointer;flex:none}
@@ -177,6 +181,8 @@ body.celeb #card{opacity:0}
     <div class="shh"><h2 id="sheetH">Events in 2026</h2><button class="btn sm" id="bAdd">Add event</button></div>
     <p id="sheetP">Times in your time zone. Seasons named for the Northern Hemisphere.</p>
     <label class="sw"><input type="checkbox" id="xqOn" checked><span></span>Show cross-quarter days</label>
+    <label class="sw"><input type="checkbox" id="leapOn" checked><span></span>Show leap day</label>
+    <p id="leapNote"></p>
     <div id="evl"></div>
   </div>
 <div id="cedWrap" hidden>
@@ -291,7 +297,15 @@ function custEvents(y){const out=[];for(const c of CUSTOM){const [Y,M,D]=c.date.
  if(c.repeat?y<Y:y!==Y)continue;let d=new Date(y,M-1,D,h,m);if(d.getMonth()!==M-1)d=new Date(y,M-1,28,h,m);const cat=CATS[c.cat],n=y-Y;
  out.push({k:'c'+c.id,id:c.id,y,t:d.getTime(),custom:true,cat:c.cat,name:c.title||cat.label,short:c.title||cat.label,col:cat.col,fx:cat.fx,
   kind:cat.label+(c.repeat&&n>0&&(c.cat==='birthday'||c.cat==='anniversary')?' · '+ord(n):''),note:c.body});}return out;}
-function evAll(y){let a=events(y);if(S.xq)a=a.concat(xqEvents(y));return a.concat(custEvents(y)).sort((p,q)=>p.t-q.t);}
+/* leap day: Feb 29 at local midnight, Gregorian rule (2100 is not a leap year) */
+const LEAPCOL='#c4f56b';
+const isLeap=y=>(y%4===0&&y%100!==0)||y%400===0;
+const nextLeap=y=>{let n=y;while(!isLeap(n))n++;return n;};
+const fLeap=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+function leapEvents(y){if(!isLeap(y))return [];const n=nextLeap(y+1);
+ return [{k:'leap',y,t:new Date(y,1,29,0,0).getTime(),leap:true,name:'Leap day',short:'Leap day',col:LEAPCOL,fx:'leap',kind:'Leap year',
+  note:'A year is about 365.2422 days, so an extra day every four years keeps the calendar in step with the seasons. Next one: '+fLeap.format(new Date(n,1,29))+'.'}];}
+function evAll(y){let a=events(y);if(S.xq)a=a.concat(xqEvents(y));if(S.leap)a=a.concat(leapEvents(y));return a.concat(custEvents(y)).sort((p,q)=>p.t-q.t);}
 const yStart=y=>new Date(y,0,1).getTime(), yEnd=y=>new Date(y+1,0,1).getTime();
 const yearOf=t=>new Date(t).getFullYear();
 const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
@@ -308,8 +322,8 @@ function dur(ms){const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(
 
 /* ---------- state ---------- */
 const SPEEDS=[{d:1,l:'Day/s'},{d:7,l:'Week/s'},{d:30,l:'Month/s'}];
-const S={t:Date.now(),live:true,playing:false,spd:1,globe:false,xq:true};
-try{if(localStorage.getItem('xq')==='0')S.xq=false;}catch(e){}
+const S={t:Date.now(),live:true,playing:false,spd:1,globe:false,xq:true,leap:true};
+try{if(localStorage.getItem('xq')==='0')S.xq=false;if(localStorage.getItem('leap')==='0')S.leap=false;}catch(e){}
 const clampT=t=>Math.min(Math.max(t,yStart(Y0)),yEnd(Y1)-1000);
 
 /* ---------- three.js scene ---------- */
@@ -375,6 +389,8 @@ function colAtLon(lon){ // sun longitude -> season colour, blending
 const markers=SEASONS.map((s,k)=>{const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.SphereGeometry(0.16,16,12),new THREE.MeshBasicMaterial({color:s.col})));
  g.add(spr(softTex,s.col,1.6,0.9));scene.add(g);
  const el=document.createElement('div');el.className='lab';el.innerHTML='<i style="background:'+s.col+'"></i>'+s.short;$('labels').appendChild(el);return {g,el};});
+let leapMarker;{const g=new THREE.Group();const sq=new THREE.Mesh(new THREE.RingGeometry(0.15,0.24,4,1,Math.PI/4),new THREE.MeshBasicMaterial({color:LEAPCOL,side:THREE.DoubleSide,transparent:true,opacity:0.95,depthWrite:false}));
+ sq.rotation.x=-Math.PI/2;g.add(sq);g.add(spr(softTex,LEAPCOL,0.9,0.5));scene.add(g);const el=document.createElement('div');el.className='lab minor';el.textContent='Leap day';$('labels').appendChild(el);leapMarker={g,el,on:false};}
 XQ.forEach(q=>{const g=new THREE.Group();const ring=new THREE.Mesh(new THREE.RingGeometry(0.15,0.23,28),new THREE.MeshBasicMaterial({color:q.col,side:THREE.DoubleSide,transparent:true,opacity:0.95,depthWrite:false}));
  ring.rotation.x=-Math.PI/2;g.add(ring);g.add(spr(softTex,q.col,0.9,0.5));scene.add(g);
  const el=document.createElement('div');el.className='lab minor';el.textContent=q.short;$('labels').appendChild(el);markers.push({g,el,minor:true});});
@@ -449,16 +465,18 @@ function buildYear(y){builtYear=y;const a=yStart(y),b=yEnd(y),span=b-a,ev=events
  $('ticks').innerHTML=h;
  const all=evAll(y);
  curList=all;
- $('pins').innerHTML=all.map(e=>'<div class="pin'+(e.minor?' ring':e.custom?' cust':'')+'" style="left:'+fr(e.t)+'%;--c:'+e.col+'" title="'+esc(e.name)+'"></div>').join('');
+ $('pins').innerHTML=all.map(e=>'<div class="pin'+(e.minor?' ring':e.leap?' leap':e.custom?' cust':'')+'" style="left:'+fr(e.t)+'%;--c:'+e.col+'" title="'+esc(e.name)+'"></div>').join('');
  $('year').value=y;$('yPrev').disabled=y<=Y0;$('yNext').disabled=y>=Y1;
  $('sheetH').textContent='Events in '+y;
  $('sheetP').textContent='Times in your time zone'+(tz?' ('+tz.replace(/_/g,' ')+')':'')+'. Seasons named for the Northern Hemisphere.';
  const nowT=Date.now();
- $('evl').innerHTML=all.map((e,i)=>{const row='<button data-i="'+i+'" class="'+(e.t<nowT?'past':'')+'"><i class="'+(e.minor?'ring':e.custom?'cust':'')+'" style="background:'+e.col+';--c:'+e.col+'"></i><span><b>'+esc(e.name)+'</b><small>'+(e.minor?'Cross-quarter · ':e.custom?esc(CATS[e.cat].label)+' · ':'')+fEv.format(new Date(rMin(e.t)))+'</small></span><em>'+(e.t>nowT?'in '+dur(e.t-nowT).replace(/ \d+ s$/,''):'')+'</em></button>';
+ $('evl').innerHTML=all.map((e,i)=>{const row='<button data-i="'+i+'" class="'+(e.t<nowT?'past':'')+'"><i class="'+(e.minor?'ring':e.leap?'leap':e.custom?'cust':'')+'" style="background:'+e.col+';--c:'+e.col+'"></i><span><b>'+esc(e.name)+'</b><small>'+(e.minor?'Cross-quarter · ':e.leap?'Leap year · ':e.custom?esc(CATS[e.cat].label)+' · ':'')+fEv.format(new Date(rMin(e.t)))+'</small></span><em>'+(e.t>nowT?'in '+dur(e.t-nowT).replace(/ \d+ s$/,''):'')+'</em></button>';
   return e.custom?'<div class="crow">'+row+'<button class="ed" data-id="'+esc(e.id)+'" aria-label="Edit '+esc(e.name)+'">Edit</button></div>':row;}).join('');
- $('xqOn').checked=S.xq;
+ $('xqOn').checked=S.xq;$('leapOn').checked=S.leap;
+ $('leapNote').textContent=S.leap&&!isLeap(y)?(y%100===0?'No leap day in '+y+'. Century years skip it unless they divide evenly by 400.':'No leap day in '+y+'. The next one is '+fLeap.format(new Date(nextLeap(y),1,29))+'.'):'';
  for(const m of markers)m.el.dataset.y=y;
  const ys=events(y).concat(xqEvents(y));markers.forEach((m,k)=>earthPos(ys[k].t,m.g.position));
+ leapMarker.on=isLeap(y);earthPos(new Date(isLeap(y)?y:nextLeap(y),1,29).getTime(),leapMarker.g.position);
  for(const m of custMarkers){scene.remove(m.g);m.el.remove();}custMarkers=[];
  for(const e of custEvents(y)){const g=new THREE.Group();g.add(new THREE.Line(stemGeo,stemMat(e.col)));const hd=new THREE.Mesh(headGeo,headMat(e.col));hd.position.y=0.7;g.add(hd);const gl=spr(softTex,e.col,0.8,0.7);gl.position.y=0.7;g.add(gl);
   earthPos(e.t,g.position);scene.add(g);const el=document.createElement('div');el.className='lab cust';el.style.setProperty('--c',e.col);el.textContent=e.short;$('labels').appendChild(el);custMarkers.push({g,el,head:hd});}}
@@ -478,6 +496,7 @@ $('bNow').onclick=()=>{S.live=true;S.playing=false;setT(Date.now(),{cross:false}
 $('bPlay').onclick=()=>{S.playing=!S.playing;if(S.playing){S.live=false;if(S.t>=yEnd(Y1)-2*DAY)S.t=yStart(Y0);}syncBtns();};
 $('bSpd').onclick=()=>{S.spd=(S.spd+1)%SPEEDS.length;syncBtns();};
 $('bEv').onclick=()=>{const o=$('sheet').classList.toggle('open');$('bEv').setAttribute('aria-expanded',o);$('bEv').classList.toggle('on',o);if(o)buildYear(curYear());};
+$('leapOn').addEventListener('change',e=>{S.leap=e.target.checked;try{localStorage.setItem('leap',S.leap?'1':'0');}catch(err){}buildYear(curYear());updateCard();saveHot();});
 $('xqOn').addEventListener('change',e=>{S.xq=e.target.checked;try{localStorage.setItem('xq',S.xq?'1':'0');}catch(err){}buildYear(curYear());updateCard();saveHot();});
 $('evl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('ed')){openForm(b.dataset.id);return;}const ev=curList[+b.dataset.i];if(!ev)return;stopLive();setT(ev.t,{cross:false});celebrate(ev);
  $('sheet').classList.remove('open');$('bEv').classList.remove('on');$('bEv').setAttribute('aria-expanded','false');});
@@ -541,6 +560,9 @@ function celebrate(e){const key=e.y+'-'+e.k,now=performance.now();if(lastCeleb[k
  if(e.fx==='embers'){const C=['#ffb347','#ff7a2e','#ff5a1f','#ffd27a'];for(let i=0;i<70;i++){parts.push({k:'em',x:rnd(W*0.15,W*0.85),y:H*0.78+rnd(0,H*0.3),vx:rnd(-12,12),vy:rnd(-150,-70),r:rnd(1.2,3.2),c:C[i%4],ph:rnd(0,6),life:0,max:rnd(3,4.6)});}}
  if(e.fx==='wheat'){for(let i=0;i<26;i++){parts.push({k:'wh',x:rnd(-W*0.3,W*0.4),y:rnd(-H*0.5,H*0.2),vx:rnd(50,90),vy:rnd(35,65),r:rnd(14,22),rot:rnd(-0.6,0.6),vr:rnd(-0.6,0.6),sw:rnd(0,6),life:0,max:rnd(5,6.5)});}}
  if(e.fx==='lanterns'){for(let i=0;i<13;i++){parts.push({k:'ln',x:rnd(W*0.08,W*0.92),y:H+rnd(20,H*0.4),vy:rnd(-80,-45),r:rnd(9,15),sw:rnd(0,6),c:i%3?'#ff9a3c':'#c58cff',life:0,max:rnd(6,7.5)});}}
+ if(e.fx==='leap'){const C=['#7fd36b','#a6e36a','#5fbf5a','#c4f56b'];for(let i=0;i<11;i++){const dir=i%2?1:-1,y0=rnd(H*0.3,H*0.75);parts.push({k:'fg',x:dir>0?rnd(-W*0.5,-20):rnd(W+20,W*1.5),y0,y:y0,dir,v:rnd(90,150),hz:rnd(1.1,1.6),hh:rnd(40,90),r:rnd(11,17),c:C[i%4],life:0,max:rnd(6,7.5)});}
+  parts.push({k:'n29',x:sp.x,y:sp.y,life:0,max:3.2});
+  for(let i=0;i<40;i++){const a=rnd(0,Math.PI*2),v=rnd(60,200);parts.push({k:'s',x:sp.x,y:sp.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:rnd(1.5,3),c:i%2?'#c4f56b':'#ffffff',life:0,max:rnd(1.6,2.6)});}}
  if(e.fx==='party'){const C=['#ff6fae','#ffd166','#5fe0c8','#8fb8ff','#ffffff','#c58cff'];for(let i=0;i<120;i++)parts.push({k:'cf',x:rnd(0,W),y:rnd(-H*0.6,-10),vx:rnd(-30,30),vy:rnd(70,150),w:rnd(5,9),h:rnd(8,14),rot:rnd(0,6),vr:rnd(-5,5),sw:rnd(0,6),c:C[i%6],life:0,max:rnd(5,7)});
   for(let i=0;i<8;i++)parts.push({k:'bl',x:rnd(W*0.1,W*0.9),y:H+rnd(30,H*0.4),vy:rnd(-110,-70),r:rnd(18,26),sw:rnd(0,6),c:C[i%5],life:0,max:rnd(6,7.5)});}
  if(e.fx==='hearts'){const C=['#ff5d73','#ff8fa3','#ffc2cf','#ff3d5a'];for(let i=0;i<46;i++){const a=rnd(-Math.PI*0.95,-Math.PI*0.05),v=rnd(60,220);parts.push({k:'ht',x:sp.x+rnd(-20,20),y:sp.y+rnd(-10,10),vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:rnd(7,16),rot:rnd(-0.4,0.4),ph:rnd(0,6),c:C[i%4],life:0,max:rnd(3.5,5)});}}
@@ -566,6 +588,13 @@ function lantern(c,p,a){c.save();c.translate(p.x,p.y);const s=p.r,f=0.85+0.15*Ma
  const g=c.createRadialGradient(0,0,0,0,0,s*3.2);g.addColorStop(0,'rgba(255,170,80,'+0.45*a*f+')');g.addColorStop(1,'rgba(255,120,40,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,s*3.2,0,7);c.fill();
  c.globalCompositeOperation='source-over';c.globalAlpha=a;c.fillStyle=p.c;c.beginPath();c.moveTo(-s*0.75,-s);c.lineTo(s*0.75,-s);c.quadraticCurveTo(s*1.05,0,s*0.6,s);c.lineTo(-s*0.6,s);c.quadraticCurveTo(-s*1.05,0,-s*0.75,-s);c.fill();
  c.globalAlpha=a*0.9*f;c.fillStyle='#fff1c4';c.beginPath();c.ellipse(0,s*0.15,s*0.28,s*0.45,0,0,7);c.fill();c.restore();}
+function frog(c,p,a,air){const r=p.r;c.save();c.translate(p.x,p.y);c.scale(p.dir,1);c.rotate(-0.35*air);c.globalAlpha=a;c.fillStyle=p.c;
+ c.strokeStyle=p.c;c.lineWidth=r*0.28;c.lineCap='round';c.beginPath();c.moveTo(-r*0.5,r*0.35);c.lineTo(-r*(0.9+0.8*air),r*(0.55+0.5*air));c.moveTo(r*0.3,r*0.45);c.lineTo(r*(0.5+0.5*air),r*(0.85+0.2*air));c.stroke();
+ c.beginPath();c.ellipse(0,0,r,r*0.66,-0.15,0,7);c.fill();
+ c.beginPath();c.arc(r*0.45,-r*0.55,r*0.3,0,7);c.arc(r*0.05,-r*0.6,r*0.3,0,7);c.fill();
+ c.fillStyle='#fff';c.beginPath();c.arc(r*0.5,-r*0.6,r*0.17,0,7);c.arc(r*0.1,-r*0.65,r*0.17,0,7);c.fill();
+ c.fillStyle='#10200c';c.beginPath();c.arc(r*0.55,-r*0.6,r*0.08,0,7);c.arc(r*0.15,-r*0.65,r*0.08,0,7);c.fill();
+ c.strokeStyle='rgba(16,32,12,.6)';c.lineWidth=1.2;c.beginPath();c.arc(r*0.55,-r*0.15,r*0.3,0.2,1.4);c.stroke();c.restore();}
 function heart(c,x,y,s,rot,col,a){c.save();c.translate(x,y);c.rotate(rot);c.globalAlpha=a;c.fillStyle=col;c.beginPath();c.moveTo(0,s*0.35);c.bezierCurveTo(-s*1.1,-s*0.35,-s*0.45,-s*1.05,0,-s*0.45);c.bezierCurveTo(s*0.45,-s*1.05,s*1.1,-s*0.35,0,s*0.35);c.fill();c.restore();}
 function star(c,x,y,r,rot,col,a){c.save();c.translate(x,y);c.rotate(rot);c.globalAlpha=a;c.fillStyle=col;c.beginPath();for(let i=0;i<10;i++){const rr=i%2?r*0.45:r,an=i*Math.PI/5-Math.PI/2;c.lineTo(Math.cos(an)*rr,Math.sin(an)*rr);}c.closePath();c.fill();c.restore();}
 function balloon(c,p,a){c.save();c.translate(p.x,p.y);c.globalAlpha=a;const r=p.r;c.strokeStyle='rgba(230,235,245,.6)';c.lineWidth=1;c.beginPath();c.moveTo(0,r*1.2);c.quadraticCurveTo(r*0.4,r*2.2,-r*0.1,r*3.2);c.stroke();
@@ -580,6 +609,8 @@ function drawFx(dt){fxc.clearRect(0,0,W,H);if(!parts.length)return;const c=fxc;
   else if(p.k==='em'){p.x+=(p.vx+Math.sin(p.life*3+p.ph)*20)*dt;p.y+=p.vy*dt;p.vy*=0.995;const f=0.6+0.4*Math.sin(p.life*18+p.ph);c.save();c.globalCompositeOperation='lighter';c.globalAlpha=a*0.3*f;c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,p.r*3.2,0,7);c.fill();c.globalAlpha=a*f;c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill();c.restore();}
   else if(p.k==='wh'){p.x+=(p.vx+Math.sin(p.life*1.4+p.sw)*25)*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;wheat(c,p,a);}
   else if(p.k==='ln'){p.x+=Math.sin(p.life*0.9+p.sw)*14*dt;p.y+=p.vy*dt;lantern(c,p,a);}
+  else if(p.k==='fg'){p.x+=p.dir*p.v*dt;const ph=(p.life*p.hz)%1,air=Math.sin(Math.PI*ph);p.y=p.y0-air*p.hh;frog(c,p,a,air);}
+  else if(p.k==='n29'){const s=Math.min(1,p.life/0.5);c.save();c.globalAlpha=a;c.font='700 '+Math.round(64*(0.6+0.4*s))+'px Outfit,system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.shadowColor='#c4f56b';c.shadowBlur=24;c.fillStyle='#eaffc8';c.fillText('29',p.x,p.y-60*s);c.restore();}
   else if(p.k==='cf'){p.x+=(p.vx+Math.sin(p.life*2+p.sw)*30)*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;c.save();c.translate(p.x,p.y);c.rotate(p.rot);c.scale(Math.cos(p.life*6+p.sw),1);c.globalAlpha=a;c.fillStyle=p.c;c.fillRect(-p.w/2,-p.h/2,p.w,p.h);c.restore();}
   else if(p.k==='bl'){p.x+=Math.sin(p.life*1.1+p.sw)*18*dt;p.y+=p.vy*dt;balloon(c,p,a);}
   else if(p.k==='ht'){p.vx*=0.985;p.vy=p.vy*0.985-12*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const s=p.r*(1+0.12*Math.sin(p.life*7+p.ph))*Math.min(1,p.life/0.4);heart(c,p.x,p.y,s,p.rot,p.c,a);}
@@ -597,7 +628,7 @@ function drawFx(dt){fxc.clearRect(0,0,W,H);if(!parts.length)return;const c=fxc;
 let lastCard=0;
 function updateCard(){const t=S.t,d=new Date(t);$('date').textContent=fDate.format(d);$('time').textContent=fTime.format(d);$('zone').textContent=zoneName(t);
  const nx=nextEvent(t),pv=prevEvent(t);let h='';
- const nm=e=>e.custom?esc(e.name):'the '+esc(e.name),Nm=e=>esc(e.name);
+ const nm=e=>e.custom?esc(e.name):e.leap?'leap day':'the '+esc(e.name),Nm=e=>esc(e.name);
  if(pv&&t-pv.t<6e4)h='<i style="background:'+pv.col+'"></i><span>It\'s '+nm(pv)+' right now</span>';
  else if(pv&&t-pv.t<DAY)h='<i style="background:'+pv.col+'"></i><span>'+Nm(pv)+' was '+dur(t-pv.t).replace(/ \d+ s$/,'')+' ago</span>';
  else if(nx)h='<i style="background:'+nx.col+'"></i><span>'+Nm(nx)+' in '+(S.live?dur(nx.t-t):dur(nx.t-t).replace(/ \d+ s$/,''))+'</span>';
@@ -610,7 +641,7 @@ function updateCard(){const t=S.t,d=new Date(t);$('date').textContent=fDate.form
  tl.setAttribute('aria-valuenow',Math.round((t-yStart(y))/(yEnd(y)-yStart(y))*100));tl.setAttribute('aria-valuetext',fDate.format(d)+' '+fTime.format(d));}
 
 /* ---------- persistence across republish ---------- */
-function saveHot(){window.claude?.hot?.snapshot?.(()=>({t:S.t,live:S.live,playing:S.playing,spd:S.spd,globe:S.globe,xq:S.xq}));}
+function saveHot(){window.claude?.hot?.snapshot?.(()=>({t:S.t,live:S.live,playing:S.playing,spd:S.spd,globe:S.globe,xq:S.xq,leap:S.leap}));}
 
 /* ---------- loop ---------- */
 const sd=new THREE.Vector3(),ep=new THREE.Vector3(),lastEp=new THREE.Vector3(),tmp=new THREE.Vector3();
@@ -638,6 +669,7 @@ function frame(now){const dt=Math.min(0.1,(now-prevF)/1000);prevF=now;
  const ge=glowT?(now-glowT)/1000:99;glowU.value=ge<1.2?ge/1.2:ge<6?1:Math.max(0,1-(ge-6)/2.5);
  // labels
  for(const m of custMarkers){const p=toScreen(m.g.position.clone().add(new THREE.Vector3(0,0.7,0)));const vis=!noGL&&!S.globe&&p.z<1;m.el.style.opacity=vis?1:0;if(vis)m.el.style.transform='translate('+p.x.toFixed(1)+'px,'+p.y.toFixed(1)+'px) translate(-50%,-150%)';m.g.visible=!S.globe;}
+ {const m=leapMarker,p=toScreen(m.g.position);const on=m.on&&S.leap&&!S.globe;const vis=!noGL&&on&&p.z<1;m.el.style.opacity=vis?1:0;if(vis)m.el.style.transform='translate('+p.x.toFixed(1)+'px,'+p.y.toFixed(1)+'px) translate(-50%,-160%)';m.g.visible=on;}
  for(let k=0;k<markers.length;k++){const m=markers[k],p=toScreen(m.g.position);const vis=!noGL&&!S.globe&&p.z<1&&(!m.minor||S.xq);m.el.style.opacity=vis?1:0;if(vis)m.el.style.transform='translate('+p.x.toFixed(1)+'px,'+p.y.toFixed(1)+'px) translate(-50%,-160%)';m.g.visible=!S.globe&&(!m.minor||S.xq);}
  // timeline thumb
  const y=yearOf(S.t),a=yStart(y),span=yEnd(y)-a;$('thumb').style.left=((S.t-a)/span*100)+'%';
@@ -646,7 +678,7 @@ function frame(now){const dt=Math.min(0.1,(now-prevF)/1000);prevF=now;
  drawFx(dt);
  R.render(scene,cam);requestAnimationFrame(frame);}
 
-function start(d){if(d&&d.t){S.t=d.live?Date.now():clampT(d.t);S.live=!!d.live;S.playing=!!d.playing;S.spd=d.spd|0;if(d.xq===false||d.xq===true)S.xq=d.xq;}
+function start(d){if(d&&d.t){S.t=d.live?Date.now():clampT(d.t);S.live=!!d.live;S.playing=!!d.playing;S.spd=d.spd|0;if(d.xq===false||d.xq===true)S.xq=d.xq;if(d.leap===false||d.leap===true)S.leap=d.leap;}
  resize();buildYear(curYear());earthPos(S.t,ep);earthRoot.position.copy(ep);
  setOrbitView(false);if(d&&d.globe)setGlobeView(false);syncBtns();updateCard();if(noGL){$('load').textContent='This browser can\'t draw 3D graphics, so the orbit is hidden. The times, countdown and events still work.';$('load').className='note';}else $('load').remove();requestAnimationFrame(frame);
  // on a solstice, equinox or (when shown) cross-quarter day in the viewer's local date, play its celebration once per page load

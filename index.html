@@ -1071,7 +1071,7 @@ function celebrate(e){const key=e.y+'-'+e.k,now=performance.now();if(lastCeleb[k
   for(let i=0;i<54;i++){const a=i/54*Math.PI*2+rnd(-0.05,0.05),v=rnd(110,190);parts.push({k:'fw',x:bx,y:by,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c,life:-d,max:rnd(1.8,2.4)});}}}
  if(e.fx==='glitter'){const C=['#ffd166','#fff2c2','#ffffff','#ffb84d'];for(let i=0;i<170;i++)parts.push({k:'gl',x:rnd(0,W),y:rnd(-H*0.8,0),vx:rnd(-10,10),vy:rnd(60,130),r:rnd(1,2.6),ph:rnd(0,6),c:C[i%4],life:0,max:rnd(5,7)});}
  if(e.fx==='moon'){parts.push({k:'mo',x:W*0.5,y0:H*0.66,r:Math.min(W,H)*0.11,life:0,max:6.4});for(let i=0;i<46;i++)parts.push({k:'tw',x:rnd(0,W),y:rnd(0,H*0.75),r:rnd(0.7,2),ph:rnd(0,6),life:-rnd(0,1.6),max:rnd(3.2,5)});}
- if(e.fx==='blood'){parts.push({k:'bl',x:W*0.5,y0:H*0.6,r:Math.min(W,H)*0.12,depth:e.ecl.type==='total'?1:e.ecl.type==='partial'?Math.min(0.95,Math.max(0.25,e.ecl.mag)):0,pen:e.ecl.type==='penumbral',life:0,max:7});for(let i=0;i<40;i++)parts.push({k:'tw',x:rnd(0,W),y:rnd(0,H*0.75),r:rnd(0.7,2),ph:rnd(0,6),life:-rnd(0,1.6),max:rnd(3.2,5)});}
+ if(e.fx==='blood'){parts.push({k:'bm',x:W*0.5,y0:H*0.6,r:Math.min(W,H)*0.12,depth:e.ecl.type==='total'?1:e.ecl.type==='partial'?Math.min(0.95,Math.max(0.25,e.ecl.mag)):0,pen:e.ecl.type==='penumbral',life:0,max:7});for(let i=0;i<40;i++)parts.push({k:'tw',x:rnd(0,W),y:rnd(0,H*0.75),r:rnd(0.7,2),ph:rnd(0,6),life:-rnd(0,1.6),max:rnd(3.2,5)});}
  if(e.fx==='solar'){parts.push({k:'se',x:W*0.5,y:H*0.34,r:Math.min(W,H)*0.09,type:e.ecl.type,mag:e.ecl.mag||0.6,life:0,max:7});}
  if(e.fx==='snow'){for(let i=0;i<140;i++){parts.push({k:'w',x:Math.random()*W,y:-20-Math.random()*H*0.9,vx:(Math.random()-.5)*20,vy:40+Math.random()*70,r:3+Math.random()*(i%7?6:13),rot:Math.random()*6,vr:(Math.random()-.5)*1.2,sw:Math.random()*6,life:0,max:8+Math.random()*2});}}
 }
@@ -1115,7 +1115,7 @@ function drawFx(dt){fxc.clearRect(0,0,W,H);if(!parts.length)return;const c=fxc;
   else if(p.k==='fg'){p.x+=p.dir*p.v*dt;const ph=(p.life*p.hz)%1,air=Math.sin(Math.PI*ph);p.y=p.y0-air*p.hh;frog(c,p,a,air);}
   else if(p.k==='tw'){const tw=0.45+0.55*Math.sin(p.life*5+p.ph);c.save();c.globalCompositeOperation='lighter';c.globalAlpha=a*tw*0.9;c.fillStyle='#e9f0ff';c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill();c.globalAlpha=a*tw*0.25;c.beginPath();c.arc(p.x,p.y,p.r*4,0,7);c.fill();c.restore();}
   else if(p.k==='mo'){const s=1-Math.pow(1-Math.min(1,p.life/2.6),3);moonDisk(c,p.x,p.y0-s*H*0.24,p.r,a,0,0,false);}
-  else if(p.k==='bl'){const s=1-Math.pow(1-Math.min(1,p.life/2.2),3),sh=Math.min(1,Math.max(0,(p.life-1.2)/2.6));moonDisk(c,p.x,p.y0-s*H*0.2,p.r,a,sh,p.depth,p.pen);}
+  else if(p.k==='bm'){const s=1-Math.pow(1-Math.min(1,p.life/2.2),3),sh=Math.min(1,Math.max(0,(p.life-1.2)/2.6));moonDisk(c,p.x,p.y0-s*H*0.2,p.r,a,sh,p.depth,p.pen);}
   else if(p.k==='se'){sunEclipse(c,p,a);}
   else if(p.k==='n29'){const s=Math.min(1,p.life/0.5);c.save();c.globalAlpha=a;c.font='700 '+Math.round(64*(0.6+0.4*s))+'px Outfit,system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.shadowColor='#c4f56b';c.shadowBlur=24;c.fillStyle='#eaffc8';c.fillText('29',p.x,p.y-60*s);c.restore();}
   else if(p.k==='cf'){p.x+=(p.vx+Math.sin(p.life*2+p.sw)*30)*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;c.save();c.translate(p.x,p.y);c.rotate(p.rot);c.scale(Math.cos(p.life*6+p.sw),1);c.globalAlpha=a;c.fillStyle=p.c;c.fillRect(-p.w/2,-p.h/2,p.w,p.h);c.restore();}
@@ -1184,7 +1184,7 @@ function frame(now){const dt=Math.min(0.1,(now-prevF)/1000);prevF=now;
  const y=yearOf(S.t),a=yStart(y),span=yEnd(y)-a;$('thumb').style.left=((S.t-a)/span*100)+'%';
  const nt=Date.now();const np=$('nowpin');if(yearOf(nt)===y&&!S.live){np.style.display='block';np.style.left=((nt-a)/span*100)+'%';}else np.style.display='none';
  if(now-lastCard>200||!S.live){updateCard();lastCard=now;}
- drawFx(dt);
+ try{drawFx(dt);}catch(err){parts=[];} // a drawing problem must never stop the clock
  R.render(scene,cam);requestAnimationFrame(frame);}
 
 function start(d){if(d&&d.t){S.t=d.live?Date.now():clampT(d.t);S.live=!!d.live;S.playing=!!d.playing;S.spd=d.spd|0;if(d.xq===false||d.xq===true)S.xq=d.xq;if(d.leap===false||d.leap===true)S.leap=d.leap;if(d.moon===false||d.moon===true)S.moon=d.moon;}

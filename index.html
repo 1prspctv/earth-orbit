@@ -163,7 +163,7 @@ body.celeb #time{font-size:18px;line-height:1.2}
 body.celeb .dz{font-size:14px;margin:0}
 body.celeb #next{flex-basis:100%;margin-top:0;font-size:13px}
 @media(min-width:760px){#top{flex-direction:row}}
-@media(max-height:620px){#top{flex-direction:row;top:calc(6px + var(--st))}#card,#banner{padding:8px 12px}#time{font-size:24px}#banner h3{font-size:19px}#banner .note{-webkit-line-clamp:1}}
+@media(max-height:620px){#top{flex-direction:row;top:calc(6px + var(--st))}#card,#banner{padding:8px 12px}#time{font-size:24px}#banner h3{font-size:19px}}
 @media(max-height:620px) and (min-width:640px){#dock{display:flex;align-items:center;gap:8px;max-width:none;padding:6px 10px}#row1{margin:0;flex:none}#row1 .sp,#ctl .sp{display:none}#tl{flex:1 1 auto;height:50px}#ctl{margin:0;flex:none;flex-wrap:nowrap;gap:6px}#playTxt{display:none}.btn{padding:0 11px}}
 @media(prefers-reduced-motion:reduce){#banner,#banner.show,#banner.out,#mode.live::before{transition:none;animation:none}}
 </style>
@@ -638,7 +638,7 @@ function drawFx(dt){fxc.clearRect(0,0,W,H);if(!parts.length)return;const c=fxc;
 let lastCard=0;
 function updateCard(){const t=S.t,d=new Date(t);$('date').textContent=fDate.format(d);$('time').textContent=fTime.format(d);$('zone').textContent=zoneName(t);
  const nx=nextEvent(t),pv=prevEvent(t);let h='';
- const nm=e=>e.custom?esc(e.name):e.leap?'leap day':'the '+esc(e.name),Nm=e=>esc(e.name);
+ const nm=e=>e.custom||e.minor?esc(e.name):e.leap?'leap day':'the '+esc(e.name),Nm=e=>esc(e.name);
  if(pv&&t-pv.t<6e4)h='<i style="background:'+pv.col+'"></i><span>It\'s '+nm(pv)+' right now</span>';
  else if(pv&&t-pv.t<DAY)h='<i style="background:'+pv.col+'"></i><span>'+Nm(pv)+' was '+dur(t-pv.t).replace(/ \d+ s$/,'')+' ago</span>';
  else if(nx)h='<i style="background:'+nx.col+'"></i><span>'+Nm(nx)+' in '+(S.live?dur(nx.t-t):dur(nx.t-t).replace(/ \d+ s$/,''))+'</span>';

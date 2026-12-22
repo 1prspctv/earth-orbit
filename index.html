@@ -39,6 +39,7 @@ button,select{font:inherit;color:inherit;touch-action:manipulation}
 .lab{position:absolute;left:0;top:0;font-size:12px;font-weight:500;padding:2px 8px;border-radius:20px;background:rgba(6,9,18,.6);border:1px solid var(--line);white-space:nowrap;transform:translate(-50%,-150%);transition:opacity .3s}
 .lab i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
 #load{position:fixed;inset:0;display:grid;place-items:center;color:var(--dim);font-size:15px;z-index:1;padding:24px;text-align:center}
+#load.note{inset:auto 0 auto 0;top:44%;pointer-events:none;font-size:14px}
 .ui{position:fixed;z-index:4;left:calc(12px + var(--sl));right:calc(12px + var(--sr))}
 #top{top:calc(10px + var(--st));display:flex;gap:10px;align-items:flex-start;justify-content:space-between;pointer-events:none}
 #top>*{pointer-events:auto}
@@ -81,17 +82,18 @@ button,select{font:inherit;color:inherit;touch-action:manipulation}
 .btn svg{width:18px;height:18px;fill:currentColor}
 #spd{font-variant-numeric:tabular-nums}
 .sp{flex:1}
-#sheet{bottom:calc(100% + 8px);position:absolute;left:0;right:0;padding:14px 16px;display:none}
-#sheet.open{display:block}
-#sheet h2{margin:0 0 2px;font-size:17px;font-weight:600}
-#sheet p{margin:0 0 10px;font-size:13px;color:var(--dim)}
-#evl{display:grid;gap:6px}
-#evl button{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;min-height:48px}
+#sheet{position:fixed;z-index:4;left:calc(12px + var(--sl));right:calc(12px + var(--sr));max-width:820px;margin:0 auto;bottom:calc(var(--dockH,190px) + 18px + var(--sb));max-height:calc(100% - var(--dockH,190px) - 40px - var(--sb) - var(--st));padding:12px 14px 10px;display:none;flex-direction:column}
+#sheet.open{display:flex}
+#sheet h2{margin:0 0 2px;font-size:17px;font-weight:600;flex:none}
+#sheet p{margin:0 0 6px;font-size:12px;color:var(--dim);flex:none}
+#evl{display:grid;gap:5px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;min-height:0;flex:1 1 auto;touch-action:pan-y;padding-bottom:2px}
+@media(min-width:560px){#evl{grid-template-columns:1fr 1fr}}
+#evl button{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:6px 11px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;min-height:46px}
 #evl button.past{opacity:.6}
 #evl i{width:12px;height:12px;border-radius:3px;transform:rotate(45deg)}
 #evl i.ring{border-radius:50%;transform:none;background:none!important;border:3px solid var(--c)}
 #evl .grp{font-size:12px;color:var(--dim);margin:6px 2px 0}
-.sw{display:flex;align-items:center;gap:12px;min-height:44px;margin:-4px 0 6px;font-size:15px;cursor:pointer}
+.sw{display:flex;align-items:center;gap:12px;min-height:44px;margin:0 0 4px;font-size:15px;cursor:pointer;flex:none}
 .sw input{position:absolute;opacity:0;width:1px;height:1px}
 .sw span{flex:none;width:46px;height:28px;border-radius:28px;background:rgba(255,255,255,.16);position:relative;transition:background .2s}
 .sw span::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
@@ -100,8 +102,8 @@ button,select{font:inherit;color:inherit;touch-action:manipulation}
 .sw input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
 .lab.minor{font-size:11px;font-weight:400;color:#c8d0e0;background:rgba(6,9,18,.45);padding:1px 7px}
 #banner .kick{font-size:13px;color:var(--dim);margin-bottom:4px}
-#evl b{font-weight:600;font-size:15px}
-#evl small{display:block;font-size:13px;color:var(--dim)}
+#evl b{font-weight:600;font-size:14px}
+#evl small{display:block;font-size:12px;color:var(--dim)}
 #evl em{font-style:normal;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
 #banner{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.9);z-index:6;text-align:center;padding:18px 26px;border-radius:24px;opacity:0;pointer-events:none;transition:opacity .5s,transform .6s cubic-bezier(.2,1.4,.4,1);width:min(88vw,460px)}
 #banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
@@ -136,13 +138,13 @@ button,select{font:inherit;color:inherit;touch-action:manipulation}
 
 <div id="banner" class="glass" role="status" aria-live="polite"><div class="kick"></div><h3></h3><div class="when"></div><div class="note"></div></div>
 
-<div class="ui glass" id="dock">
-  <div class="glass" id="sheet">
+<div class="glass" id="sheet">
     <h2 id="sheetH">Events in 2026</h2>
     <p id="sheetP">Times in your time zone. Seasons named for the Northern Hemisphere.</p>
     <label class="sw"><input type="checkbox" id="xqOn" checked><span></span>Show cross-quarter days</label>
     <div id="evl"></div>
   </div>
+<div class="ui glass" id="dock">
   <div id="row1">
     <div id="yr">
       <button id="yPrev" aria-label="Previous year">‹</button>
@@ -248,8 +250,8 @@ const clampT=t=>Math.min(Math.max(t,yStart(Y0)),yEnd(Y1)-1000);
 
 /* ---------- three.js scene ---------- */
 const cv=$('stage');
-let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});}
-catch(err){$('load').textContent='This browser could not start 3D graphics (WebGL). Try another browser, or turn on hardware acceleration.';throw err;}
+let R,noGL=false;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});}
+catch(err){noGL=true;R={domElement:cv,capabilities:{getMaxAnisotropy:()=>1},setPixelRatio(){},getPixelRatio(){return 1},setSize(){},render(){}};}
 R.setPixelRatio(Math.min(devicePixelRatio||1,2));
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(40,1,0.05,2000);
@@ -353,7 +355,7 @@ const nowGhost=spr(softTex,0xffffff,1.4,0.5);scene.add(nowGhost);
 /* ---------- camera fitting & modes ---------- */
 let W=1,H=1;
 function fitDist(){const a=W/H,vt=Math.tan(cam.fov*Math.PI/360);return Math.max(26,(AU*1.2)/(vt*Math.min(a,1.6)),(AU*1.12)/vt);}
-function resize(){W=innerWidth;H=innerHeight;R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();fx.width=W*FXR;fx.height=H*FXR;fxc.setTransform(FXR,0,0,FXR,0,0);
+function resize(){W=innerWidth;H=innerHeight;document.documentElement.style.setProperty('--dockH',$('dock').offsetHeight+'px');R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();fx.width=W*FXR;fx.height=H*FXR;fxc.setTransform(FXR,0,0,FXR,0,0);
  const dock=$('dock').getBoundingClientRect();$('hint').style.top=(dock.top-26)+'px';}
 const fx=$('fx'),fxc=fx.getContext('2d'),FXR=Math.min(devicePixelRatio||1,2);
 let tween=null;
@@ -415,7 +417,7 @@ function syncBtns(){$('mode').className=S.live?'live':'';$('mode').textContent=S
 
 /* tap Earth */
 let down=null;const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
-cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now()};cv.style.cursor='grabbing';hideHint();});
+cv.addEventListener('pointerdown',e=>{if($('sheet').classList.contains('open')){$('sheet').classList.remove('open');$('bEv').classList.remove('on');$('bEv').setAttribute('aria-expanded','false');}down={x:e.clientX,y:e.clientY,t:performance.now()};cv.style.cursor='grabbing';hideHint();});
 cv.addEventListener('pointerup',e=>{cv.style.cursor='grab';if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y),dt=performance.now()-down.t;down=null;
  if(moved<8&&dt<450&&!S.globe){ndc.set(e.clientX/W*2-1,-(e.clientY/H)*2+1);ray.setFromCamera(ndc,cam);if(ray.intersectObject(hit).length)setGlobeView(true);}});
 cv.addEventListener('wheel',hideHint,{passive:true});
@@ -529,7 +531,7 @@ function frame(now){const dt=Math.min(0.1,(now-prevF)/1000);prevF=now;
 
 function start(d){if(d&&d.t){S.t=d.live?Date.now():clampT(d.t);S.live=!!d.live;S.playing=!!d.playing;S.spd=d.spd|0;if(d.xq===false||d.xq===true)S.xq=d.xq;}
  resize();buildYear(curYear());earthPos(S.t,ep);earthRoot.position.copy(ep);
- setOrbitView(false);if(d&&d.globe)setGlobeView(false);syncBtns();updateCard();$('load').remove();requestAnimationFrame(frame);
+ setOrbitView(false);if(d&&d.globe)setGlobeView(false);syncBtns();updateCard();if(noGL){$('load').textContent='This browser can\'t draw 3D graphics, so the orbit is hidden. The times, countdown and events still work.';$('load').className='note';}else $('load').remove();requestAnimationFrame(frame);
  // on a solstice, equinox or (when shown) cross-quarter day in the viewer's local date, play its celebration once per page load
  const td=new Date(Date.now()),same=x=>{const e=new Date(x);return e.getFullYear()===td.getFullYear()&&e.getMonth()===td.getMonth()&&e.getDate()===td.getDate();};
  const today=evAll(td.getFullYear()).find(e=>same(e.t));if(today)setTimeout(()=>celebrate(today),1200);}

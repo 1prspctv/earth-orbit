@@ -99,7 +99,10 @@ async function getAcct(key) {
   const s = await redis(['GET', key]);
   return s ? JSON.parse(s) : null;
 }
-const view = a => ({ name: a.name, events: a.events, rev: a.rev });
+const view = a => ({ name: a.name, events: a.events, rev: a.rev, share: a.share || null });
+// view-only share links: a long random code maps to the account; the code is not the name or PIN
+const shareKey = code => P + 'share:' + sha(code);
+async function dropShare(acct) { if (acct.share) await redis(['DEL', shareKey(acct.share)]); delete acct.share; }
 
 async function act(body, ip) {
   if ((await hit(P + 'rl:req:' + ip, LIMITS.req[1])) > LIMITS.req[0]) throw new HttpError(429, 'Too many tries. Please wait a minute.');
@@ -152,8 +155,33 @@ async function act(body, ip) {
     return view(acct);
   }
 
+  if (action === 'share' || action === 'unshare') {
+    const { key, acct } = await fromToken(body.token);
+    await dropShare(acct);
+    if (action === 'share') {
+      const code = crypto.randomBytes(18).toString('base64url');
+      await redis(['SET', shareKey(code), key + '|' + acct.salt]);
+      acct.share = code;
+    }
+    acct.updated = Date.now();
+    await redis(['SET', key, JSON.stringify(acct)]);
+    return view(acct);
+  }
+
+  if (action === 'view') {
+    const code = body.code;
+    if (typeof code !== 'string' || !/^[A-Za-z0-9_-]{20,40}$/.test(code)) throw new HttpError(404, "This link isn't shared anymore.", { gone: true });
+    const v = await redis(['GET', shareKey(code)]);
+    if (!v) throw new HttpError(404, "This link isn't shared anymore.", { gone: true });
+    const i = v.lastIndexOf('|'), key = v.slice(0, i);
+    const acct = await getAcct(key);
+    if (!acct || acct.salt !== v.slice(i + 1) || acct.share !== code) throw new HttpError(404, "This link isn't shared anymore.", { gone: true });
+    return { name: acct.name, events: (acct.events || []).filter(c => !c.off).map(({ u, off, ...c }) => c) };
+  }
+
   if (action === 'delete') {
-    const { key } = await fromToken(body.token);
+    const { key, acct } = await fromToken(body.token);
+    await dropShare(acct);
     await redis(['DEL', key]);
     await redis(['DEL', P + 'tok:' + sha(body.token)]);
     return { ok: true };

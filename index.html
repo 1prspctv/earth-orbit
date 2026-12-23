@@ -137,6 +137,12 @@ button,select{font:inherit;color:inherit;touch-action:manipulation}
 .btn.dan{color:#ff9a8a}
 .btn[hidden]{display:none}
 #sheet p,#mine p{margin:0 0 6px;font-size:12px;color:var(--dim);flex:none}
+#shRow{flex:none;margin:0 0 6px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04)}
+#shTxt{font-size:13px;line-height:1.35;margin-bottom:6px}#shTxt small{display:block;color:var(--dim);font-size:12px}#shTxt .lnk{display:block;font-size:12px;color:var(--acc);word-break:break-all;margin-top:2px;user-select:all;-webkit-user-select:all}
+.shActs{display:flex;flex-wrap:wrap;gap:6px}.btn.dan{color:#ff9b8f}
+#svBox{flex:none;margin:2px 0 4px}#svNote{margin:0 0 6px;font-size:12px;color:var(--dim)}#svl{display:grid;gap:4px;margin-bottom:6px;max-height:150px;overflow-y:auto}
+#svl div{display:grid;grid-template-columns:12px minmax(0,1fr);gap:10px;align-items:center;padding:5px 11px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:14px}
+#svl i{width:12px;height:12px;border-radius:50%;border:2px solid #fff}#svl small{display:block;font-size:12px;color:var(--dim)}
 #myEmpty{margin:4px 0 2px!important;font-size:13px!important;line-height:1.4}
 #myl:empty{display:none}
 .smL{display:none}
@@ -273,7 +279,9 @@ body.celeb #next{flex-basis:100%;margin-top:0;font-size:13px}
 <div class="glass" id="mine" role="region" aria-labelledby="mineH">
     <div class="shh"><h2 id="mineH">Profile</h2><button type="button" class="btn sm" id="mineDone">Done</button></div>
     <div id="sync"><span id="pAv" aria-hidden="true"></span><span id="syncTxt"></span><button class="btn sm" id="bSync"></button><button class="btn sm dan" id="bSyncDel" hidden>Delete</button></div>
+    <div id="shRow" hidden><div id="shTxt"></div><div class="shActs"><button type="button" class="btn sm pri" id="bShare">Share my events</button><button type="button" class="btn sm" id="bShCopy" hidden>Copy link</button><button type="button" class="btn sm" id="bShNew" hidden>New link</button><button type="button" class="btn sm dan" id="bShStop" hidden>Stop sharing</button></div></div>
     <button type="button" id="pCity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span id="pCityT"></span><em>Change</em></button>
+    <div id="svBox" hidden><h3 class="sub" id="svH"></h3><p id="svNote"></p><div id="svl"></div><button type="button" class="btn sm" id="bSvStop">Stop showing these</button></div>
     <h3 class="sub" id="myH">Your events</h3>
     <p id="myEmpty"></p>
     <div id="myl"></div>
@@ -694,16 +702,18 @@ const CATS={
  other:{label:'Other',col:'#ffd166',fx:'glitter',rep:false,ph:'Something to celebrate'}};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let CUSTOM=[],canSave=true;
+// someone else's events opened from their view-only link (read-only, never saved into CUSTOM)
+let SHARED=null;try{const v=JSON.parse(localStorage.getItem('shareView')||'null');if(v&&typeof v.code==='string')SHARED={code:v.code,name:String(v.name||'').slice(0,24),events:Array.isArray(v.events)?v.events:[]};}catch(e){}
 const normList=a=>Array.isArray(a)?a.filter(c=>c&&CATS[c.cat]&&/^\d{4}-\d{2}-\d{2}$/.test(c.date)&&/^\d{2}:\d{2}$/.test(c.time)).map(c=>({id:String(c.id||Math.random().toString(36).slice(2)).replace(/[^a-z0-9]/gi,'').slice(0,32)||Math.random().toString(36).slice(2),cat:c.cat,title:String(c.title||'').slice(0,60),body:String(c.body||'').slice(0,240),date:c.date,time:c.time,repeat:!!c.repeat,u:+c.u||0,...(c.off?{off:true}:{})})):[];
 function loadCustom(){try{CUSTOM=normList(JSON.parse(localStorage.getItem('customEvents')||'[]'));}catch(e){canSave=false;}}
 function saveLocal(){try{localStorage.setItem('customEvents',JSON.stringify(CUSTOM));canSave=true;}catch(e){canSave=false;}}
 function saveCustom(){saveLocal();if(typeof syncChanged==='function')syncChanged();}
 loadCustom();
 const ord=n=>{const t=['th','st','nd','rd'],v=n%100;return n+(t[(v-20)%10]||t[v]||t[0]);};
-function custEvents(y,all){const out=[];for(const c of CUSTOM){if(c.off&&!all)continue;const [Y,M,D]=c.date.split('-').map(Number),[h,m]=c.time.split(':').map(Number);
+function custEvents(y,all){const out=[];const src=SHARED?CUSTOM.concat(normList(SHARED.events).map(c=>({...c,id:'s'+c.id,from:SHARED.name}))):CUSTOM;for(const c of src){if(c.off&&!all)continue;const [Y,M,D]=c.date.split('-').map(Number),[h,m]=c.time.split(':').map(Number);
  if(c.repeat?y<Y:y!==Y)continue;let d=new Date(y,M-1,D,h,m);if(d.getMonth()!==M-1)d=new Date(y,M-1,28,h,m);const cat=CATS[c.cat],n=y-Y;
  out.push({k:'c'+c.id,id:c.id,y,t:d.getTime(),custom:true,cat:c.cat,name:c.title||cat.label,short:c.title||cat.label,col:cat.col,fx:cat.fx,
-  kind:cat.label+(c.repeat&&n>0&&(c.cat==='birthday'||c.cat==='anniversary')?' · '+ord(n):''),note:c.body});}return out;}
+  kind:cat.label+(c.repeat&&n>0&&(c.cat==='birthday'||c.cat==='anniversary')?' · '+ord(n):'')+(c.from?' · from '+c.from:''),note:c.body,shared:!!c.from});}return out;}
 /* leap day: Feb 29 at local midnight, Gregorian rule (2100 is not a leap year) */
 const LEAPCOL='#c4f56b';
 const isLeap=y=>(y%4===0&&y%100!==0)||y%400===0;
@@ -901,7 +911,7 @@ function buildYear(y){builtYear=y;const a=yStart(y),b=yEnd(y),span=b-a,ev=events
  $('sheetP').textContent='Times in your time zone'+(tz?' ('+tz.replace(/_/g,' ')+')':'')+'. Seasons named for the Northern Hemisphere.';
  const nowT=Date.now();
  $('evl').innerHTML=all.map((e,i)=>{const row='<button data-i="'+i+'" class="'+(e.t<nowT?'past':'')+'"><i class="'+(e.minor?'ring':e.leap?'leap':e.ecl?'ecl':e.full?'moon':e.custom?'cust':'')+'" style="background:'+e.col+';--c:'+e.col+'"></i><span><b>'+esc(e.name)+'</b><small>'+(e.minor?'Cross-quarter · ':e.leap?'Leap year · ':e.full?'Full moon · ':e.ecl?esc(e.kind)+' · ':e.custom?esc(CATS[e.cat].label)+' · ':'')+fEv.format(new Date(rMin(e.t)))+'</small></span><em>'+(e.t>nowT?'in '+dur(e.t-nowT).replace(/ \d+ s$/,''):'')+'</em></button>';
-  return e.custom?'<div class="crow">'+row+'<button class="ed" data-id="'+esc(e.id)+'" aria-label="Edit '+esc(e.name)+'">Edit</button></div>':row;}).join('');
+  return e.custom&&!e.shared?'<div class="crow">'+row+'<button class="ed" data-id="'+esc(e.id)+'" aria-label="Edit '+esc(e.name)+'">Edit</button></div>':row;}).join('');
  $('xqOn').checked=S.xq;$('leapOn').checked=S.leap;$('moonOn').checked=S.moon;setMoonNote(S.t);
  $('leapNote').textContent=S.leap&&!isLeap(y)?(y%100===0?'No leap day in '+y+'. Century years skip it unless they divide evenly by 400.':'No leap day in '+y+'. The next one is '+fLeap.format(new Date(nextLeap(y),1,29))+'.'):'';
  for(const m of markers)m.el.dataset.y=y;
@@ -937,7 +947,10 @@ function nextOf(c){const now=Date.now(),y0=new Date(now).getFullYear();let last=
 const fMy=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
 function buildMine(){const now=Date.now(),rows=CUSTOM.map(c=>({c,e:nextOf(c)})).filter(r=>r.e).sort((a,b)=>(a.e.t<now)-(b.e.t<now)||(a.e.t<now?b.e.t-a.e.t:a.e.t-b.e.t));
  $('myEmpty').textContent=rows.length?'Tap an event to edit it. Switch one off to hide it from the timeline and skip its celebration.':'Tap the plus button to add birthdays, anniversaries and other moments. Each one gets its own celebration and card.';
- $('myH').textContent='Your events'+(rows.length?' ('+rows.length+')':'');
+ $('myH').textContent='Your events'+(rows.length?' ('+rows.length+')':'');shareUI();
+ {const b=$('svBox');b.hidden=!SHARED;if(SHARED){const ev=normList(SHARED.events);$('svH').textContent=(SHARED.name?SHARED.name+"'s":'Shared')+' events ('+ev.length+')';
+  $('svNote').textContent=SHARED.gone?"This link isn't shared anymore, so these may be out of date.":'Shared with you by link. You can see them here and on the timeline, but not change them.';
+  $('svl').innerHTML=ev.map(c=>'<div><i style="background:'+CATS[c.cat].col+'"></i><span>'+esc(c.title||CATS[c.cat].label)+'<small>'+esc(CATS[c.cat].label)+' · '+esc(c.date)+(c.repeat?' · every year':'')+'</small></span></div>').join('');}}
  $('pCity').querySelector('em').textContent=PLACE?'Change':'Add';$('pCityT').innerHTML=PLACE?esc(PLACE.n)+'<small>Your city, for sunrise and sunset</small>':'Add your city<small>For sunrise, sunset and a pin on the globe</small>';syncUI();
  $('myl').innerHTML=rows.map(({c,e})=>'<div class="mrow'+(c.off?' off':'')+'"><button data-id="'+esc(c.id)+'" class="'+(e.t<now?'past':'')+'"><i class="cust" style="background:'+e.col+';--c:'+e.col+'"></i><span><b>'+esc(e.name)+'</b><small>'+esc(CATS[c.cat].label)+(c.repeat?' · every year · next ':' · ')+fMy.format(new Date(rMin(e.t)))+'</small></span><em>'+(c.off?'Off':e.t>now?'in '+dur(e.t-now).replace(/ \d+ h.*$| \d+ min.*$| \d+ s$/,''):'')+'</em></button><label class="sw msw"><input type="checkbox" data-id="'+esc(c.id)+'"'+(c.off?'':' checked')+' aria-label="Show '+esc(e.name)+'"><span></span></label></div>').join('');}
 $('myl').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openForm(b.dataset.id);});
@@ -966,7 +979,14 @@ setTimeout(hideHint,9000);
 const SYNC_API='https://earth-orbit-kappa.vercel.app';
 let SY=null;try{SY=JSON.parse(localStorage.getItem('sync')||'null');if(!SY||typeof SY.token!=='string'||typeof SY.name!=='string')SY=null;}catch(e){SY=null;}
 const syncOn=!!SYNC_API&&canSave&&typeof fetch==='function';
+// open someone's view-only link (?view=CODE)
+async function loadShared(code,fresh){if(!SYNC_API||typeof fetch!=='function')return;
+ try{const j=await api({action:'view',code});SHARED={code,name:String(j.name||'').slice(0,24),events:Array.isArray(j.events)?j.events:[]};
+  try{localStorage.setItem('shareView',JSON.stringify(SHARED));}catch(e){}buildYear(curYear());updateCard();if(openPanel()==='mine')buildMine();
+  if(fresh){panel('mine');}}
+ catch(e){if(e.status===404){if(fresh){SHARED={code,name:'',events:[],gone:true};}else if(SHARED){SHARED.gone=true;}if(openPanel()==='mine'||fresh){panel('mine');}}}}
 let syncState='',syncMsg='',pushing=null,pushAgain=false,pullAt=0;
+function gotShare(j){if(SY&&j&&'share' in j&&SY.share!==j.share){SY.share=j.share||null;sySave();if(openPanel()==='mine')shareUI();}}
 function sySave(){try{SY?localStorage.setItem('sync',JSON.stringify(SY)):localStorage.removeItem('sync');}catch(e){}}
 async function api(body){let r;try{r=await fetch(SYNC_API.replace(/\/+$/,'')+'/api/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}
  catch(e){const er=new Error("Couldn't reach the save service. Please check your connection.");er.status=0;throw er;}
@@ -980,6 +1000,15 @@ function syncUI(){const av=$('pAv');av.className=SY?'named':'';av.innerHTML=SY?e
  if(!syncOn&&!SY){$('syncTxt').innerHTML='Guest<small>Your events stay in this browser</small>';$('bSync').hidden=true;$('bSyncDel').hidden=true;return;}$('bSync').hidden=false;
  if(SY){$('syncTxt').innerHTML='<b>'+esc(SY.name)+'</b><small'+(syncState==='warn'?' class="warn"':'')+'>'+esc(syncMsg||'Up to date')+'</small>';$('bSync').textContent='Sign out';$('bSyncDel').hidden=false;}
  else{$('syncTxt').innerHTML='Guest<small>'+esc(syncMsg||'Events saved on this device only')+'</small>';$('bSync').textContent='Save across devices';$('bSyncDel').hidden=true;}}
+const shareUrl=c=>location.origin+location.pathname+'?view='+encodeURIComponent(c);
+let shArm=0,shArmWhat='';
+function shareUI(){const row=$('shRow');row.hidden=!(SY&&syncOn);if(row.hidden)return;const on=!!SY.share;
+ $('shTxt').innerHTML=on?'Your events are shared<small>Anyone with this link can see them but not change them. Switched-off events stay hidden.</small><span class="lnk">'+esc(shareUrl(SY.share))+'</span>':'Share a view-only link<small>People with the link can see your events but not change them.</small>';
+ $('bShare').hidden=on;$('bShCopy').hidden=!on;$('bShNew').hidden=!on;$('bShStop').hidden=!on;
+ if(on&&navigator.share)$('bShCopy').textContent='Send link';else $('bShCopy').textContent='Copy link';
+ $('bShNew').textContent=shArmWhat==='new'?'Tap again for a new link':'New link';$('bShStop').textContent=shArmWhat==='stop'?'Tap again to stop':'Stop sharing';}
+async function shareAct(action){if(!SY)return;try{const j=await api({action,token:SY.token});gotShare(j);SY.share=j.share||null;sySave();setSync('ok',action==='share'?'Share link ready':action==='unshare'?'Sharing stopped':'');}catch(e){syncFail(e);}shArmWhat='';shareUI();}
+function armShare(what){if(shArmWhat===what&&Date.now()-shArm<8000){shArmWhat='';return true;}shArmWhat=what;shArm=Date.now();shareUI();setTimeout(()=>{if(shArmWhat===what&&Date.now()-shArm>=8000){shArmWhat='';shareUI();}},8100);return false;}
 function setSync(st,msg){syncState=st;syncMsg=msg||'';syncUI();}
 function syncFail(e){if(e.status===401){SY=null;sySave();setSync('','Please sign in again to keep saving across devices.');return;}
  setSync('warn',"Couldn't save just now. Your changes are kept here and will save later.");}
@@ -989,10 +1018,10 @@ async function doPush(){setSync('busy','Saving…');
  try{let j;try{j=await api({action:'push',token:SY.token,rev:SY.rev,events:strip(CUSTOM)});}
   catch(e){if(e.status!==409||!e.data||!Array.isArray(e.data.events))throw e;
    j=await api({action:'push',token:SY.token,rev:e.data.rev,events:strip(normList(mergeEv(e.data.events,CUSTOM)))});}
-  if(!SY)return;SY.rev=j.rev;SY.name=j.name||SY.name;SY.dirty=false;sySave();setCustom(j.events);setSync('ok','');}
+  if(!SY)return;SY.rev=j.rev;SY.name=j.name||SY.name;SY.dirty=false;gotShare(j);sySave();setCustom(j.events);setSync('ok','');}
  catch(e){if(SY)syncFail(e);}}
 async function syncPull(){if(!SY||!syncOn||pushing||Date.now()-pullAt<4000)return;pullAt=Date.now();
- try{const j=await api({action:'pull',token:SY.token});if(!SY||pushing)return;SY.name=j.name||SY.name;
+ try{const j=await api({action:'pull',token:SY.token});if(!SY||pushing)return;SY.name=j.name||SY.name;gotShare(j);
   if(SY.dirty){if(j.rev!==SY.rev){SY.rev=j.rev;setCustom(mergeEv(j.events,CUSTOM));}sySave();pushSoon();}
   else{SY.rev=j.rev;sySave();setCustom(j.events);setSync('ok','');}}
  catch(e){if(SY)syncFail(e);}}
@@ -1024,9 +1053,9 @@ $('synF').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;
  if(sMode==='new'&&$('sPin2').value!==pin){err.textContent="The two PINs don't match.";$('sPin2').focus();return;}
  busy=true;$('sGo').disabled=true;
  try{if(sMode==='new'){const j=await api({action:'claim',name,pin,events:strip(CUSTOM)});
-   SY={name:j.name,token:j.token,rev:j.rev,dirty:false};sySave();setCustom(j.events);setSync('ok','');}
+   SY={name:j.name,token:j.token,rev:j.rev,dirty:false,share:j.share||null};sySave();setCustom(j.events);setSync('ok','');}
   else{const j=await api({action:'login',name,pin});const merged=mergeEv(j.events,CUSTOM);
-   SY={name:j.name,token:j.token,rev:j.rev,dirty:false};
+   SY={name:j.name,token:j.token,rev:j.rev,dirty:false,share:j.share||null};
    if(same(merged,j.events)){sySave();setCustom(j.events);setSync('ok','');}else{SY.dirty=true;sySave();setCustom(merged);pushSoon();}}
   closeSync();}
  catch(x){err.textContent=x.message;if(x.data&&x.data.taken){$('sAvail').className='fine bad';}}
@@ -1055,6 +1084,13 @@ let plFrom=null;
 function closePlace(){$('plWrap').hidden=true;if(plFrom==='mine'){plFrom=null;panel('mine');$('pCity').focus({preventScroll:true});}else $('spot').focus({preventScroll:true});}
 $('spot').onclick=openPlace;
 $('pCity').onclick=openPlace;
+$('bShare').onclick=()=>shareAct('share');
+$('bShNew').onclick=()=>{if(armShare('new'))shareAct('share');};
+$('bShStop').onclick=()=>{if(armShare('stop'))shareAct('unshare');};
+$('bShCopy').onclick=async()=>{if(!SY||!SY.share)return;const url=shareUrl(SY.share);
+ if(navigator.share){try{await navigator.share({title:SY.name+"'s events",url});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+ try{await navigator.clipboard.writeText(url);$('bShCopy').textContent='Copied';setTimeout(shareUI,1600);}catch(e){const r=document.createRange();r.selectNodeContents($('shTxt').querySelector('.lnk'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);$('bShCopy').textContent='Link selected';setTimeout(shareUI,2000);}};
+$('bSvStop').onclick=()=>{SHARED=null;try{localStorage.removeItem('shareView');}catch(e){}buildYear(curYear());updateCard();buildMine();};
 $('moonBadge').onclick=()=>panel(openPanel()==='sheet'?null:'sheet');
 $('plQ').addEventListener('input',renderPl);
 $('plList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=$('plList')._l[+b.dataset.i];if(p){setPlace({n:p.n,c:p.c,lat:p.lat,lon:p.lon,tz:p.tz});closePlace();}});
@@ -1277,6 +1313,7 @@ function start(d){if(d&&d.t){S.t=d.live?Date.now():clampT(d.t);S.live=!!d.live;S
 addEventListener('resize',()=>{resize();if(!S.globe&&!tween){const dir=cam.position.clone().normalize();const dd=cam.position.length();if(dd<fitDist()*0.9||dd>fitDist()*1.6)cam.position.copy(dir.multiplyScalar(fitDist()));}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){prevF=performance.now();syncPull();}});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+{let q=null;try{q=new URLSearchParams(location.search).get('view');}catch(e){}if(q){try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}setTimeout(()=>loadShared(q,true),300);}else if(SHARED)setTimeout(()=>loadShared(SHARED.code,false),1500);}
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

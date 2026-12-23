@@ -24,6 +24,7 @@ Link previews use `preview.jpg` and the Open Graph tags in `index.html`, which p
 `api/events.js` is a small Vercel serverless function that keeps custom events under a name and 4-digit PIN, stored in Upstash Redis through its REST API (no npm packages).
 
 - A visitor picks a name; if it's free they set a PIN, and their events are saved under it. On another device they enter the same name and PIN to load them, and events already on that device are added in.
+- Someone who has saved under a name can make a view-only share link from the profile page. The link carries a long random code, not the name or PIN; anyone with it sees the events (minus any switched off) but can't change them. Making a new link or stopping sharing turns the old link off.
 - A signed-in visitor can delete their name and its saved events (Delete in Events); the events stay on that device.
 - Only a salted scrypt hash of the PIN is stored. The browser keeps a sign-in token, never the PIN. There's no PIN reset.
 - Wrong PINs are limited to 5 per name per 15 minutes and 20 per address per hour; new names to 5 per address per day; all requests to 60 per address per minute. Up to 100 events per name.

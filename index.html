@@ -140,6 +140,14 @@ body.celeb #spot{display:none}
 #plList button.on{border-color:#ffd66b}#plList small{color:var(--dim);font-size:12px}
 #plList:empty{display:none}#plF .acts{flex-wrap:wrap}#plMsg:empty{display:none}
 .sws{display:flex;flex-wrap:wrap;column-gap:18px;flex:none;margin:0 0 2px}.sws .sw{margin:0;min-height:42px}
+#moonBadge{left:auto;right:calc(12px + var(--sr));top:calc(8px + var(--st));z-index:4;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 8px 6px;min-width:64px;border-radius:16px;border:1px solid transparent;background:none;color:var(--ink);cursor:pointer;font:inherit}
+#moonBadge[hidden]{display:none}
+#moonBadge svg{width:38px;height:38px;filter:drop-shadow(0 0 6px rgba(220,230,255,.35))}
+#moonBadge .mbn{font-size:11px;font-weight:500;white-space:nowrap;line-height:1.25;margin-top:2px}#moonBadge .mbp{font-size:10.5px;color:var(--dim);line-height:1.2}
+#moonBadge:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(min-width:520px){#moonBadge{background:var(--panel);border-color:var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}#top{right:calc(98px + var(--sr))}}
+@media(max-width:519px){body.celeb #card{padding-right:92px}}
+@media(max-height:620px){#moonBadge{top:calc(6px + var(--st));padding:5px 7px}#moonBadge svg{width:32px;height:32px}}
 #sync{display:flex;align-items:center;gap:10px;flex:none;margin:0 0 6px;padding:7px 8px 7px 11px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04)}
 #sync[hidden]{display:none}
 #syncTxt{flex:1;min-width:0;font-size:13px;line-height:1.3}#syncTxt b{font-weight:600}#syncTxt small{display:block;font-size:12px;color:var(--dim)}
@@ -202,6 +210,7 @@ body.celeb #next{flex-basis:100%;margin-top:0;font-size:13px}
 <div id="labels" aria-hidden="true"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 
+<button id="moonBadge" class="ui" type="button" hidden><svg viewBox="0 0 36 36" aria-hidden="true"><defs><radialGradient id="mbg" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cdd5e6"/></radialGradient></defs><g transform="translate(18 18)"><circle r="15" fill="#1b2130" stroke="rgba(255,255,255,.16)" stroke-width="1"/><path fill="url(#mbg)"/></g></svg><span class="mbn"></span><span class="mbp"></span></button>
 <div class="ui" id="top">
   <div class="glass" id="card" aria-live="off">
     <h1><span class="ttl">Solstices and equinoxes</span><span id="mode" class="live">Live</span></h1>
@@ -451,12 +460,24 @@ function moonEvents(y){if(moonCache[y])return moonCache[y];const a=yStart(y),b=y
  return moonCache[y]=out.sort((p,q)=>p.t-q.t);}
 function moonDots(y){const a=yStart(y),b=yEnd(y);return moonRaw(y).filter(r=>(r.q===0||r.q===2)&&r.t>=a&&r.t<b);}
 const PHN=['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent'];
-function moonNow(t){const y=yearOf(t),ph=moonRaw(y).filter(r=>r.q!==undefined);let pn=null,nn=null,nf=null;
+function moonInfo(t){const y=yearOf(t),ph=moonRaw(y).filter(r=>r.q!==undefined);let pn=null,nn=null,nf=null;
  for(const r of ph){if(r.q===0){if(r.t<=t)pn=r;else if(!nn)nn=r;}if(r.q===2&&r.t>t&&!nf)nf=r;}
- if(!pn||!nn)return '';const f=(t-pn.t)/(nn.t-pn.t),il=Math.round((1-Math.cos(2*Math.PI*f))/2*100);
+ if(!pn||!nn)return null;const f=(t-pn.t)/(nn.t-pn.t),il=Math.round((1-Math.cos(2*Math.PI*f))/2*100);
  let near=null;for(const r of ph)if(Math.abs(r.t-t)<0.9*DAY)near=r;
  const name=near?['New moon','First quarter','Full moon','Last quarter'][near.q]:PHN[[1,3,5,7][Math.min(3,Math.floor(f*4))]];
- return name+', '+il+'% lit'+(nf&&(!near||near.q!==2)?'. Next full moon '+fMoon.format(new Date(nf.t))+'.':'.');}
+ return {f,il,name,nf,near};}
+function moonNow(t){const m=moonInfo(t);if(!m)return '';
+ return m.name+', '+m.il+'% lit'+(m.nf&&(!m.near||m.near.q!==2)?'. Next full moon '+fMoon.format(new Date(m.nf.t))+'.':'.');}
+// moon phase picture: lit part on the right while waxing (as seen from the northern hemisphere)
+function phasePath(f,r){const wax=f<0.5,rx=(r*Math.abs(Math.cos(2*Math.PI*f))).toFixed(2),gib=Math.abs(f-0.5)<0.25;
+ const outer=wax?'A'+r+' '+r+' 0 0 1 0 '+r:'A'+r+' '+r+' 0 0 0 0 '+r,term='A'+rx+' '+r+' 0 0 '+(wax===gib?1:0)+' 0 '+(-r);
+ return 'M0 '+(-r)+outer+term+'Z';}
+let mbKey='';
+function setMoonBadge(t){const b=$('moonBadge');if(!S.moon){b.hidden=true;return;}const m=moonInfo(t);if(!m){b.hidden=true;return;}b.hidden=false;
+ const south=PLACE&&PLACE.lat<0,key=Math.round(m.f*360)+m.name+south;if(key===mbKey)return;mbKey=key;
+ b.querySelector('path').setAttribute('d',phasePath(m.f,15));b.querySelector('svg g').setAttribute('transform','translate(18 18)'+(south?' scale(-1 1)':''));
+ b.querySelector('.mbn').textContent=m.name;b.querySelector('.mbp').textContent=m.il+'% lit';
+ b.setAttribute('aria-label','Moon: '+m.name+', '+m.il+' percent lit. Open events');}
 const fMoon=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric'});
 function setMoonNote(t){const mn=S.moon?'Moon: '+moonNow(t):'';if($('moonNote').textContent!==mn)$('moonNote').textContent=mn;}
 function lunarVis(e){if(!e.ecl||!e.ecl.lunar)return '';if(!PLACE)return ' Seen from anywhere on the night side of Earth.';const alt=sunAlt(e.t,PLACE.lat,PLACE.lon);
@@ -978,6 +999,7 @@ function renderPl(){const q=fold($('plQ').value.trim());let list;
 function openPlace(){$('plQ').value='';renderPl();$('plDel').hidden=!PLACE;$('plGeo').hidden=!navigator.geolocation;$('plWrap').hidden=false;panel(null);}
 function closePlace(){$('plWrap').hidden=true;$('spot').focus({preventScroll:true});}
 $('spot').onclick=openPlace;
+$('moonBadge').onclick=()=>panel(openPanel()==='sheet'?null:'sheet');
 $('plQ').addEventListener('input',renderPl);
 $('plList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=$('plList')._l[+b.dataset.i];if(p){setPlace({n:p.n,c:p.c,lat:p.lat,lon:p.lon,tz:p.tz});closePlace();}});
 $('plCancel').onclick=closePlace;
@@ -1142,7 +1164,7 @@ function updateCard(){const t=S.t,d=new Date(t);$('date').textContent=fDate.form
  if(pv&&t-pv.t<6e4)h='<i style="background:'+pv.col+'"></i><span>It\'s '+nm(pv)+' right now</span>';
  else if(pv&&t-pv.t<DAY)h='<i style="background:'+pv.col+'"></i><span>'+Nm(pv)+' was '+dur(t-pv.t).replace(/ \d+ s$/,'')+' ago</span>';
  else if(nx)h='<i style="background:'+nx.col+'"></i><span>'+Nm(nx)+' in '+(S.live?dur(nx.t-t):dur(nx.t-t).replace(/ \d+ s$/,''))+'</span>';
- $('next').innerHTML=h;
+ $('next').innerHTML=h;setMoonBadge(t);
  {const sh=spotLine(t);if($('spot').innerHTML!==sh){$('spot').innerHTML=sh;$('spot').setAttribute('aria-label',spotLabel+'. Change city');}
   if($('sheet').classList.contains('open'))setMoonNote(t);}
  if(S.globe){const s=sunLon(t).lon*Math.PI/180,dec=Math.asin(Math.sin(EPS)*Math.sin(s))*180/Math.PI;const ad=Math.abs(dec);

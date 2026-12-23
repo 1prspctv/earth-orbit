@@ -904,7 +904,7 @@ const fMy=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'n
 function buildMine(){const now=Date.now(),rows=CUSTOM.map(c=>({c,e:nextOf(c)})).filter(r=>r.e).sort((a,b)=>(a.e.t<now)-(b.e.t<now)||(a.e.t<now?b.e.t-a.e.t:a.e.t-b.e.t));
  $('myEmpty').textContent=rows.length?'Tap an event to edit it. Times are in your time zone.':'Tap the plus button to add birthdays, anniversaries and other moments. Each one gets its own celebration and card.';
  $('myH').textContent='Your events'+(rows.length?' ('+rows.length+')':'');
- $('pCityT').innerHTML=PLACE?esc(PLACE.n)+'<small>Your city, for sunrise and sunset</small>':'Add your city<small>For sunrise, sunset and a pin on the globe</small>';syncUI();
+ $('pCity').querySelector('em').textContent=PLACE?'Change':'Add';$('pCityT').innerHTML=PLACE?esc(PLACE.n)+'<small>Your city, for sunrise and sunset</small>':'Add your city<small>For sunrise, sunset and a pin on the globe</small>';syncUI();
  $('myl').innerHTML=rows.map(({c,e})=>'<button data-id="'+esc(c.id)+'" class="'+(e.t<now?'past':'')+'"><i class="cust" style="background:'+e.col+';--c:'+e.col+'"></i><span><b>'+esc(e.name)+'</b><small>'+esc(CATS[c.cat].label)+(c.repeat?' · every year · next ':' · ')+fMy.format(new Date(rMin(e.t)))+'</small></span><em>'+(e.t>now?'in '+dur(e.t-now).replace(/ \d+ h.*$| \d+ min.*$| \d+ s$/,''):'')+'</em></button>').join('');}
 $('myl').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openForm(b.dataset.id);});
 $('leapOn').addEventListener('change',e=>{S.leap=e.target.checked;try{localStorage.setItem('leap',S.leap?'1':'0');}catch(err){}buildYear(curYear());updateCard();saveHot();});

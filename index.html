@@ -169,6 +169,9 @@ h3.sub{margin:8px 0 4px;font-size:12px;font-weight:600;letter-spacing:.04em;text
 @media(min-width:560px){#myl{grid-template-columns:1fr 1fr}}
 #evl button,#myl button{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:6px 11px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;min-height:46px}
 #evl button.past,#myl button.past{opacity:.6}
+#myl .mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+#myl .msw{margin:0;min-height:46px;padding:0 2px 0 4px}
+#myl .mrow.off button{opacity:.45}
 #evl i,#myl i{width:12px;height:12px;border-radius:3px;transform:rotate(45deg)}
 #evl i.leap,#myl i.leap{border-radius:3px;transform:none;background:none!important;border:3px solid var(--c)}
 #leapNote{margin:-2px 0 6px;font-size:12px;color:var(--dim);flex:none}
@@ -665,13 +668,13 @@ const CATS={
  other:{label:'Other',col:'#ffd166',fx:'glitter',rep:false,ph:'Something to celebrate'}};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let CUSTOM=[],canSave=true;
-const normList=a=>Array.isArray(a)?a.filter(c=>c&&CATS[c.cat]&&/^\d{4}-\d{2}-\d{2}$/.test(c.date)&&/^\d{2}:\d{2}$/.test(c.time)).map(c=>({id:String(c.id||Math.random().toString(36).slice(2)).replace(/[^a-z0-9]/gi,'').slice(0,32)||Math.random().toString(36).slice(2),cat:c.cat,title:String(c.title||'').slice(0,60),body:String(c.body||'').slice(0,240),date:c.date,time:c.time,repeat:!!c.repeat,u:+c.u||0})):[];
+const normList=a=>Array.isArray(a)?a.filter(c=>c&&CATS[c.cat]&&/^\d{4}-\d{2}-\d{2}$/.test(c.date)&&/^\d{2}:\d{2}$/.test(c.time)).map(c=>({id:String(c.id||Math.random().toString(36).slice(2)).replace(/[^a-z0-9]/gi,'').slice(0,32)||Math.random().toString(36).slice(2),cat:c.cat,title:String(c.title||'').slice(0,60),body:String(c.body||'').slice(0,240),date:c.date,time:c.time,repeat:!!c.repeat,u:+c.u||0,...(c.off?{off:true}:{})})):[];
 function loadCustom(){try{CUSTOM=normList(JSON.parse(localStorage.getItem('customEvents')||'[]'));}catch(e){canSave=false;}}
 function saveLocal(){try{localStorage.setItem('customEvents',JSON.stringify(CUSTOM));canSave=true;}catch(e){canSave=false;}}
 function saveCustom(){saveLocal();if(typeof syncChanged==='function')syncChanged();}
 loadCustom();
 const ord=n=>{const t=['th','st','nd','rd'],v=n%100;return n+(t[(v-20)%10]||t[v]||t[0]);};
-function custEvents(y){const out=[];for(const c of CUSTOM){const [Y,M,D]=c.date.split('-').map(Number),[h,m]=c.time.split(':').map(Number);
+function custEvents(y,all){const out=[];for(const c of CUSTOM){if(c.off&&!all)continue;const [Y,M,D]=c.date.split('-').map(Number),[h,m]=c.time.split(':').map(Number);
  if(c.repeat?y<Y:y!==Y)continue;let d=new Date(y,M-1,D,h,m);if(d.getMonth()!==M-1)d=new Date(y,M-1,28,h,m);const cat=CATS[c.cat],n=y-Y;
  out.push({k:'c'+c.id,id:c.id,y,t:d.getTime(),custom:true,cat:c.cat,name:c.title||cat.label,short:c.title||cat.label,col:cat.col,fx:cat.fx,
   kind:cat.label+(c.repeat&&n>0&&(c.cat==='birthday'||c.cat==='anniversary')?' · '+ord(n):''),note:c.body});}return out;}
@@ -901,14 +904,15 @@ $('bMine').onclick=()=>panel(openPanel()==='mine'?null:'mine');
 $('setDone').onclick=()=>{panel(null);$('bEv').focus({preventScroll:true});};
 $('mineDone').onclick=()=>{panel(null);$('bMine').focus({preventScroll:true});};
 function nextOf(c){const now=Date.now(),y0=new Date(now).getFullYear();let last=null;
- for(const y of c.repeat?[y0,y0+1]:[+c.date.slice(0,4)]){const e=custEvents(y).find(x=>x.id===c.id);if(e){last=e;if(!c.repeat||e.t>=now)return e;}}return last;}
+ for(const y of c.repeat?[y0,y0+1]:[+c.date.slice(0,4)]){const e=custEvents(y,true).find(x=>x.id===c.id);if(e){last=e;if(!c.repeat||e.t>=now)return e;}}return last;}
 const fMy=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
 function buildMine(){const now=Date.now(),rows=CUSTOM.map(c=>({c,e:nextOf(c)})).filter(r=>r.e).sort((a,b)=>(a.e.t<now)-(b.e.t<now)||(a.e.t<now?b.e.t-a.e.t:a.e.t-b.e.t));
- $('myEmpty').textContent=rows.length?'Tap an event to edit it. Times are in your time zone.':'Tap the plus button to add birthdays, anniversaries and other moments. Each one gets its own celebration and card.';
+ $('myEmpty').textContent=rows.length?'Tap an event to edit it. Switch one off to hide it from the timeline and skip its celebration.':'Tap the plus button to add birthdays, anniversaries and other moments. Each one gets its own celebration and card.';
  $('myH').textContent='Your events'+(rows.length?' ('+rows.length+')':'');
  $('pCity').querySelector('em').textContent=PLACE?'Change':'Add';$('pCityT').innerHTML=PLACE?esc(PLACE.n)+'<small>Your city, for sunrise and sunset</small>':'Add your city<small>For sunrise, sunset and a pin on the globe</small>';syncUI();
- $('myl').innerHTML=rows.map(({c,e})=>'<button data-id="'+esc(c.id)+'" class="'+(e.t<now?'past':'')+'"><i class="cust" style="background:'+e.col+';--c:'+e.col+'"></i><span><b>'+esc(e.name)+'</b><small>'+esc(CATS[c.cat].label)+(c.repeat?' · every year · next ':' · ')+fMy.format(new Date(rMin(e.t)))+'</small></span><em>'+(e.t>now?'in '+dur(e.t-now).replace(/ \d+ h.*$| \d+ min.*$| \d+ s$/,''):'')+'</em></button>').join('');}
+ $('myl').innerHTML=rows.map(({c,e})=>'<div class="mrow'+(c.off?' off':'')+'"><button data-id="'+esc(c.id)+'" class="'+(e.t<now?'past':'')+'"><i class="cust" style="background:'+e.col+';--c:'+e.col+'"></i><span><b>'+esc(e.name)+'</b><small>'+esc(CATS[c.cat].label)+(c.repeat?' · every year · next ':' · ')+fMy.format(new Date(rMin(e.t)))+'</small></span><em>'+(c.off?'Off':e.t>now?'in '+dur(e.t-now).replace(/ \d+ h.*$| \d+ min.*$| \d+ s$/,''):'')+'</em></button><label class="sw msw"><input type="checkbox" data-id="'+esc(c.id)+'"'+(c.off?'':' checked')+' aria-label="Show '+esc(e.name)+'"><span></span></label></div>').join('');}
 $('myl').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openForm(b.dataset.id);});
+$('myl').addEventListener('change',e=>{const x=e.target;if(!x.matches('input[data-id]'))return;const c=CUSTOM.find(z=>z.id===x.dataset.id);if(!c)return;if(x.checked)delete c.off;else c.off=true;c.u=Date.now();saveCustom();buildYear(curYear());updateCard();buildMine();const f=$('myl').querySelector('input[data-id="'+c.id+'"]');if(f)f.focus({preventScroll:true});});
 $('leapOn').addEventListener('change',e=>{S.leap=e.target.checked;try{localStorage.setItem('leap',S.leap?'1':'0');}catch(err){}buildYear(curYear());updateCard();saveHot();});
 $('moonOn').addEventListener('change',e=>{S.moon=e.target.checked;try{localStorage.setItem('moon',S.moon?'1':'0');}catch(err){}buildYear(curYear());updateCard();saveHot();});
 $('xqOn').addEventListener('change',e=>{S.xq=e.target.checked;try{localStorage.setItem('xq',S.xq?'1':'0');}catch(err){}buildYear(curYear());updateCard();saveHot();});
@@ -938,7 +942,7 @@ async function api(body){let r;try{r=await fetch(SYNC_API.replace(/\/+$/,'')+'/a
  catch(e){const er=new Error("Couldn't reach the save service. Please check your connection.");er.status=0;throw er;}
  let j={};try{j=await r.json();}catch(e){}
  if(!r.ok){const er=new Error(j.error||'Something went wrong. Please try again.');er.status=r.status;er.data=j;throw er;}return j;}
-const strip=a=>a.map(c=>({id:c.id,cat:c.cat,title:c.title,body:c.body,date:c.date,time:c.time,repeat:c.repeat,u:c.u||0}));
+const strip=a=>a.map(c=>({id:c.id,cat:c.cat,title:c.title,body:c.body,date:c.date,time:c.time,repeat:c.repeat,u:c.u||0,...(c.off?{off:true}:{})}));
 const same=(a,b)=>JSON.stringify(strip(a).sort((p,q)=>p.id<q.id?-1:1))===JSON.stringify(strip(b).sort((p,q)=>p.id<q.id?-1:1));
 function mergeEv(srv,loc){const m=new Map();for(const c of srv)m.set(c.id,c);for(const c of loc){const o=m.get(c.id);if(!o||(c.u||0)>(o.u||0))m.set(c.id,c);}return [...m.values()];}
 function setCustom(list){if(same(list,CUSTOM))return;CUSTOM=normList(list);saveLocal();buildYear(curYear());updateCard();if(openPanel()==='mine')buildMine();}

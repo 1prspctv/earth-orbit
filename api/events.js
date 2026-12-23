@@ -70,7 +70,7 @@ function cleanEvents(a) {
     if (!CATS.has(c.cat) || !/^\d{4}-\d{2}-\d{2}$/.test(c.date) || !/^\d{2}:\d{2}$/.test(c.time)) continue;
     seen.add(id);
     out.push({ id, cat: c.cat, title: String(c.title || '').slice(0, 60), body: String(c.body || '').slice(0, 240),
-      date: c.date, time: c.time, repeat: !!c.repeat, u: Number.isFinite(+c.u) ? Math.max(0, Math.floor(+c.u)) : 0 });
+      date: c.date, time: c.time, repeat: !!c.repeat, u: Number.isFinite(+c.u) ? Math.max(0, Math.floor(+c.u)) : 0, ...(c.off ? { off: true } : {}) });
   }
   return out;
 }

@@ -149,7 +149,16 @@ body.celeb #spot{display:none}
 @media(min-width:440px){#moonBadge svg{width:38px;height:38px}}
 @media(max-width:439px){body.celeb #card{padding-right:92px}}
 @media(max-height:620px){#moonBadge{top:calc(6px + var(--st));padding:5px 7px}#moonBadge svg{width:30px;height:30px}}
-#sync{display:flex;align-items:center;gap:10px;flex:none;margin:0 0 6px;padding:7px 8px 7px 11px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04)}
+.btn.ib{width:44px;padding:0}.btn.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#bAdd svg{stroke-width:2.2}
+h3.sub{margin:8px 0 4px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);flex:none}
+.shh+h3.sub{margin-top:4px}
+#pAv{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:rgba(159,208,255,.16);color:var(--acc);font-size:17px;font-weight:600}
+#pAv svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#pAv.named{background:#5aa9f0;color:#04101e}
+#pCity{display:flex;align-items:center;gap:10px;flex:none;width:100%;min-height:44px;margin:0 0 2px;padding:6px 11px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;text-align:left;font-size:14px}
+#pCity svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--dim);stroke-width:1.8}#pCity span{flex:1;min-width:0}#pCity small{display:block;font-size:12px;color:var(--dim)}#pCity em{font-style:normal;font-size:12px;color:var(--acc)}
+#sync{display:flex;align-items:center;gap:10px;flex:none;margin:0 0 6px;padding:7px 8px 7px 8px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04)}
 #sync[hidden]{display:none}
 #syncTxt{flex:1;min-width:0;font-size:13px;line-height:1.3}#syncTxt b{font-weight:600}#syncTxt small{display:block;font-size:12px;color:var(--dim)}
 #syncTxt small.warn{color:#ffc37a}
@@ -227,20 +236,24 @@ body.celeb #next{flex-basis:100%;margin-top:0;font-size:13px}
 
 <button id="moonBadge" class="ui" type="button" hidden><svg viewBox="0 0 36 36" aria-hidden="true"><defs><radialGradient id="mbg" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cdd5e6"/></radialGradient></defs><g transform="translate(18 18)"><circle r="15" fill="#1b2130" stroke="rgba(255,255,255,.16)" stroke-width="1"/><path fill="url(#mbg)"/></g></svg><span class="mbn"></span><span class="mbp"></span></button>
 <div class="glass" id="sheet">
-    <div class="shh"><h2 id="sheetH">Events in 2026</h2></div>
-    <p id="sheetP">Times in your time zone. Seasons named for the Northern Hemisphere.</p>
+    <div class="shh"><h2 id="setH">Settings</h2></div>
+    <h3 class="sub">Show on the timeline</h3>
     <div class="sws" role="group" aria-label="Show in the list and on the timeline">
     <label class="sw"><input type="checkbox" id="xqOn" checked><span></span>Cross-quarter days</label>
     <label class="sw"><input type="checkbox" id="leapOn" checked><span></span>Leap day</label>
     <label class="sw"><input type="checkbox" id="moonOn" checked><span></span>Moon and eclipses</label>
     </div>
+    <h3 class="sub" id="sheetH">Events in 2026</h3>
+    <p id="sheetP">Times in your time zone. Seasons named for the Northern Hemisphere.</p>
     <p id="leapNote"></p>
     <p id="moonNote"></p>
     <div id="evl"></div>
   </div>
 <div class="glass" id="mine" role="region" aria-labelledby="mineH">
-    <div class="shh"><h2 id="mineH">Your events</h2><button class="btn sm pri" id="bAdd">Add event</button></div>
-    <div id="sync" hidden><span id="syncTxt"></span><button class="btn sm" id="bSync"></button><button class="btn sm dan" id="bSyncDel" hidden>Delete</button></div>
+    <div class="shh"><h2 id="mineH">Profile</h2></div>
+    <div id="sync"><span id="pAv" aria-hidden="true"></span><span id="syncTxt"></span><button class="btn sm" id="bSync"></button><button class="btn sm dan" id="bSyncDel" hidden>Delete</button></div>
+    <button type="button" id="pCity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span id="pCityT"></span><em>Change</em></button>
+    <h3 class="sub" id="myH">Your events</h3>
     <p id="myEmpty"></p>
     <div id="myl"></div>
   </div>
@@ -288,8 +301,9 @@ body.celeb #next{flex-basis:100%;margin-top:0;font-size:13px}
       <button id="yNext" aria-label="Next year">›</button>
     </div>
     <span class="sp"></span>
-    <button class="btn" id="bMine" aria-expanded="false" aria-controls="mine" aria-label="Your events"><span class="lgL">Your events</span><span class="smL" aria-hidden="true">Yours</span></button>
-    <button class="btn" id="bEv" aria-expanded="false" aria-controls="sheet">Events</button>
+    <button class="btn ib" id="bAdd" aria-label="Add event" title="Add event"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="btn ib" id="bMine" aria-expanded="false" aria-controls="mine" aria-label="Profile" title="Profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.6 20c.9-3.9 3.8-6 7.4-6s6.5 2.1 7.4 6"/></svg></button>
+    <button class="btn ib" id="bEv" aria-expanded="false" aria-controls="sheet" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></button>
   </div>
   <div id="tl" role="slider" tabindex="0" aria-label="Time of year" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
     <div id="track"></div>
@@ -478,7 +492,7 @@ function setMoonBadge(t){const b=$('moonBadge');if(!S.moon){b.hidden=true;return
  const south=PLACE&&PLACE.lat<0,key=Math.round(m.f*360)+m.name+south;if(key===mbKey)return;mbKey=key;
  b.querySelector('path').setAttribute('d',phasePath(m.f,15));b.querySelector('svg g').setAttribute('transform','translate(18 18)'+(south?' scale(-1 1)':''));
  b.querySelector('.mbn').textContent=m.name;b.querySelector('.mbp').textContent=m.il+'% lit';
- b.setAttribute('aria-label','Moon: '+m.name+', '+m.il+' percent lit. Open events');}
+ b.setAttribute('aria-label','Moon: '+m.name+', '+m.il+' percent lit. Open settings and events');}
 const fMoon=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric'});
 function setMoonNote(t){const mn=S.moon?'Moon: '+moonNow(t):'';if($('moonNote').textContent!==mn)$('moonNote').textContent=mn;}
 function lunarVis(e){if(!e.ecl||!e.ecl.lunar)return '';if(!PLACE)return ' Seen from anywhere on the night side of Earth.';const alt=sunAlt(e.t,PLACE.lat,PLACE.lon);
@@ -888,7 +902,9 @@ function nextOf(c){const now=Date.now(),y0=new Date(now).getFullYear();let last=
  for(const y of c.repeat?[y0,y0+1]:[+c.date.slice(0,4)]){const e=custEvents(y).find(x=>x.id===c.id);if(e){last=e;if(!c.repeat||e.t>=now)return e;}}return last;}
 const fMy=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
 function buildMine(){const now=Date.now(),rows=CUSTOM.map(c=>({c,e:nextOf(c)})).filter(r=>r.e).sort((a,b)=>(a.e.t<now)-(b.e.t<now)||(a.e.t<now?b.e.t-a.e.t:a.e.t-b.e.t));
- $('myEmpty').textContent=rows.length?'Tap an event to edit it. Times are in your time zone.':'Add birthdays, anniversaries and other moments. Each one gets its own celebration and card.';
+ $('myEmpty').textContent=rows.length?'Tap an event to edit it. Times are in your time zone.':'Tap the plus button to add birthdays, anniversaries and other moments. Each one gets its own celebration and card.';
+ $('myH').textContent='Your events'+(rows.length?' ('+rows.length+')':'');
+ $('pCityT').innerHTML=PLACE?esc(PLACE.n)+'<small>Your city, for sunrise and sunset</small>':'Add your city<small>For sunrise, sunset and a pin on the globe</small>';syncUI();
  $('myl').innerHTML=rows.map(({c,e})=>'<button data-id="'+esc(c.id)+'" class="'+(e.t<now?'past':'')+'"><i class="cust" style="background:'+e.col+';--c:'+e.col+'"></i><span><b>'+esc(e.name)+'</b><small>'+esc(CATS[c.cat].label)+(c.repeat?' · every year · next ':' · ')+fMy.format(new Date(rMin(e.t)))+'</small></span><em>'+(e.t>now?'in '+dur(e.t-now).replace(/ \d+ h.*$| \d+ min.*$| \d+ s$/,''):'')+'</em></button>').join('');}
 $('myl').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openForm(b.dataset.id);});
 $('leapOn').addEventListener('change',e=>{S.leap=e.target.checked;try{localStorage.setItem('leap',S.leap?'1':'0');}catch(err){}buildYear(curYear());updateCard();saveHot();});
@@ -924,9 +940,10 @@ const strip=a=>a.map(c=>({id:c.id,cat:c.cat,title:c.title,body:c.body,date:c.dat
 const same=(a,b)=>JSON.stringify(strip(a).sort((p,q)=>p.id<q.id?-1:1))===JSON.stringify(strip(b).sort((p,q)=>p.id<q.id?-1:1));
 function mergeEv(srv,loc){const m=new Map();for(const c of srv)m.set(c.id,c);for(const c of loc){const o=m.get(c.id);if(!o||(c.u||0)>(o.u||0))m.set(c.id,c);}return [...m.values()];}
 function setCustom(list){if(same(list,CUSTOM))return;CUSTOM=normList(list);saveLocal();buildYear(curYear());updateCard();if(openPanel()==='mine')buildMine();}
-function syncUI(){const row=$('sync');if(!syncOn&&!SY){row.hidden=true;return;}row.hidden=false;
- if(SY){$('syncTxt').innerHTML='Saved to <b>'+esc(SY.name)+'</b><small'+(syncState==='warn'?' class="warn"':'')+'>'+esc(syncMsg||'Up to date')+'</small>';$('bSync').textContent='Sign out';$('bSyncDel').hidden=false;}
- else{$('syncTxt').innerHTML='Saved on this device only'+(syncMsg?'<small>'+esc(syncMsg)+'</small>':'');$('bSync').textContent='Save across devices';$('bSyncDel').hidden=true;}}
+function syncUI(){const av=$('pAv');av.className=SY?'named':'';av.innerHTML=SY?esc((SY.name.trim()[0]||'?').toUpperCase()):'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.6 20c.9-3.9 3.8-6 7.4-6s6.5 2.1 7.4 6"/></svg>';
+ if(!syncOn&&!SY){$('syncTxt').innerHTML='Guest<small>Your events stay in this browser</small>';$('bSync').hidden=true;$('bSyncDel').hidden=true;return;}$('bSync').hidden=false;
+ if(SY){$('syncTxt').innerHTML='<b>'+esc(SY.name)+'</b><small'+(syncState==='warn'?' class="warn"':'')+'>'+esc(syncMsg||'Up to date')+'</small>';$('bSync').textContent='Sign out';$('bSyncDel').hidden=false;}
+ else{$('syncTxt').innerHTML='Guest<small>'+esc(syncMsg||'Events saved on this device only')+'</small>';$('bSync').textContent='Save across devices';$('bSyncDel').hidden=true;}}
 function setSync(st,msg){syncState=st;syncMsg=msg||'';syncUI();}
 function syncFail(e){if(e.status===401){SY=null;sySave();setSync('','Please sign in again to keep saving across devices.');return;}
  setSync('warn',"Couldn't save just now. Your changes are kept here and will save later.");}
@@ -997,9 +1014,11 @@ function renderPl(){const q=fold($('plQ').value.trim());let list;
  const seen=new Set();list=list.filter(p=>{const k=p.n+p.lat;if(seen.has(k))return false;seen.add(k);return true;}).slice(0,8);
  $('plList').innerHTML=list.map((p,i)=>'<button type="button" data-i="'+i+'"'+(PLACE&&p.n===PLACE.n&&p.lat===PLACE.lat?' class="on"':'')+'>'+esc(p.n)+'<small>'+esc(p.c||'')+'</small></button>').join('');
  $('plList')._l=list;$('plMsg').textContent=q&&!list.length?'No match. Try a nearby big city, or use your location.':'';}
-function openPlace(){$('plQ').value='';renderPl();$('plDel').hidden=!PLACE;$('plGeo').hidden=!navigator.geolocation;$('plWrap').hidden=false;panel(null);}
-function closePlace(){$('plWrap').hidden=true;$('spot').focus({preventScroll:true});}
+function openPlace(){$('plQ').value='';renderPl();$('plDel').hidden=!PLACE;$('plGeo').hidden=!navigator.geolocation;$('plWrap').hidden=false;plFrom=openPanel();panel(null);}
+let plFrom=null;
+function closePlace(){$('plWrap').hidden=true;if(plFrom==='mine'){plFrom=null;panel('mine');$('pCity').focus({preventScroll:true});}else $('spot').focus({preventScroll:true});}
 $('spot').onclick=openPlace;
+$('pCity').onclick=openPlace;
 $('moonBadge').onclick=()=>panel(openPanel()==='sheet'?null:'sheet');
 $('plQ').addEventListener('input',renderPl);
 $('plList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=$('plList')._l[+b.dataset.i];if(p){setPlace({n:p.n,c:p.c,lat:p.lat,lon:p.lon,tz:p.tz});closePlace();}});

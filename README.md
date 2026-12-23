@@ -6,7 +6,7 @@ An interactive 3D view of Earth orbiting the sun, showing the exact date and tim
 - Drag the timeline, pick a year, or play the year at a day, week or month per second.
 - Tap Earth for a close-up globe with day and night, the tropics and the polar circles.
 - Each event plays a seasonal celebration, and on an event day it plays once when the page opens.
-- Cross-quarter days (Imbolc, Beltane, Lughnasadh, Samhain) are marked at the sun's true midpoints, with smaller celebrations and a switch in Events to hide them.
+- Cross-quarter days (Imbolc, Beltane, Lughnasadh, Samhain) are marked at the sun's true midpoints, with smaller celebrations. They start hidden; turn them on with the switch in Settings (gear button).
 - Leap day (Feb 29, Gregorian rule, so 2100 has none) with its own card, celebration and switch in Events.
 - Your spot on Earth: pick a city (or use your location) to see sunrise, sunset and hours of daylight for the date shown, with a pin on the globe. Saved in the browser.
 - The Moon orbits Earth in the 3D view at its real position for the time shown (Meeus chapter 47), lit by the Sun so its phase shows, on its orbit tilted 5.1 degrees. Its size is true to Earth's; its distance is shortened to fit. It turns red inside Earth's shadow during a lunar eclipse.

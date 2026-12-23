@@ -236,10 +236,10 @@ body.celeb #next{flex-basis:100%;margin-top:0;font-size:13px}
 
 <button id="moonBadge" class="ui" type="button" hidden><svg viewBox="0 0 36 36" aria-hidden="true"><defs><radialGradient id="mbg" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cdd5e6"/></radialGradient></defs><g transform="translate(18 18)"><circle r="15" fill="#1b2130" stroke="rgba(255,255,255,.16)" stroke-width="1"/><path fill="url(#mbg)"/></g></svg><span class="mbn"></span><span class="mbp"></span></button>
 <div class="glass" id="sheet">
-    <div class="shh"><h2 id="setH">Settings</h2></div>
+    <div class="shh"><h2 id="setH">Settings</h2><button type="button" class="btn sm" id="setDone">Done</button></div>
     <h3 class="sub">Show on the timeline</h3>
     <div class="sws" role="group" aria-label="Show in the list and on the timeline">
-    <label class="sw"><input type="checkbox" id="xqOn" checked><span></span>Cross-quarter days</label>
+    <label class="sw"><input type="checkbox" id="xqOn"><span></span>Cross-quarter days</label>
     <label class="sw"><input type="checkbox" id="leapOn" checked><span></span>Leap day</label>
     <label class="sw"><input type="checkbox" id="moonOn" checked><span></span>Moon and eclipses</label>
     </div>
@@ -250,7 +250,7 @@ body.celeb #next{flex-basis:100%;margin-top:0;font-size:13px}
     <div id="evl"></div>
   </div>
 <div class="glass" id="mine" role="region" aria-labelledby="mineH">
-    <div class="shh"><h2 id="mineH">Profile</h2></div>
+    <div class="shh"><h2 id="mineH">Profile</h2><button type="button" class="btn sm" id="mineDone">Done</button></div>
     <div id="sync"><span id="pAv" aria-hidden="true"></span><span id="syncTxt"></span><button class="btn sm" id="bSync"></button><button class="btn sm dan" id="bSyncDel" hidden>Delete</button></div>
     <button type="button" id="pCity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span id="pCityT"></span><em>Change</em></button>
     <h3 class="sub" id="myH">Your events</h3>
@@ -700,8 +700,8 @@ function dur(ms){const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(
 
 /* ---------- state ---------- */
 const SPEEDS=[{d:1,l:'Day/s'},{d:7,l:'Week/s'},{d:30,l:'Month/s'}];
-const S={t:Date.now(),live:true,playing:false,spd:1,globe:false,xq:true,leap:true,moon:true};
-try{if(localStorage.getItem('xq')==='0')S.xq=false;if(localStorage.getItem('leap')==='0')S.leap=false;if(localStorage.getItem('moon')==='0')S.moon=false;}catch(e){}
+const S={t:Date.now(),live:true,playing:false,spd:1,globe:false,xq:false,leap:true,moon:true};
+try{if(localStorage.getItem('xq')==='1')S.xq=true;if(localStorage.getItem('leap')==='0')S.leap=false;if(localStorage.getItem('moon')==='0')S.moon=false;}catch(e){}
 const clampT=t=>Math.min(Math.max(t,yStart(Y0)),yEnd(Y1)-1000);
 
 /* ---------- three.js scene ---------- */
@@ -898,6 +898,8 @@ function panel(w){for(const [id,b] of [['sheet','bEv'],['mine','bMine']]){const 
 const openPanel=()=>$('sheet').classList.contains('open')?'sheet':$('mine').classList.contains('open')?'mine':null;
 $('bEv').onclick=()=>panel(openPanel()==='sheet'?null:'sheet');
 $('bMine').onclick=()=>panel(openPanel()==='mine'?null:'mine');
+$('setDone').onclick=()=>{panel(null);$('bEv').focus({preventScroll:true});};
+$('mineDone').onclick=()=>{panel(null);$('bMine').focus({preventScroll:true});};
 function nextOf(c){const now=Date.now(),y0=new Date(now).getFullYear();let last=null;
  for(const y of c.repeat?[y0,y0+1]:[+c.date.slice(0,4)]){const e=custEvents(y).find(x=>x.id===c.id);if(e){last=e;if(!c.repeat||e.t>=now)return e;}}return last;}
 const fMy=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});

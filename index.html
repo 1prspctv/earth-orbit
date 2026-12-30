@@ -108,14 +108,21 @@ button,select{font:inherit;color:inherit;touch-action:manipulation}
 .shh{display:flex;align-items:center;gap:10px;flex:none;margin-bottom:2px}.shh h2{flex:1}
 .btn.sm{height:40px;font-size:14px;padding:0 12px}
 .pin.cust::after{width:10px;height:10px;border-radius:50%;transform:none;background:var(--c);border:2px solid #fff;box-shadow:0 0 8px var(--c)}
-#evl .crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px}
+#evl .crow{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-flow:column;grid-auto-columns:auto;gap:5px}
+#evl .crow .bl{width:40px;min-height:46px;padding:0;display:flex;align-items:center;justify-content:center;color:var(--dim)}
+#evl .crow .bl:hover{color:var(--ink)}
 #evl .crow .ed{min-height:46px;padding:0 12px;display:flex;align-items:center;font-size:13px;color:var(--dim)}
 #evl i.cust,#myl i.cust{border-radius:50%;transform:none;border:2px solid #fff}
 .lab.cust{font-size:11px;font-weight:500;border-color:var(--c)}
-#cedWrap,#synWrap,#plWrap{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:calc(12px + var(--st)) calc(12px + var(--sr)) calc(12px + var(--sb)) calc(12px + var(--sl))}
-#cedWrap[hidden],#synWrap[hidden],#plWrap[hidden]{display:none}
-#cedF,#synF,#plF{width:min(100%,440px);max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px;display:grid;gap:12px;background:rgba(12,16,28,.94)}
-#cedF h2,#synF h2,#plF h2{margin:0;font-size:19px;font-weight:600}
+#cedWrap,#synWrap,#plWrap,#remWrap{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:calc(12px + var(--st)) calc(12px + var(--sr)) calc(12px + var(--sb)) calc(12px + var(--sl))}
+#cedWrap[hidden],#synWrap[hidden],#plWrap[hidden],#remWrap[hidden]{display:none}
+#remF .ev b{display:block;font-size:16px;font-weight:600}#remF .ev span{font-size:13px;color:var(--dim)}
+#remF .seg{flex-wrap:wrap}#remF .chip span{height:36px;padding:0 11px;font-size:13px}
+#remF .go{display:grid;gap:8px}#remF .go a{text-decoration:none;color:inherit;width:100%}#remF .go a.pri{color:#04101e}#remF .go[hidden],#remF .fine:empty{display:none}
+#banner{position:relative}#banner .rem{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;color:var(--ink)}
+#banner h3,#banner .kick{padding-right:40px}#banner .rem[hidden],#remF a[hidden]{display:none}
+#cedF,#synF,#plF,#remF{width:min(100%,440px);max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px;display:grid;gap:12px;background:rgba(12,16,28,.94)}
+#cedF h2,#synF h2,#plF h2,#remF h2{margin:0;font-size:19px;font-weight:600}
 #cedF label.f,#synF label.f,#plF label.f{display:grid;gap:5px;font-size:13px;color:var(--dim)}
 #cedF input:not([type=radio]):not([type=checkbox]),#cedF textarea,#synF input:not([type=radio]):not([type=checkbox]),#synF textarea,#plF input:not([type=radio]):not([type=checkbox]),#plF textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;color-scheme:dark;user-select:text;-webkit-user-select:text}
 #cedF textarea,#synF textarea,#plF textarea{resize:vertical;min-height:72px}
@@ -257,7 +264,7 @@ body.celeb #next{flex-basis:100%;margin-top:0;font-size:13px}
     <div id="next"></div>
     <div id="sub"></div>
   </div>
-  <div id="banner" class="glass" role="status" aria-live="polite"><div class="kick"></div><h3></h3><div class="when"></div><div class="note"></div></div>
+  <div id="banner" class="glass" role="status" aria-live="polite"><button type="button" class="rem" id="banRem" aria-label="Set a reminder for this event" title="Set a reminder"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.6 2H4.4z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></button><div class="kick"></div><h3></h3><div class="when"></div><div class="note"></div></div>
 </div>
 
 <div id="hint">Drag to turn · pinch to zoom · tap Earth for the globe</div>
@@ -295,6 +302,19 @@ body.celeb #next{flex-basis:100%;margin-top:0;font-size:13px}
   <div id="plList"></div>
   <p class="fine" id="plMsg" aria-live="polite"></p>
   <div class="acts"><button type="button" class="btn" id="plGeo">Use my location</button><button type="button" class="btn dan" id="plDel" hidden>Remove</button><span class="sp"></span><button type="button" class="btn" id="plCancel">Done</button></div>
+</form>
+</div>
+<div id="remWrap" hidden>
+<form class="glass" id="remF" novalidate role="dialog" aria-modal="true" aria-labelledby="remH">
+  <h2 id="remH">Remind me</h2>
+  <div class="ev"><b id="remName"></b><span id="remWhen"></span></div>
+  <div class="go" id="remGo">
+    <div class="seg" role="radiogroup" aria-label="When to remind you" id="remLead"><label class="chip"><input type="radio" name="rlead" value="0"><span>At the time</span></label><label class="chip"><input type="radio" name="rlead" value="60"><span>1 hour before</span></label><label class="chip"><input type="radio" name="rlead" value="1440" checked><span>1 day before</span></label><label class="chip"><input type="radio" name="rlead" value="10080"><span>1 week before</span></label></div>
+    <a class="btn pri" id="remIcs" href="#">Add to my calendar</a>
+    <a class="btn" id="remG" href="#" target="_blank" rel="noopener">Add to Google Calendar</a>
+  </div>
+  <p class="fine" id="remNote"></p>
+  <div class="acts"><span class="sp"></span><button type="button" class="btn" id="remDone">Done</button></div>
 </form>
 </div>
 <div id="cedWrap" hidden>
@@ -801,7 +821,7 @@ const ord=n=>{const t=['th','st','nd','rd'],v=n%100;return n+(t[(v-20)%10]||t[v]
 function custEvents(y,all){const out=[];const src=SHARED?CUSTOM.concat(normList(SHARED.events).map(c=>({...c,id:'s'+c.id,from:SHARED.name}))):CUSTOM;for(const c of src){if(c.off&&!all)continue;const [Y,M,D]=c.date.split('-').map(Number),[h,m]=c.time.split(':').map(Number);
  if(c.repeat?y<Y:y!==Y)continue;let d=new Date(y,M-1,D,h,m);if(d.getMonth()!==M-1)d=new Date(y,M-1,28,h,m);const cat=CATS[c.cat],n=y-Y;
  out.push({k:'c'+c.id,id:c.id,y,t:d.getTime(),custom:true,cat:c.cat,name:c.title||cat.label,short:c.title||cat.label,col:cat.col,fx:cat.fx,
-  kind:cat.label+(c.repeat&&n>0&&(c.cat==='birthday'||c.cat==='anniversary')?' · '+ord(n):'')+(c.from?' · from '+c.from:''),note:c.body,shared:!!c.from});}return out;}
+  kind:cat.label+(c.repeat&&n>0&&(c.cat==='birthday'||c.cat==='anniversary')?' · '+ord(n):'')+(c.from?' · from '+c.from:''),note:c.body,shared:!!c.from,rep:!!c.repeat,feb29:c.date.slice(5)==='02-29'});}return out;}
 /* leap day: Feb 29 at local midnight, Gregorian rule (2100 is not a leap year) */
 const LEAPCOL='#c4f56b';
 const isLeap=y=>(y%4===0&&y%100!==0)||y%400===0;
@@ -1016,7 +1036,9 @@ function buildYear(y){builtYear=y;const a=yStart(y),b=yEnd(y),span=b-a,ev=events
  $('sheetP').textContent='Times in your time zone'+(tz?' ('+tz.replace(/_/g,' ')+')':'')+'. Seasons named for the Northern Hemisphere.';
  const nowT=Date.now();
  $('evl').innerHTML=all.map((e,i)=>{const row='<button data-i="'+i+'" class="'+(e.t<nowT?'past':'')+'"><i class="'+(e.minor?'ring':e.leap?'leap':e.ecl?'ecl':e.full?'moon':e.custom?'cust':'')+'" style="background:'+e.col+';--c:'+e.col+'"></i><span><b>'+esc(e.name)+'</b><small>'+(e.minor?'Cross-quarter · ':e.leap?'Leap year · ':e.full?'Full moon · ':e.ecl?esc(e.kind)+' · ':e.custom?esc(CATS[e.cat].label)+' · ':'')+fEv.format(new Date(rMin(e.t)))+'</small></span><em>'+(e.t>nowT?'in '+dur(e.t-nowT).replace(/ \d+ s$/,''):'')+'</em></button>';
-  return e.custom&&!e.shared?'<div class="crow">'+row+'<button class="ed" data-id="'+esc(e.id)+'" aria-label="Edit '+esc(e.name)+'">Edit</button></div>':row;}).join('');
+  const bell=e.t>=nowT||e.rep?'<button class="bl" data-i="'+i+'" aria-label="Reminder for '+esc(e.name)+'" title="Set a reminder"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.6 2H4.4z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></button>':'';
+  const ed=e.custom&&!e.shared?'<button class="ed" data-id="'+esc(e.id)+'" aria-label="Edit '+esc(e.name)+'">Edit</button>':'';
+  return bell||ed?'<div class="crow">'+row+bell+ed+'</div>':row;}).join('');
  $('xqOn').checked=S.xq;$('leapOn').checked=S.leap;$('moonOn').checked=S.moon;setMoonNote(S.t);
  $('leapNote').textContent=S.leap&&!isLeap(y)?(y%100===0?'No leap day in '+y+'. Century years skip it unless they divide evenly by 400.':'No leap day in '+y+'. The next one is '+fLeap.format(new Date(nextLeap(y),1,29))+'.'):'';
  for(const m of markers)m.el.dataset.y=y;
@@ -1063,7 +1085,7 @@ $('myl').addEventListener('change',e=>{const x=e.target;if(!x.matches('input[dat
 $('leapOn').addEventListener('change',e=>{S.leap=e.target.checked;try{localStorage.setItem('leap',S.leap?'1':'0');}catch(err){}buildYear(curYear());updateCard();saveHot();});
 $('moonOn').addEventListener('change',e=>{S.moon=e.target.checked;ovlAt=-1e15;try{localStorage.setItem('moon',S.moon?'1':'0');}catch(err){}buildYear(curYear());updateCard();saveHot();});
 $('xqOn').addEventListener('change',e=>{S.xq=e.target.checked;try{localStorage.setItem('xq',S.xq?'1':'0');}catch(err){}buildYear(curYear());updateCard();saveHot();});
-$('evl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('ed')){openForm(b.dataset.id);return;}const ev=curList[+b.dataset.i];if(!ev)return;stopLive();setT(ev.t,{cross:false});celebrate(ev);if(ev.ecl&&S.globe)setTimeout(()=>{if(S.globe)setGlobeView(true);},60);
+$('evl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('ed')){openForm(b.dataset.id);return;}if(b.classList.contains('bl')){const ev=curList[+b.dataset.i];if(ev)openRemind(ev,b);return;}const ev=curList[+b.dataset.i];if(!ev)return;stopLive();setT(ev.t,{cross:false});celebrate(ev);if(ev.ecl&&S.globe)setTimeout(()=>{if(S.globe)setGlobeView(true);},60);
  panel(null);});
 $('bGlobe').onclick=()=>S.globe?setOrbitView(true):setGlobeView(true);
 function syncBtns(){$('mode').className=S.live?'live':'';$('mode').textContent=S.live?'Live':S.playing?'Playing':'Exploring';
@@ -1226,6 +1248,41 @@ function closeForm(){$('cedWrap').hidden=true;$('bAdd').focus({preventScroll:tru
 $('bAdd').onclick=()=>openForm(null);
 $('cCancel').onclick=closeForm;
 $('cedWrap').addEventListener('click',e=>{if(e.target===$('cedWrap'))closeForm();});
+/* ---------- reminders: add an event to the person's own calendar ---------- */
+const ICS_API='https://earth-orbit-kappa.vercel.app';let banEv=null,remEv=null,remFrom=null;
+try{const v=localStorage.getItem('remLead');if(v){const r=document.querySelector('#remLead input[value="'+v+'"]');if(r)r.checked=true;}}catch(e){}
+const p2=n=>String(n).padStart(2,'0');
+const gUtc=d=>d.getUTCFullYear()+p2(d.getUTCMonth()+1)+p2(d.getUTCDate())+'T'+p2(d.getUTCHours())+p2(d.getUTCMinutes())+'00Z';
+const gLoc=d=>d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'T'+p2(d.getHours())+p2(d.getMinutes());
+function remInfo(e){
+ let t=rMin(e.t);
+ if(e.rep&&t<Date.now()){const nx=custEvents(e.y+1,true).find(x=>x.id===e.id);if(nx)t=nx.t;}
+ const title=e.custom?e.name:e.full?e.name+' (full moon)':e.name+' '+new Date(t).getFullYear();
+ const what=e.minor?e.note+' Traditionally '+e.trad+'.':e.where||e.note||'';
+ const desc=((e.custom?'':e.kind+'. ')+what).slice(0,380);
+ return {t,title,desc,rep:!!e.rep,past:!e.rep&&t<Date.now()-6e4,feb29:!!e.feb29};}
+function remLinks(){const e=remEv;if(!e)return;const r=remInfo(e),lead=(document.querySelector('#remLead input:checked')||{}).value||'1440';
+ const q=new URLSearchParams({t:r.title,a:lead,d:r.desc});
+ if(r.rep){q.set('r','1');q.set('f',gLoc(new Date(r.t)));if(r.feb29)q.set('l','1');}else q.set('s',String(r.t));
+ $('remIcs').href=ICS_API?ICS_API+'/api/ics?'+q.toString():'#';$('remIcs').hidden=!ICS_API;
+ const d0=new Date(r.t),d1=new Date(r.t+(r.rep?30:15)*60000);
+ const g=new URLSearchParams({action:'TEMPLATE',text:r.title,details:r.desc+(r.desc?'\n\n':'')+'From https://solstice.medalkatz.com/'});
+ if(r.rep){g.set('dates',gLoc(d0)+'00/'+gLoc(d1)+'00');if(tz)g.set('ctz',tz);g.set('recur','RRULE:FREQ=YEARLY'+(r.feb29?';BYMONTH=2;BYMONTHDAY=-1':''));}else g.set('dates',gUtc(d0)+'/'+gUtc(d1));
+ $('remG').href='https://calendar.google.com/calendar/render?'+g.toString();}
+function openRemind(e,from){remEv=e;remFrom=from||null;const r=remInfo(e);
+ $('remName').textContent=r.title;$('remWhen').textContent=fEvLong.format(new Date(r.t))+(r.rep?' · repeats every year':'');
+ $('remGo').hidden=r.past;
+ $('remNote').textContent=r.past?'This event has already happened.':
+  (e.custom&&!e.shared?'Your calendar keeps its own copy, so if you change this event later, set the reminder again. ':'')+(r.rep?'It repeats every year in your calendar. ':'')+'Google Calendar uses your usual alert times.';
+ if(!SYNC_API)$('remIcs').target='_blank';
+ remLinks();$('remWrap').hidden=false;setTimeout(()=>($('remGo').hidden?$('remDone'):$('remIcs')).focus({preventScroll:true}),50);}
+function closeRemind(){$('remWrap').hidden=true;if(remFrom&&document.contains(remFrom))remFrom.focus({preventScroll:true});remFrom=null;}
+$('remLead').addEventListener('change',e=>{try{localStorage.setItem('remLead',e.target.value);}catch(err){}remLinks();});
+$('remDone').addEventListener('click',closeRemind);
+$('remWrap').addEventListener('click',e=>{if(e.target===$('remWrap'))closeRemind();});
+$('remF').addEventListener('submit',e=>e.preventDefault());
+$('banRem').addEventListener('click',()=>{if(banEv)openRemind(banEv,null);});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('remWrap').hidden)closeRemind();});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cedWrap').hidden)closeForm();if(e.key==='Escape'&&!$('synWrap').hidden)closeSync();if(e.key==='Escape'&&!$('plWrap').hidden)closePlace();});
 $('cats').addEventListener('change',e=>setCat(e.target.value));
 $('cRep').addEventListener('change',()=>repTouched=true);
@@ -1267,7 +1324,7 @@ function sunEclipse(c,p,a){const k=p.life/p.max,mid=Math.max(0,1-Math.abs(k-0.5)
  const t=(k-0.5)/0.32,ease=Math.sign(t)*Math.pow(Math.min(1,Math.abs(t)),1.6),mx=x-ease*r*2.6,my=y+(p.type==='partial'?r*2*(1-Math.min(0.9,p.mag)):0),mr=p.type==='annular'?r*0.9:r*1.02;
  c.fillStyle='#04050b';c.beginPath();c.arc(mx,my,mr,0,7);c.fill();c.restore();}
 function celebrate(e){const key=e.y+'-'+e.k,now=performance.now();if(lastCeleb[key]&&now-lastCeleb[key]<3500)return;lastCeleb[key]=now;
- const b=$('banner');b.querySelector('.kick').textContent=e.kind;b.querySelector('h3').textContent=e.name+' '+e.y;b.querySelector('h3').style.color=e.col;
+ const b=$('banner');banEv=e;$('banRem').hidden=!(e.t>=Date.now()-6e4||e.rep);b.querySelector('.kick').textContent=e.kind;b.querySelector('h3').textContent=e.name+' '+e.y;b.querySelector('h3').style.color=e.col;
  b.querySelector('.when').textContent=fEvLong.format(new Date(rMin(e.t)));b.querySelector('.note').textContent=e.minor?e.note+' Traditionally '+e.trad+'.':e.where?e.where+(PLACE?lunarVis(e):''):(e.note||'')+lunarVis(e);b.classList.toggle('long',!!e.where);b.querySelector('.note').style.display=(e.note||e.minor)?'':'none';
  b.style.borderColor=e.col+'66';b.style.boxShadow='0 0 60px '+e.col+'33';b.classList.remove('out');b.classList.add('show');document.body.classList.add('celeb');clearTimeout(banT);clearTimeout(banT2);banT=setTimeout(()=>{b.classList.add('out');banT2=setTimeout(()=>{b.classList.remove('show','out');document.body.classList.remove('celeb');},RM?0:340);},5600);
  if(e.fx==='snow')glowT=now;

@@ -655,7 +655,7 @@ function setMoonBadge(t){const b=$('moonBadge');if(!S.moon){b.hidden=true;return
  const south=PLACE&&PLACE.lat<0,key=Math.round(m.f*360)+m.name+south;if(key===mbKey)return;mbKey=key;
  b.querySelector('path').setAttribute('d',phasePath(m.f,15));b.querySelector('svg g').setAttribute('transform','translate(18 18)'+(south?' scale(-1 1)':''));
  b.querySelector('.mbn').textContent=m.name;b.querySelector('.mbp').textContent=m.il+'% lit';
- b.setAttribute('aria-label','Moon: '+m.name+', '+m.il+' percent lit. Open settings and events');}
+ b.setAttribute('aria-label','Moon: '+m.name+', '+m.il+' percent lit. Open the events list');}
 const fMoon=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric'});
 function setMoonNote(t){const mn=S.moon?'Moon: '+moonNow(t):'';if($('moonNote').textContent!==mn)$('moonNote').textContent=mn;}
 function lunarVis(e){if(!e.ecl||!e.ecl.lunar)return '';if(!PLACE)return ' Seen from anywhere on the night side of Earth.';const alt=sunAlt(e.t,PLACE.lat,PLACE.lon);

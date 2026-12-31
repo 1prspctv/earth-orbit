@@ -104,6 +104,18 @@ button,select{font:inherit;color:inherit;touch-action:manipulation}
 .sp{flex:1}
 #sheet,#mine{position:fixed;z-index:4;left:calc(12px + var(--sl));right:calc(12px + var(--sr));max-width:820px;margin:0 auto;bottom:calc(var(--dockH,190px) + 18px + var(--sb));max-height:calc(100% - var(--dockH,190px) - 40px - var(--sb) - var(--st));padding:12px 14px 10px;display:none;flex-direction:column}
 #sheet.open,#mine.open{display:flex}
+#sync{padding:5px 6px 5px 6px;gap:8px;margin-bottom:5px}#sync #pAv{width:32px;height:32px;font-size:15px}#sync #pAv svg{width:19px;height:19px}
+#bAcct{gap:4px;padding:0 8px 0 11px}#bAcct .chev,#svTog .chev{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s;flex:none}
+#bAcct[aria-expanded=true] .chev,#svTog[aria-expanded=true] .chev{transform:rotate(180deg)}
+#acctBox{flex:none;margin:-1px 0 6px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03)}
+#acctBox .acActs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#acctBox #shRow{margin:0;padding:8px 0 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+#pCity{min-height:38px;padding:4px 11px;margin-bottom:5px}
+#svTog{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:4px 11px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;text-align:left;font:inherit;font-size:14px;color:inherit}
+#svTog span{flex:1;min-width:0}#svBody{padding:6px 2px 0}#svBox{margin:0 0 4px}
+#myl button{min-height:44px;padding:5px 10px}
+#mine #myEmpty{margin:0 0 4px!important;font-size:12px!important}
+
 #menu{position:fixed;z-index:5;right:calc(12px + var(--sr));bottom:calc(var(--dockH,190px) + 18px + var(--sb));width:min(calc(100% - 24px - var(--sl) - var(--sr)),330px);max-height:calc(100% - var(--dockH,190px) - 40px - var(--sb) - var(--st));overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 10px 8px 14px;display:none;flex-direction:column;background:rgba(12,16,28,.94)}
 #menu.open{display:flex}#menu h2{margin:0;font-size:17px;font-weight:600}
 #menu .sws{flex-direction:column}#menu .sws .sw{min-height:46px}
@@ -305,10 +317,11 @@ body.celeb #next{flex-basis:100%;margin-top:0;font-size:13px}
   </div>
 <div class="glass" id="mine" role="region" aria-labelledby="mineH">
     <div class="shh"><h2 id="mineH">Profile</h2><button type="button" class="btn sm" id="mineDone">Done</button></div>
-    <div id="sync"><span id="pAv" aria-hidden="true"></span><span id="syncTxt"></span><button class="btn sm" id="bSync"></button><button class="btn sm dan" id="bSyncDel" hidden>Delete</button></div>
-    <div id="shRow" hidden><div id="shTxt"></div><div class="shActs"><button type="button" class="btn sm pri" id="bShare">Share my events</button><button type="button" class="btn sm" id="bShCopy" hidden>Copy link</button><button type="button" class="btn sm" id="bShNew" hidden>New link</button><button type="button" class="btn sm dan" id="bShStop" hidden>Stop sharing</button></div></div>
+    <div id="sync"><span id="pAv" aria-hidden="true"></span><span id="syncTxt"></span><button class="btn sm" id="bSync"></button><button class="btn sm dan" id="bSyncDel" hidden>Delete</button><button type="button" class="btn sm" id="bAcct" aria-expanded="false" aria-controls="acctBox" hidden>Manage<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+    <div id="acctBox" hidden><div class="acActs"></div>
+    <div id="shRow" hidden><div id="shTxt"></div><div class="shActs"><button type="button" class="btn sm pri" id="bShare">Share my events</button><button type="button" class="btn sm" id="bShCopy" hidden>Copy link</button><button type="button" class="btn sm" id="bShNew" hidden>New link</button><button type="button" class="btn sm dan" id="bShStop" hidden>Stop sharing</button></div></div></div>
     <button type="button" id="pCity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span id="pCityT"></span><em>Change</em></button>
-    <div id="svBox" hidden><h3 class="sub" id="svH"></h3><p id="svNote"></p><div id="svl"></div><button type="button" class="btn sm" id="bSvStop">Stop showing these</button></div>
+    <div id="svBox" hidden><button type="button" id="svTog" aria-expanded="false" aria-controls="svBody"><span id="svH"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div id="svBody" hidden><p id="svNote"></p><div id="svl"></div><button type="button" class="btn sm" id="bSvStop">Stop showing these</button></div></div>
     <h3 class="sub" id="myH">Your events</h3>
     <p id="myEmpty"></p>
     <div id="myl"></div>
@@ -1094,15 +1107,15 @@ $('setDone').onclick=()=>{panel(null);$('bMenu').focus({preventScroll:true});};
 $('mineDone').onclick=()=>{panel(null);$('bMenu').focus({preventScroll:true});};
 function nextOf(c){const now=Date.now(),y0=new Date(now).getFullYear();let last=null;
  for(const y of c.repeat?[y0,y0+1]:[+c.date.slice(0,4)]){const e=custEvents(y,true).find(x=>x.id===c.id);if(e){last=e;if(!c.repeat||e.t>=now)return e;}}return last;}
-const fMy=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
+const fMy=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}),fMyD=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric'});
 function buildMine(){const now=Date.now(),rows=CUSTOM.map(c=>({c,e:nextOf(c)})).filter(r=>r.e).sort((a,b)=>(a.e.t<now)-(b.e.t<now)||(a.e.t<now?b.e.t-a.e.t:a.e.t-b.e.t));
- $('myEmpty').textContent=rows.length?'Tap an event to edit it. Switch one off to hide it from the timeline and skip its celebration.':'Tap the plus button to add birthdays, anniversaries and other moments. Each one gets its own celebration and card.';
+ $('myEmpty').textContent=rows.length?'Tap one to edit it, or switch it off to hide it.':'Tap the plus button to add birthdays, anniversaries and other moments. Each one gets its own celebration and card.';
  $('myH').textContent='Your events'+(rows.length?' ('+rows.length+')':'');shareUI();
  {const b=$('svBox');b.hidden=!SHARED;if(SHARED){const ev=normList(SHARED.events);const dead=SHARED.gone&&!ev.length;$('svH').textContent=dead?'Shared link':(SHARED.name?SHARED.name+"'s":'Shared')+' events ('+ev.length+')';
   $('svNote').textContent=dead?"This link isn't shared anymore.":SHARED.gone?"This link isn't shared anymore, so these may be out of date.":'Shared with you by link. You can see them here and on the timeline, but not change them.';
   $('svl').innerHTML=ev.map(c=>'<div><i style="background:'+CATS[c.cat].col+'"></i><span>'+esc(c.title||CATS[c.cat].label)+'<small>'+esc(CATS[c.cat].label)+' · '+esc(c.date)+(c.repeat?' · every year':'')+'</small></span></div>').join('');}}
- $('pCity').querySelector('em').textContent=PLACE?'Change':'Add';$('pCityT').innerHTML=PLACE?esc(PLACE.n)+'<small>Your city, for sunrise and sunset</small>':'Add your city<small>For sunrise, sunset and a pin on the globe</small>';syncUI();
- $('myl').innerHTML=rows.map(({c,e})=>'<div class="mrow'+(c.off?' off':'')+'"><button data-id="'+esc(c.id)+'" class="'+(e.t<now?'past':'')+'"><i class="cust" style="background:'+e.col+';--c:'+e.col+'"></i><span><b>'+esc(e.name)+'</b><small>'+esc(CATS[c.cat].label)+(c.repeat?' · every year · next ':' · ')+fMy.format(new Date(rMin(e.t)))+'</small></span><em>'+(c.off?'Off':e.t>now?'in '+dur(e.t-now).replace(/ \d+ h.*$| \d+ min.*$| \d+ s$/,''):'')+'</em></button><label class="sw msw"><input type="checkbox" data-id="'+esc(c.id)+'"'+(c.off?'':' checked')+' aria-label="Show '+esc(e.name)+'"><span></span></label></div>').join('');}
+ $('pCity').querySelector('em').textContent=PLACE?'Change':'Add';$('pCityT').innerHTML=PLACE?esc(PLACE.n):'Add your city for sunrise and sunset';syncUI();
+ $('myl').innerHTML=rows.map(({c,e})=>'<div class="mrow'+(c.off?' off':'')+'"><button data-id="'+esc(c.id)+'" class="'+(e.t<now?'past':'')+'"><i class="cust" style="background:'+e.col+';--c:'+e.col+'"></i><span><b>'+esc(e.name)+'</b><small>'+esc(CATS[c.cat].label)+(c.repeat?' · yearly':'')+' · '+fMyD.format(new Date(rMin(e.t)))+'</small></span><em>'+(c.off?'Off':e.t>now?'in '+dur(e.t-now).replace(/ \d+ h.*$| \d+ min.*$| \d+ s$/,''):'')+'</em></button><label class="sw msw"><input type="checkbox" data-id="'+esc(c.id)+'"'+(c.off?'':' checked')+' aria-label="Show '+esc(e.name)+'"><span></span></label></div>').join('');}
 $('myl').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openForm(b.dataset.id);});
 $('myl').addEventListener('change',e=>{const x=e.target;if(!x.matches('input[data-id]'))return;const c=CUSTOM.find(z=>z.id===x.dataset.id);if(!c)return;if(x.checked)delete c.off;else c.off=true;c.u=Date.now();saveCustom();buildYear(curYear());updateCard();buildMine();const f=$('myl').querySelector('input[data-id="'+c.id+'"]');if(f)f.focus({preventScroll:true});});
 $('leapOn').addEventListener('change',e=>{S.leap=e.target.checked;try{localStorage.setItem('leap',S.leap?'1':'0');}catch(err){}buildYear(curYear());updateCard();saveHot();});
@@ -1146,9 +1159,10 @@ const strip=a=>a.map(c=>({id:c.id,cat:c.cat,title:c.title,body:c.body,date:c.dat
 const same=(a,b)=>JSON.stringify(strip(a).sort((p,q)=>p.id<q.id?-1:1))===JSON.stringify(strip(b).sort((p,q)=>p.id<q.id?-1:1));
 function mergeEv(srv,loc){const m=new Map();for(const c of srv)m.set(c.id,c);for(const c of loc){const o=m.get(c.id);if(!o||(c.u||0)>(o.u||0))m.set(c.id,c);}return [...m.values()];}
 function setCustom(list){if(same(list,CUSTOM))return;CUSTOM=normList(list);saveLocal();buildYear(curYear());updateCard();if(openPanel()==='mine')buildMine();}
-function syncUI(){const av=$('pAv');av.className=SY?'named':'';av.innerHTML=SY?esc((SY.name.trim()[0]||'?').toUpperCase()):'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.6 20c.9-3.9 3.8-6 7.4-6s6.5 2.1 7.4 6"/></svg>';
+function acctPlace(){const box=$('acctBox'),acts=box.querySelector('.acActs'),row=$('sync');if(SY){acts.appendChild($('bSync'));acts.appendChild($('bSyncDel'));$('bAcct').hidden=false;}else{row.insertBefore($('bSyncDel'),$('bAcct'));row.insertBefore($('bSync'),$('bSyncDel'));$('bAcct').hidden=true;box.hidden=true;$('bAcct').setAttribute('aria-expanded','false');}}
+function syncUI(){acctPlace();const av=$('pAv');av.className=SY?'named':'';av.innerHTML=SY?esc((SY.name.trim()[0]||'?').toUpperCase()):'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.6 20c.9-3.9 3.8-6 7.4-6s6.5 2.1 7.4 6"/></svg>';
  if(!syncOn&&!SY){$('syncTxt').innerHTML='Guest<small>Your events stay in this browser</small>';$('bSync').hidden=true;$('bSyncDel').hidden=true;return;}$('bSync').hidden=false;
- if(SY){$('syncTxt').innerHTML='<b>'+esc(SY.name)+'</b><small'+(syncState==='warn'?' class="warn"':'')+'>'+esc(syncMsg||'Up to date')+'</small>';$('bSync').textContent='Sign out';$('bSyncDel').hidden=false;}
+ if(SY){$('syncTxt').innerHTML='<b>'+esc(SY.name)+'</b><small'+(syncState==='warn'?' class="warn"':'')+'>'+esc(syncMsg||('Up to date'+(SY.share?' · sharing on':'')))+'</small>';$('bSync').textContent='Sign out';$('bSyncDel').hidden=false;}
  else{$('syncTxt').innerHTML='Guest<small>'+esc(syncMsg||'Events saved on this device only')+'</small>';$('bSync').textContent='Save across devices';$('bSyncDel').hidden=true;}}
 const shareUrl=c=>location.origin+location.pathname+'?view='+encodeURIComponent(c);
 let shArm=0,shArmWhat='';
@@ -1240,6 +1254,8 @@ $('bShStop').onclick=()=>{if(armShare('stop'))shareAct('unshare');};
 $('bShCopy').onclick=async()=>{if(!SY||!SY.share)return;const url=shareUrl(SY.share);
  if(navigator.share){try{await navigator.share({title:SY.name+"'s events",url});return;}catch(e){if(e&&e.name==='AbortError')return;}}
  try{await navigator.clipboard.writeText(url);$('bShCopy').textContent='Copied';setTimeout(shareUI,1600);}catch(e){const r=document.createRange();r.selectNodeContents($('shTxt').querySelector('.lnk'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);$('bShCopy').textContent='Link selected';setTimeout(shareUI,2000);}};
+$('bAcct').onclick=()=>{const o=$('acctBox').hidden;$('acctBox').hidden=!o;$('bAcct').setAttribute('aria-expanded',o);};
+$('svTog').onclick=()=>{const o=$('svBody').hidden;$('svBody').hidden=!o;$('svTog').setAttribute('aria-expanded',o);};
 $('bSvStop').onclick=()=>{SHARED=null;try{localStorage.removeItem('shareView');}catch(e){}buildYear(curYear());updateCard();buildMine();};
 $('moonBadge').onclick=()=>panel(openPanel()==='sheet'?null:'sheet');
 $('plQ').addEventListener('input',renderPl);

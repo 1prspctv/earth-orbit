@@ -854,11 +854,11 @@ function spotLine(t){if(!PLACE){spotLabel='Add your city for sunrise and sunset'
 function setPlace(p){PLACE=p;try{p?localStorage.setItem('place',JSON.stringify(p)):localStorage.removeItem('place');}catch(e){}spotKey='';setPinPos();updateCard();}
 /* custom events, saved in this browser */
 const CATS={
- birthday:{label:'Birthday',col:'#ff6fae',fx:'party',rep:true,ph:'Mom\'s birthday'},
- anniversary:{label:'Anniversary',col:'#ff5d73',fx:'hearts',rep:true,ph:'Our anniversary'},
- personal:{label:'Personal',col:'#5fe0c8',fx:'stars',rep:false,ph:'Moving day'},
- work:{label:'Work',col:'#8fb8ff',fx:'fireworks',rep:false,ph:'Product launch'},
- other:{label:'Other',col:'#ffd166',fx:'glitter',rep:false,ph:'Something to celebrate'}};
+ birthday:{label:'Birthday',col:'#e87da8',fx:'party',rep:true,ph:'Mom\'s birthday'},
+ anniversary:{label:'Anniversary',col:'#ee2b3e',fx:'hearts',rep:true,ph:'Our anniversary'},
+ personal:{label:'Personal',col:'#66f0ff',fx:'stars',rep:false,ph:'Moving day'},
+ work:{label:'Work',col:'#8fa5ff',fx:'fireworks',rep:false,ph:'Product launch'},
+ other:{label:'Other',col:'#b13dff',fx:'glitter',rep:false,ph:'Something to celebrate'}};
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let CUSTOM=[],canSave=true;
 // someone else's events opened from their view-only link (read-only, never saved into CUSTOM)
@@ -1410,13 +1410,13 @@ function celebrate(e){const key=e.y+'-'+e.k,now=performance.now();if(lastCeleb[k
  if(e.fx==='leap'){const C=['#7fd36b','#a6e36a','#5fbf5a','#c4f56b'];for(let i=0;i<11;i++){const dir=i%2?1:-1,y0=rnd(H*0.3,H*0.75);parts.push({k:'fg',x:dir>0?rnd(-W*0.5,-20):rnd(W+20,W*1.5),y0,y:y0,dir,v:rnd(90,150),hz:rnd(1.1,1.6),hh:rnd(40,90),r:rnd(11,17),c:C[i%4],life:0,max:rnd(6,7.5)});}
   parts.push({k:'n29',x:sp.x,y:sp.y,life:0,max:3.2});
   for(let i=0;i<40;i++){const a=rnd(0,Math.PI*2),v=rnd(60,200);parts.push({k:'s',x:sp.x,y:sp.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:rnd(1.5,3),c:i%2?'#c4f56b':'#ffffff',life:0,max:rnd(1.6,2.6)});}}
- if(e.fx==='party'){const C=['#ff6fae','#ffd166','#5fe0c8','#8fb8ff','#ffffff','#c58cff'];for(let i=0;i<120;i++)parts.push({k:'cf',x:rnd(0,W),y:rnd(-H*0.6,-10),vx:rnd(-30,30),vy:rnd(70,150),w:rnd(5,9),h:rnd(8,14),rot:rnd(0,6),vr:rnd(-5,5),sw:rnd(0,6),c:C[i%6],life:0,max:rnd(5,7)});
+ if(e.fx==='party'){const C=['#e87da8','#b13dff','#66f0ff','#8fa5ff','#ffffff','#c58cff'];for(let i=0;i<120;i++)parts.push({k:'cf',x:rnd(0,W),y:rnd(-H*0.6,-10),vx:rnd(-30,30),vy:rnd(70,150),w:rnd(5,9),h:rnd(8,14),rot:rnd(0,6),vr:rnd(-5,5),sw:rnd(0,6),c:C[i%6],life:0,max:rnd(5,7)});
   for(let i=0;i<8;i++)parts.push({k:'bl',x:rnd(W*0.1,W*0.9),y:H+rnd(30,H*0.4),vy:rnd(-110,-70),r:rnd(18,26),sw:rnd(0,6),c:C[i%5],life:0,max:rnd(6,7.5)});}
- if(e.fx==='hearts'){const C=['#ff5d73','#ff8fa3','#ffc2cf','#ff3d5a'];for(let i=0;i<46;i++){const a=rnd(-Math.PI*0.95,-Math.PI*0.05),v=rnd(60,220);parts.push({k:'ht',x:sp.x+rnd(-20,20),y:sp.y+rnd(-10,10),vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:rnd(7,16),rot:rnd(-0.4,0.4),ph:rnd(0,6),c:C[i%4],life:0,max:rnd(3.5,5)});}}
- if(e.fx==='stars'){const C=['#5fe0c8','#ffffff','#ffd166','#a8f5e8'];for(let i=0;i<60;i++){const a=rnd(0,Math.PI*2),v=rnd(80,320);parts.push({k:'sr',x:sp.x,y:sp.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:rnd(5,12),rot:rnd(0,6),vr:rnd(-3,3),ph:rnd(0,6),c:C[i%4],life:0,max:rnd(2.8,4)});}}
- if(e.fx==='fireworks'){const C=['#8fb8ff','#ffffff','#ffd166','#5fe0c8','#ff6fae'];for(let b=0;b<6;b++){const bx=rnd(W*0.15,W*0.85),by=rnd(H*0.12,H*0.5),c=C[b%5],d=b*0.55+rnd(0,0.3);
+ if(e.fx==='hearts'){const C=['#ee2b3e','#ff8fa3','#ffc2cf','#ff3d5a'];for(let i=0;i<46;i++){const a=rnd(-Math.PI*0.95,-Math.PI*0.05),v=rnd(60,220);parts.push({k:'ht',x:sp.x+rnd(-20,20),y:sp.y+rnd(-10,10),vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:rnd(7,16),rot:rnd(-0.4,0.4),ph:rnd(0,6),c:C[i%4],life:0,max:rnd(3.5,5)});}}
+ if(e.fx==='stars'){const C=['#66f0ff','#ffffff','#d9fbff','#b3f7ff'];for(let i=0;i<60;i++){const a=rnd(0,Math.PI*2),v=rnd(80,320);parts.push({k:'sr',x:sp.x,y:sp.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:rnd(5,12),rot:rnd(0,6),vr:rnd(-3,3),ph:rnd(0,6),c:C[i%4],life:0,max:rnd(2.8,4)});}}
+ if(e.fx==='fireworks'){const C=['#8fa5ff','#ffffff','#b13dff','#66f0ff','#e87da8'];for(let b=0;b<6;b++){const bx=rnd(W*0.15,W*0.85),by=rnd(H*0.12,H*0.5),c=C[b%5],d=b*0.55+rnd(0,0.3);
   for(let i=0;i<54;i++){const a=i/54*Math.PI*2+rnd(-0.05,0.05),v=rnd(110,190);parts.push({k:'fw',x:bx,y:by,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c,life:-d,max:rnd(1.8,2.4)});}}}
- if(e.fx==='glitter'){const C=['#ffd166','#fff2c2','#ffffff','#ffb84d'];for(let i=0;i<170;i++)parts.push({k:'gl',x:rnd(0,W),y:rnd(-H*0.8,0),vx:rnd(-10,10),vy:rnd(60,130),r:rnd(1,2.6),ph:rnd(0,6),c:C[i%4],life:0,max:rnd(5,7)});}
+ if(e.fx==='glitter'){const C=['#b13dff','#e2c4ff','#ffffff','#c98cff'];for(let i=0;i<170;i++)parts.push({k:'gl',x:rnd(0,W),y:rnd(-H*0.8,0),vx:rnd(-10,10),vy:rnd(60,130),r:rnd(1,2.6),ph:rnd(0,6),c:C[i%4],life:0,max:rnd(5,7)});}
  if(e.fx==='moon'){const cr=$('card').getBoundingClientRect(),r=Math.min(W,H)*0.085;parts.push({k:'mo',x:cr.width?cr.left+cr.width/2:W*0.5,y0:H+r*1.6,y1:cr.height?cr.top+cr.height/2:r,r,life:0,max:8});}
  if(e.fx==='blood'){parts.push({k:'bm',x:W*0.5,y0:H*0.6,r:Math.min(W,H)*0.12,depth:e.ecl.type==='total'?1:e.ecl.type==='partial'?Math.min(0.95,Math.max(0.25,e.ecl.mag)):0,pen:e.ecl.type==='penumbral',life:0,max:7});for(let i=0;i<40;i++)parts.push({k:'tw',x:rnd(0,W),y:rnd(0,H*0.75),r:rnd(0.7,2),ph:rnd(0,6),life:-rnd(0,1.6),max:rnd(3.2,5)});}
  if(e.fx==='solar'){parts.push({k:'se',x:W*0.5,y:H*0.34,r:Math.min(W,H)*0.09,type:e.ecl.type,mag:e.ecl.mag||0.6,life:0,max:7});}

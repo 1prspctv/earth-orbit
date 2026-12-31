@@ -1938,7 +1938,7 @@ function sysUpdate(dt){const f=(H/2)/Math.tan(cam.fov*Math.PI/360),pr=[];
   let best=null,bs=1e9;for(const [x,y] of c){const r=sysRect(x,y,w,h);let sc=0;for(const o of obs)sc+=sysOv(r,o);const rp={l:r.l-4,t:r.t-1,r:r.r+4,b:r.b+1};for(const o of placed)sc+=sysOv(rp,o)*2;if(x<2||x+w>W-2)sc+=500;if(sc<bs){bs=sc;best=r;}if(sc===0)break;}
   placed.push(best);el.style.opacity=1;el.style.transform='translate('+best.l.toFixed(1)+'px,'+best.t.toFixed(1)+'px)';}}
 function sysFit(){const a=W/H,vt=Math.tan(cam.fov*Math.PI/360),Rm=sysRad(7)*1.22;return Math.max(Rm/(vt*Math.min(a,1.5)),Rm*0.78/vt);}
-function sysSet(on){S.sys=!!on;document.body.classList.toggle('sys',S.sys);$('sysLbl').style.display=S.sys?'block':'none';sysGrp.visible=S.sys;}
+function sysSet(on){S.sys=!!on;document.body.classList.toggle('sys',S.sys);$('sysLbl').style.display=S.sys&&!noGL?'block':'none';sysGrp.visible=S.sys;}
 function setSysView(anim){sysSet(true);S.globe=false;$('bGlobe').classList.remove('on');$('bGlobe').setAttribute('aria-pressed','false');const d=sysFit();ctr.minDistance=4;ctr.maxDistance=d*1.9;
  const to=new THREE.Vector3(0,0.95,1).normalize().multiplyScalar(d);gbSync();go(to,new THREE.Vector3(0,0,0),anim);}
 function sysHide(){sysHid.length=0;const list=orbitOnly.concat(custMarkers.map(m=>m.g));for(const c of scene.children){const p=c.geometry&&c.geometry.parameters;if(p&&p.width===AU*2.4&&c.type==='Mesh')list.push(c);}

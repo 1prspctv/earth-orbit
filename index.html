@@ -1909,13 +1909,16 @@ const SYS_COL=[[0xc4beb6,0xa9a39b,0],[0xe8d3a0,0xd9c08a,0],[0x4f86d9,0xdfe9f5,0]
 const SYS_SZ=[0.34,0.36,0.38,0.34,0.95,0.8,0.56,0.54];
 const SYS_K=AU/(3+3.9*Math.log(1/0.387)),SYS_SC=1.5*SYS_K;
 const sysGrp=new THREE.Group();sysGrp.visible=false;scene.add(sysGrp);
-const sysPl=[],sysLblEl=[];
+const sysPl=[],sysSpin=[],sysLblEl=[];
+// north poles (IAU, J2000 right ascension and declination), turned into the ecliptic frame the scene uses
+const SYS_POLE=[[281.01,61.41],[272.76,67.16],[0,90],[317.68,52.89],[268.06,64.50],[40.59,83.54],[257.31,-15.18],[299.36,43.46]];
+function sysPole(i){const D=Math.PI/180,a=SYS_POLE[i][0]*D,d=SYS_POLE[i][1]*D,e=23.4393*D,x=Math.cos(d)*Math.cos(a),y=Math.cos(d)*Math.sin(a),z=Math.sin(d),ye=y*Math.cos(e)+z*Math.sin(e),ze=-y*Math.sin(e)+z*Math.cos(e);return new THREE.Vector3(x,ze,-ye).normalize();}
 const sysGeo=new THREE.SphereGeometry(1,40,24);
 const sysVS='varying vec3 vN;varying vec3 vW;varying float vY;void main(){vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vY=position.y;gl_Position=projectionMatrix*viewMatrix*w;}';
 const sysFS='uniform vec3 c1;uniform vec3 c2;uniform float bands;varying vec3 vN;varying vec3 vW;varying float vY;void main(){vec3 n=normalize(vN);float b=bands>0.?0.5+0.5*sin(vY*bands*3.14159+sin(vY*bands*2.3)*0.7):0.;vec3 base=mix(c1,c2,b);vec3 L=normalize(-vW);float d=max(dot(n,L),0.);vec3 V=normalize(cameraPosition-vW);float rim=pow(1.-max(dot(n,V),0.),2.5);vec3 col=base*(0.3+0.9*d)+base*rim*0.35*(0.3+d);gl_FragColor=vec4(col,1.);}';
-for(let i=0;i<8;i++){const c=SYS_COL[i],m=new THREE.Mesh(sysGeo,new THREE.ShaderMaterial({uniforms:{c1:{value:new THREE.Color(c[0])},c2:{value:new THREE.Color(c[1])},bands:{value:c[2]}},vertexShader:sysVS,fragmentShader:sysFS}));sysGrp.add(m);sysPl.push(m);
+for(let i=0;i<8;i++){const c=SYS_COL[i],m=new THREE.Mesh(sysGeo,new THREE.ShaderMaterial({uniforms:{c1:{value:new THREE.Color(c[0])},c2:{value:new THREE.Color(c[1])},bands:{value:c[2]}},vertexShader:sysVS,fragmentShader:sysFS}));const pv=new THREE.Group();pv.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),sysPole(i));pv.add(m);sysGrp.add(pv);sysPl.push(pv);sysSpin.push(m);
  const el=document.createElement('div');el.className='spn'+(i===2?' me':'');el.textContent=PEL[i][0];$('sysLbl').appendChild(el);sysLblEl.push(el);}
-{const rg=new THREE.RingGeometry(1.35,2.25,72);const ring=new THREE.Mesh(rg,new THREE.MeshBasicMaterial({color:0xd8c290,transparent:true,opacity:0.55,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2+0.47;sysPl[5].add(ring);}
+{const rg=new THREE.RingGeometry(1.35,2.25,72);const ring=new THREE.Mesh(rg,new THREE.MeshBasicMaterial({color:0xd8c290,transparent:true,opacity:0.55,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;sysPl[5].add(ring);}
 const PREC=1.3970; // degrees per century, from the J2000 ecliptic to the ecliptic of date
 function sysVec(i,t,out){const p=plPos(i,t),T=(t/864e5+2440587.5-2451545)/36525,a=PREC*T*Math.PI/180,c=Math.cos(a),sn=Math.sin(a),x=p[3]*c-p[4]*sn,y=p[3]*sn+p[4]*c;return out.set(x,p[5],-y);}
 function sysRad(i){return SYS_K*(3+3.9*Math.log(PEL[i][1][0]/0.387));}
@@ -1927,7 +1930,7 @@ const sysV=new THREE.Vector3(),sysHid=[];
 function sysRect(x,y,w,h){return {l:x,t:y,r:x+w,b:y+h};}
 function sysOv(a,b){const w=Math.min(a.r,b.r)-Math.max(a.l,b.l),h=Math.min(a.b,b.b)-Math.max(a.t,b.t);return w>0&&h>0?w*h:0;}
 function sysUpdate(dt){const f=(H/2)/Math.tan(cam.fov*Math.PI/360),pr=[];
- for(let i=0;i<8;i++){sysVec(i,S.t,sysV);const m=sysPl[i];m.position.copy(sysV.multiplyScalar(sysRad(i)/PEL[i][1][0]));m.rotation.y+=dt*0.3;
+ for(let i=0;i<8;i++){sysVec(i,S.t,sysV);const m=sysPl[i];m.position.copy(sysV.multiplyScalar(sysRad(i)/PEL[i][1][0]));sysSpin[i].rotation.y+=dt*0.3;
   const dist=cam.position.distanceTo(m.position),sz=Math.max(SYS_SZ[i]*SYS_SC,3.6*dist/f);m.scale.setScalar(sz);const p=toScreen(m.position.clone());pr.push({x:p.x,y:p.y,z:p.z,r:sz*f/dist*(i===5?1.9:1)});}
  // labels: try above, below, right and left of each planet, keeping clear of the sun, the planets and the other labels
  const sp=toScreen(new THREE.Vector3()),sd=cam.position.length(),sr=SUNR*1.35*f/sd,obs=[sysRect(sp.x-sr,sp.y-sr,2*sr,2*sr)];

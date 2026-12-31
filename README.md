@@ -36,3 +36,7 @@ Link previews use `preview.jpg` and the Open Graph tags in `index.html`, which p
 - It reads `KV_REST_API_URL` and `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`), which Vercel's Upstash integration adds.
 
 Setup: import this repo as a Vercel project, connect an Upstash Redis database to it from the project's Storage tab, redeploy, then set `SYNC_API` in `index.html` to the project's address (now https://earth-orbit-kappa.vercel.app). Until `SYNC_API` is set, the page keeps events on the device only. Opening `<address>/api/events` in a browser shows `{"ok":true,"ready":true}` once the database is connected.
+
+## Image credits
+
+- Full Moon picture (`moon/nasa_*.webp`): NASA's Scientific Visualization Studio, "Moon Phase and Libration, 2023" (https://svs.gsfc.nasa.gov/5048), made from Lunar Reconnaissance Orbiter data. NASA material is not protected by copyright. Cropped to the disc and resized. It loads only shortly before a full moon celebration.

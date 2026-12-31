@@ -40,3 +40,4 @@ Setup: import this repo as a Vercel project, connect an Upstash Redis database t
 ## Image credits
 
 - Full Moon picture (`moon/nasa_*.webp`): NASA's Scientific Visualization Studio, "Moon Phase and Libration, 2023" (https://svs.gsfc.nasa.gov/5048), made from Lunar Reconnaissance Orbiter data. NASA material is not protected by copyright. Cropped to the disc and resized. It loads only shortly before a full moon celebration.
+- Moon surface map on the 3D Moon (`moon/moonmap_*.webp`): NASA's Scientific Visualization Studio, "CGI Moon Kit" colour map (https://svs.gsfc.nasa.gov/4720), from the LROC wide-angle camera mosaic. Resized. The 1024 px map loads after the page is up; the 1536 px map only when the globe view opens.

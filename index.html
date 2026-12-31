@@ -1533,22 +1533,29 @@ void main(){float mu=clamp(dot(vN,vV),0.0,1.0);vec3 p=vP;float t=time;
  c*=I*1.02;c=mix(c,c*vec3(1.0,0.55,0.35),spots*0.6);c+=act*vec3(0.25,0.14,0.02)*(0.5+0.5*sin(t*1.3+big*12.0));c+=flare*vec3(1.0,0.7,0.35)*(0.35+0.5*gran);
  gl_FragColor=vec4(c,1.0);}`};
 /* ---- coronas (camera-facing quad around the sun) ---- */
+const VS_QW='varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}';
 const VS_Q='varying vec2 vUv;void main(){vUv=uv*2.0-1.0;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}';
 const COR={
-real:`uniform float time;uniform float flare;uniform float erupt;uniform float lite;uniform float gk;uniform float gr;uniform float gf;varying vec2 vUv;`+NOISE+`
-void main(){float S=3.2;vec2 u=vUv*S;float r=length(u),a=atan(u.y,u.x);if(r<0.97||r>3.2){gl_FragColor=vec4(0.0);return;}
- float t=time;float st=fb3(vec3(cos(a)*2.4,sin(a)*2.4,t*0.12+r*0.25));float stre=pow(st,2.2)*1.8;
+real:`uniform float time;uniform float flare;uniform float erupt;uniform float lite;uniform float gk;uniform float gr;uniform float gf;uniform vec3 sunC;uniform float sunR;uniform mat3 sunInv;uniform float hz1;uniform float hz2;varying vec3 vW;`+NOISE+`
+void main(){vec3 rd=normalize(vW-cameraPosition);vec3 oc=sunC-cameraPosition;float tc=dot(oc,rd);if(tc<0.0){gl_FragColor=vec4(0.0);return;}
+ vec3 off=cameraPosition+rd*tc-sunC;float b=length(off);float r=b/sunR;const float S=3.2;if(r<0.97||r>S){gl_FragColor=vec4(0.0);return;}
+ vec3 n=normalize(sunInv*(off/max(b,1e-4)));vec3 vd=normalize(sunInv*(-rd));float t=time;
+ float stre=0.0;if(r<2.2){float st=fb3(n*2.4+vec3(0.0,0.0,t*0.12)+r*0.25);stre=pow(st,2.2)*1.8;}
  float fall=exp(-(r-1.0)*2.3*gr);float glow=exp(-(r-1.0)*7.0*gr);
- float spic=r<1.09?smoothstep(1.09,1.0,r)*smoothstep(0.42,0.85,fb3(vec3(a*24.0,r*30.0-t*1.6,t*0.5))):0.0;
- vec3 c=vec3(1.0,0.62,0.3)*glow*0.3*gk+vec3(1.0,0.82,0.6)*fall*stre*0.22*gf*(1.0+flare)+vec3(1.0,0.45,0.12)*spic*0.75;
+ float hz=hz1*exp(-(r-1.0)*3.2)+hz2*exp(-(r-1.0)*1.0);vec3 lq=n*1.25+vec3(t*0.012,-t*0.008,0.0);float lum=r<2.4?mix(0.42+1.16*smoothstep(0.15,0.85,vn(lq)),1.0,smoothstep(1.9,2.4,r)):1.0;
+ float spic=r<1.09?smoothstep(1.09,1.0,r)*smoothstep(0.42,0.85,fb3(n*24.0+vec3(0.0,r*30.0-t*1.6,t*0.5))):0.0;
+ vec3 c=vec3(1.0,0.62,0.3)*glow*0.3*gk*lum+vec3(1.0,0.66,0.32)*hz*lum+vec3(1.0,0.82,0.6)*fall*stre*0.22*gf*(1.0+flare)+vec3(1.0,0.45,0.12)*spic*0.75;
  float pr=0.0;
- if(r<1.25+erupt*1.6)for(int i=0;i<3;i++){float ai=float(i)*2.1+t*0.04+0.7;float da=mod(a-ai+3.14159,6.28318)-3.14159;vec2 d=vec2(da,r-1.0+0.05*(vn(vec3(a*6.0,t*0.2,float(i)))-0.5));
-  float h=0.16+0.05*float(i)+erupt*(0.9+0.3*float(i));float wdt=0.07+erupt*0.08;
-  float arc=abs(length(vec2(d.x/wdt*0.6,d.y/h)*vec2(1.0,1.0))-1.0);
-  float m=smoothstep(0.22,0.0,arc)*step(0.0,d.y)*smoothstep(0.5,0.0,abs(d.x));
-  m*=smoothstep(0.38,0.72,fb3(vec3(a*38.0,r*16.0-t*0.9,float(i)*3.0)))*(1.0-0.5*float(i==1));pr+=m;}
+ if(r<1.25+erupt*1.6)for(int i=0;i<3;i++){float fi=float(i);vec3 A=normalize(vec3(sin(fi*2.4+0.6),cos(fi*1.7+0.3)*0.7,cos(fi*2.4+0.6)));
+  float facing=dot(A,vd);float lim=smoothstep(0.6,0.12,abs(facing));if(lim<0.01)continue;
+  vec3 Ap=normalize(A-vd*facing);float da=sqrt(max(0.0,2.0-2.0*dot(n,Ap)));
+  vec2 d=vec2(da,r-1.0+0.05*(vn(n*6.0+vec3(t*0.2,fi,0.0))-0.5));
+  float h=0.16+0.05*mod(fi,3.0)+erupt*(0.9+0.3*fi);float wdt=0.07+erupt*0.08;
+  float arc=abs(length(vec2(d.x/wdt*0.6,d.y/h))-1.0);
+  float m=smoothstep(0.22,0.0,arc)*step(0.0,d.y)*smoothstep(0.5,0.0,d.x);
+  m*=smoothstep(0.38,0.72,fb3(n*38.0+vec3(0.0,r*16.0-t*0.9,fi*3.0)))*lim;pr+=m;}
  c+=vec3(1.0,0.22,0.08)*pr*(0.55+erupt*1.2);
- c*=smoothstep(3.2,2.6,r);
+ c*=smoothstep(S,S-1.0,r);
  gl_FragColor=vec4(c,1.0);}`};
 /* ---- earth ---- */
 const EVS='varying vec2 vUv;varying vec3 vN;varying vec3 vW;void main(){vUv=uv;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}';
@@ -1645,17 +1652,17 @@ const lg=new THREE.BufferGeometry();const lP=new Float32Array(MAXP*6),lC=new Flo
 const trails=new THREE.LineSegments(lg,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:0.9,blending:THREE.AdditiveBlending,depthWrite:false}));trails.frustumCulled=false;scene.add(trails);
 const ringM=new THREE.Mesh(new THREE.RingGeometry(0.92,1.0,96),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));ringM.visible=false;scene.add(ringM);
 /* ---- objects per direction ---- */
-const geoQ=new THREE.PlaneGeometry(SUNR*6.4,SUNR*6.4);const geoQ0=new THREE.PlaneGeometry(SUNR*9.2,SUNR*9.2);
+const geoQ=new THREE.PlaneGeometry(SUNR*6.4,SUNR*6.4);const geoQ0=new THREE.PlaneGeometry(SUNR*9.2,SUNR*9.2);const geoQR=new THREE.PlaneGeometry(SUNR*6.4,SUNR*6.4);
 const mk={};
 for(const k of ['real']){
  mk[k]={sun:new THREE.ShaderMaterial({uniforms:U(),vertexShader:VS_SPH,fragmentShader:SUNFS[k]}),
-  cor:new THREE.Mesh(k==='real'?geoQ:geoQ0,new THREE.ShaderMaterial({uniforms:{...U(),erupt:{value:0},gk:{value:1},gr:{value:1},gf:{value:1}},vertexShader:VS_Q,fragmentShader:COR[k],transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})),
+  cor:new THREE.Mesh(k==='real'?geoQR:geoQ0,new THREE.ShaderMaterial({uniforms:{...U(),erupt:{value:0},gk:{value:1},gr:{value:1},gf:{value:1},sunC:{value:new THREE.Vector3()},sunR:{value:SUNR},sunInv:{value:new THREE.Matrix3()},hz1:{value:0},hz2:{value:0}},vertexShader:k==='real'?VS_QW:VS_Q,fragmentShader:COR[k],transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})),
   earth:new THREE.ShaderMaterial({uniforms:{map:earthMat.uniforms.map,sunDir:sunDirU,glow:glowU,tint:{value:new THREE.Vector3()},time:{value:0}},vertexShader:EVS,fragmentShader:EFS[k]}),
   sky:new THREE.Mesh(new THREE.SphereGeometry(900,48,24),new THREE.MeshBasicMaterial({side:THREE.BackSide,depthWrite:false,color:0x000000}))};mk[k].skyBaked=false;
  mk[k].cor.visible=false;mk[k].cor.renderOrder=-1;scene.add(mk[k].cor);mk[k].sky.visible=false;mk[k].sky.renderOrder=-10;scene.add(mk[k].sky);
 }
 const grid=new THREE.Mesh(new THREE.PlaneGeometry(26.4,26.4),new THREE.ShaderMaterial({uniforms:{time:{value:0}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:GRIDFS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));grid.rotation.x=-Math.PI/2;grid.visible=false;scene.add(grid);
-const STY={real:{bloom:[0.244,0.15,0.9],post:1,style:0,stars:1.0,sunGlow:0.19,halo:0.0203,gk:0.9,glowSize:4.25,haloSize:9,haloOp:0.3,gr:2,gf:1}};
+const STY={real:{bloom:[0.244,0.15,0.9],post:1,style:0,stars:1.0,sunGlow:0.19,halo:0.0203,gk:0.42,glowSize:4.25,haloSize:9,haloOp:0.3,gr:2,gf:1.6,hz1:0.1,hz2:0.135,noSprites:1}};
 const origSun=sun.material,origEarth=earth.material;
 function ensureComposer(){if(G.comp||noGL||!THREE.EffectComposer)return;
  const c=new THREE.EffectComposer(R);c.addPass(new THREE.RenderPass(scene,cam));
@@ -1671,8 +1678,8 @@ function bakeSky(k){if(mk[k].skyBaked||noGL)return;const rt=new THREE.WebGLRende
 G.setDir=function(d){if(d!=='today'&&!G.deferComp)bakeSky(d);G.dir=d;const on=d!=='today';sun.material=on?mk[d].sun:origSun;earth.material=on?mk[d].earth:origEarth;
  for(const k in mk){mk[k].cor.visible=(k===d);mk[k].sky.visible=(k===d);}
  grid.visible=d==='neon';
- if(on){const s=STY[d];const cu=mk[d].cor.material.uniforms;cu.gk.value=s.gk||1;cu.gr.value=s.gr||1;cu.gf.value=s.gf||1;G.glowSize=s.glowSize||6.5;G.haloOp=s.haloOp!=null?s.haloOp:0.22;sunHalo.scale.setScalar(SUNR*(s.haloSize||16));sunGlow.material.opacity=s.sunGlow;sunHalo.material.opacity=s.halo;pMat.uniforms.style.value=s.style;if(!G.deferComp)ensureComposer();if(G.bloom){G.bloom.strength=s.bloom[0];G.bloom.radius=s.bloom[1];G.bloom.threshold=s.bloom[2];G.post.uniforms.mode.value=s.post;}}
- else{sunGlow.material.opacity=1;sunHalo.material.opacity=0.22;G.glowSize=6.5;G.haloOp=0.22;sunHalo.scale.setScalar(SUNR*16);}
+ if(on){const s=STY[d];const cu=mk[d].cor.material.uniforms;cu.gk.value=s.gk||1;cu.gr.value=s.gr||1;cu.gf.value=s.gf||1;if(cu.hz1){cu.hz1.value=s.hz1||0;cu.hz2.value=s.hz2||0;}sunGlow.visible=!s.noSprites;sunHalo.visible=!s.noSprites;G.glowSize=s.glowSize||6.5;G.haloOp=s.haloOp!=null?s.haloOp:0.22;sunHalo.scale.setScalar(SUNR*(s.haloSize||16));sunGlow.material.opacity=s.sunGlow;sunHalo.material.opacity=s.halo;pMat.uniforms.style.value=s.style;if(!G.deferComp)ensureComposer();if(G.bloom){G.bloom.strength=s.bloom[0];G.bloom.radius=s.bloom[1];G.bloom.threshold=s.bloom[2];G.post.uniforms.mode.value=s.post;}}
+ else{sunGlow.visible=true;sunHalo.visible=true;sunGlow.material.opacity=1;sunHalo.material.opacity=0.22;G.glowSize=6.5;G.haloOp=0.22;sunHalo.scale.setScalar(SUNR*16);}
  try{localStorage.setItem('gfxDir',d);}catch(e){}};
 G.setLite=function(v){G.lite=v;R.setPixelRatio(v?1:prCap());pMat.uniforms.pr.value=R.getPixelRatio();resize();sizeComp();for(const k in mk){mk[k].sun.uniforms.lite.value=v?1:0;}};
 G.resize=sizeComp;G._mk=mk;
@@ -1738,7 +1745,7 @@ function envelope(t){const T={flowers:[0.8,3.5,8],rays:[2.5,6.0,9.5],leaves:[0.8
 G.update=function(dt,now){autoLite(dt);dt*=G.slow||1;G.clock=(G.clock||now/1000)+dt;const tt=(typeof RM!=='undefined'&&RM)?10:G.clock;G.t=tt;
  if(G.dir==='today'){pts.visible=false;trails.visible=false;ringM.visible=false;return;}
  const m=mk[G.dir];m.sun.uniforms.time.value=tt;m.cor.material.uniforms.time.value=tt;m.earth.uniforms.time.value=tt;grid.material.uniforms.time.value=tt;
- m.cor.position.copy(sun.position);m.cor.quaternion.copy(cam.quaternion);
+ m.cor.position.copy(sun.position);m.cor.quaternion.copy(cam.quaternion);if(G.dir==='real'){const cu=m.cor.material.uniforms;sun.updateMatrixWorld();cu.sunC.value.setFromMatrixPosition(sun.matrixWorld);cu.sunR.value=SUNR*sun.getWorldScale(tmpv).x;cu.sunInv.value.setFromMatrix4(sun.matrixWorld).transpose();m.cor.lookAt(cam.position);}
  let fl=0,er=0,god=0,expo=1,moonGlow=0;const tint=m.earth.uniforms.tint.value.set(0,0,0);let bl=0;
  if(G.ev){G.evT+=dt;const t=G.evT,en=envelope(t);
   if(G.ev==='rays'){const sw=en*en*(3-2*en);fl=sw*0.22;god=sw;bl=sw*0.12;tint.set(1.0,0.82,0.5).multiplyScalar(sw*0.55);}

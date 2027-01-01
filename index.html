@@ -40,6 +40,14 @@ button,select{font:inherit;color:inherit;touch-action:manipulation}
 #sysLbl .spn{position:absolute;left:0;top:0;font-size:11px;font-weight:600;letter-spacing:.01em;line-height:14px;color:rgba(228,234,250,.9);white-space:nowrap;text-shadow:0 1px 3px #000,0 0 6px #000}
 #sysLbl .spn.me{color:#9fd0ff}
 body.sys #labels{display:none}
+#sysLbl .mnl{font-weight:500;color:rgba(222,230,246,.88);transition:opacity .25s}#sysLbl .mnl.on{color:#ffe2a0}
+#mnHud{position:fixed;z-index:3;left:calc(12px + var(--sl));right:calc(12px + var(--sr));max-width:460px;margin:0 auto;bottom:calc(var(--dockH,190px) + 16px + var(--sb));display:none;align-items:center;gap:6px;pointer-events:none}
+body.sys.mnf #mnHud{display:flex}body.mnf #hint{opacity:0!important}body:has(#menu.open) #mnHud,body:has(#sheet.open) #mnHud,body:has(#mine.open) #mnHud{visibility:hidden}
+#mnHud .btn{height:44px;flex:none;pointer-events:auto;background:rgba(8,12,22,.66);padding:0 12px;font-size:14px}#mnHud .mna{width:44px;padding:0;font-size:22px;line-height:1}
+#mnT{flex:1;min-width:0;height:44px;border-radius:14px;border:1px solid var(--line);background:rgba(8,12,22,.66);display:flex;flex-direction:column;justify-content:center;text-align:center;padding:0 8px;line-height:1.2}
+#mnT b{font-size:15px;font-weight:600}#mnT small{font-size:12px;color:#c3cde0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-height:620px){#mnHud{max-width:400px;bottom:calc(var(--dockH,110px) + 12px + var(--sb))}}
+
 #skyLab{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;display:none}
 body.nsky #skyLab{display:block}body.nsky #labels,body.nsky #sysLbl,body.nsky #hint{display:none!important}
 #skyHud{position:fixed;z-index:3;left:calc(12px + var(--sl));right:calc(12px + var(--sr));max-width:820px;margin:0 auto;bottom:calc(var(--dockH,190px) + 16px + var(--sb));display:none;flex-direction:column;align-items:center;gap:7px;pointer-events:none}
@@ -352,6 +360,7 @@ body.celeb #next{flex-basis:100%;margin-top:0;font-size:13px}
 <div id="load">Loading the solar system…</div>
 <canvas id="stage" aria-label="3D view of Earth orbiting the sun. Drag to turn, pinch or scroll to zoom, tap Earth for a close-up globe." role="img"></canvas>
 <div id="labels" aria-hidden="true"></div><div id="sysLbl" aria-hidden="true"></div>
+<div id="mnHud"><button type="button" class="btn mna" id="mnP" aria-label="Previous">‹</button><div id="mnT" role="status" aria-live="polite"><b></b><small></small></div><button type="button" class="btn mna" id="mnN" aria-label="Next">›</button><button type="button" class="btn" id="mnX">All planets</button></div>
 <canvas id="skyLab" aria-hidden="true"></canvas>
 <div id="skyHud"><div id="skyMsg" role="status" aria-live="polite"></div><div id="skyBar"><div id="skyH" role="slider" tabindex="0" aria-label="Time of night" aria-valuemin="0" aria-valuemax="100"><div id="skyT"></div><div id="skyK"></div><span style="left:calc(12px + (100% - 24px)*.25)">6 PM</span><span style="left:50%">Midnight</span><span style="left:calc(12px + (100% - 24px)*.75)">6 AM</span></div><button type="button" class="btn" id="skyN" hidden>Tonight</button></div></div>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -1537,7 +1546,7 @@ function syncBtns(){$('mode').className=S.live?'live':'';$('mode').textContent=S
 /* tap Earth */
 let down=null;const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 cv.addEventListener('pointerdown',e=>{if(openPanel())panel(null);setMenu(false);down={x:e.clientX,y:e.clientY,t:performance.now()};cv.style.cursor='grabbing';hideHint();});
-cv.addEventListener('pointerup',e=>{cv.style.cursor='grab';if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y),dt=performance.now()-down.t;down=null;if(S.sys||S.nsky)return;
+cv.addEventListener('pointerup',e=>{cv.style.cursor='grab';if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y),dt=performance.now()-down.t;down=null;if(S.sys){if(moved<8&&dt<450)mnTap(e.clientX,e.clientY);return;}if(S.nsky)return;
  if(moved<8&&dt<450&&!S.globe){ndc.set(e.clientX/W*2-1,-(e.clientY/H)*2+1);ray.setFromCamera(ndc,cam);if(ray.intersectObject(hit).length)setGlobeView(true);}});
 cv.addEventListener('wheel',hideHint,{passive:true});
 let hintGone=false;function hideHint(){if(!hintGone){hintGone=true;$('hint').style.opacity=0;}}
@@ -2342,20 +2351,21 @@ function sysRad(i){return SYS_K*(3+3.9*Math.log(PEL[i][1][0]/0.387));}
 const sysV=new THREE.Vector3(),sysHid=[];
 function sysRect(x,y,w,h){return {l:x,t:y,r:x+w,b:y+h};}
 function sysOv(a,b){const w=Math.min(a.r,b.r)-Math.max(a.l,b.l),h=Math.min(a.b,b.b)-Math.max(a.t,b.t);return w>0&&h>0?w*h:0;}
-function sysUpdate(dt){const f=(H/2)/Math.tan(cam.fov*Math.PI/360),pr=[];
- for(let i=0;i<8;i++){sysVec(i,S.t,sysV);const m=sysPl[i];m.position.copy(sysV.multiplyScalar(sysRad(i)/PEL[i][1][0]));sysSpin[i].rotation.y+=dt*0.3;
-  const dist=cam.position.distanceTo(m.position),sz=Math.max(SYS_SZ[i]*SYS_SC,3.6*dist/f);m.scale.setScalar(sz);const p=toScreen(m.position.clone());pr.push({x:p.x,y:p.y,z:p.z,r:sz*f/dist*(i===5?1.9:1)});}
+function sysUpdate(dt){mnPre(dt);const f=(H/2)/Math.tan(cam.fov*Math.PI/360),pr=[];
+ for(let i=0;i<8;i++){sysVec(i,S.t,sysV);const m=sysPl[i];m.position.copy(sysV.multiplyScalar(sysRad(i)/PEL[i][1][0]));if(!MNV||!MNV.close(i))sysSpin[i].rotation.y+=dt*0.3;
+  const dist=cam.position.distanceTo(m.position),sz=Math.max(SYS_SZ[i]*SYS_SC*mnS.sc,3.6*dist/f);m.scale.setScalar(sz);const p=toScreen(m.position.clone());pr.push({x:p.x,y:p.y,z:p.z,r:sz*f/dist*(i===5?1.9:1)});}
  // labels: try above, below, right and left of each planet, keeping clear of the sun, the planets and the other labels
  const sp=toScreen(new THREE.Vector3()),sd=cam.position.length(),sr=SUNR*1.35*f/sd,obs=[sysRect(sp.x-sr,sp.y-sr,2*sr,2*sr)];
  for(const q of pr)obs.push(sysRect(q.x-q.r-1,q.y-q.r-1,2*q.r+2,2*q.r+2));
  const placed=[];
- for(const i of [2,4,5,3,1,0,6,7]){const el=sysLblEl[i],q=pr[i];if(q.z>=1){el.style.opacity=0;continue;}
+ for(const i of [2,4,5,3,1,0,6,7]){const el=sysLblEl[i],q=pr[i];if(q.z>=1||(i===mnS.f&&mnS.near>.4)||(mnS.m>=0&&i!==mnS.f)){el.style.opacity=0;continue;}
   const w=el.offsetWidth||44,h=14,g=3,c=[[q.x-w/2,q.y-q.r-g-h],[q.x-w/2,q.y+q.r+g],[q.x+q.r+g+1,q.y-h/2],[q.x-q.r-g-1-w,q.y-h/2],[q.x+q.r*0.7,q.y-q.r-h],[q.x-q.r*0.7-w,q.y-q.r-h],[q.x+q.r*0.7,q.y+q.r],[q.x-q.r*0.7-w,q.y+q.r]];
   let best=null,bs=1e9;for(const [x,y] of c){const r=sysRect(x,y,w,h);let sc=0;for(const o of obs)sc+=sysOv(r,o);const rp={l:r.l-4,t:r.t-1,r:r.r+4,b:r.b+1};for(const o of placed)sc+=sysOv(rp,o)*2;if(x<2||x+w>W-2)sc+=500;if(sc<bs){bs=sc;best=r;}if(sc===0)break;}
-  placed.push(best);el.style.opacity=1;el.style.transform='translate('+best.l.toFixed(1)+'px,'+best.t.toFixed(1)+'px)';}}
+  placed.push(best);el.style.opacity=mnS.f>=0&&mnS.ui.some(o=>sysOv(best,o)>0)?0:1;el.style.transform='translate('+best.l.toFixed(1)+'px,'+best.t.toFixed(1)+'px)';}
+ mnNames(obs,placed,dt);}
 function sysFit(){const a=W/H,vt=Math.tan(cam.fov*Math.PI/360),Rm=sysRad(7)*1.22;return Math.max(Rm/(vt*Math.min(a,1.5)),Rm*0.78/vt);}
-function sysSet(on){S.sys=!!on;document.body.classList.toggle('sys',S.sys);$('sysLbl').style.display=S.sys&&!noGL?'block':'none';sysGrp.visible=S.sys;}
-function setSysView(anim){skySet(false);sysSet(true);S.globe=false;$('bGlobe').classList.remove('on');$('bGlobe').setAttribute('aria-pressed','false');const d=sysFit();ctr.minDistance=4;ctr.maxDistance=d*1.9;
+function sysSet(on){if(!on){mnOff();mnS.w=0;mnView();}S.sys=!!on;document.body.classList.toggle('sys',S.sys);$('sysLbl').style.display=S.sys&&!noGL?'block':'none';sysGrp.visible=S.sys;}
+function setSysView(anim){skySet(false);mnOff();sysSet(true);if(!mnS.said&&!noGL){mnS.said=true;const h=$('hint');h.textContent='Tap a planet to see its moons';h.style.opacity=1;hintGone=false;setTimeout(hideHint,7000);}S.globe=false;$('bGlobe').classList.remove('on');$('bGlobe').setAttribute('aria-pressed','false');const d=sysFit();ctr.minDistance=4;ctr.maxDistance=d*1.9;
  const to=new THREE.Vector3(0,0.95,1).normalize().multiplyScalar(d);gbSync();go(to,new THREE.Vector3(0,0,0),anim);}
 function sysHide(){sysHid.length=0;const list=orbitOnly.concat(custMarkers.map(m=>m.g));for(const c of scene.children){const p=c.geometry&&c.geometry.parameters;if(p&&p.width===AU*2.4&&c.type==='Mesh')list.push(c);}
  for(const c of list){sysHid.push([c,c.visible]);c.visible=false;}}
@@ -2418,9 +2428,88 @@ function skyUp(dt){const p=skyPlace();SKY.lite=GFX.lite;SKY.set({ms:S.t,lat:p.la
  addEventListener('keydown',sk(e=>{if(e.target!==document.body)return;const k={ArrowLeft:[-6,0],ArrowRight:[6,0],ArrowUp:[0,5],ArrowDown:[0,-5]}[e.key];if(k)SKY.turn(...k);}));
  addEventListener('resize',()=>{if(S.nsky)skySize();});}
 
+// ---- major moons: go close to a planet in the solar system view (positions and surfaces in moons/moons.js, loaded on the first visit) ----
+// f: the planet being visited, m: its moon being visited, w: eases the planets to their close-up size, a: the planet under the fingers
+const mnS={f:-1,m:-1,w:0,sc:1,near:0,tw:null,dir:new THREE.Vector3(),pd:0,a:-1,ax:0,ay:0,at:0,sp:1,ld:null,said:false,list:[],P:new THREE.Vector3(),ui:[],uiT:0};let MNV=null;
+const MN_K=.28,MN_SPD=[{d:1/24,s:'1h',l:'1 hour',a:'1 hour per second'},{d:.25,s:'6h',l:'6 hours',a:'6 hours per second'},{d:1,s:'1d',l:'1 day',a:'1 day per second'}];
+const MN_TURN=p=>{p=Math.abs(p);return p<1?Math.round(p*24)+' hours':(p<10?p.toFixed(1):Math.round(p))+' days';};
+const mnPt=new Map(),mnQ=new THREE.Quaternion(),mnA=new THREE.Vector3(),mnB=new THREE.Vector3();
+function mnLoad(){if(MNV||mnS.ld||noGL)return;mnS.ld=true;const e=document.createElement('script');e.src='moons/moons.js';
+ e.onerror=()=>{e.remove();mnS.ld=null;mnText('The moons didn\'t load. Check your connection.');};
+ e.onload=()=>{MNV=MajorMoons.create({THREE,renderer:R,grp:sysGrp,cam,pl:sysPl,spin:sysSpin,lbl:$('sysLbl'),toScreen,moonPos,gmst,deltaT:t=>deltaT(new Date(t).getUTCFullYear()),lite:()=>GFX.lite,dpr:()=>R.getPixelRatio(),unit:()=>mnS.sc/MN_K,earthTex:()=>earthMat.uniforms.map.value,moonTex:()=>moonMapU.value,moonLoad:cb=>{loadMoonMap(1024);let n=0;const w=()=>moonMapU.value?cb(moonMapU.value):n++<60&&setTimeout(w,400);w();}});if(mnS.f>=0)MNV.prep(mnS.f);mnText();};
+ document.head.appendChild(e);}
+function mnSpd(on){document.querySelectorAll('#spdSeg button').forEach((b,i)=>{const q=on?[MN_SPD[i].s,MN_SPD[i].l,MN_SPD[i].a]:SPD_TXT[i];b.querySelector('.sm').textContent=q[0];b.querySelector('.lg').textContent=q[1];b.setAttribute('aria-label',q[2]);});const k=S.spd;S.spd=mnS.sp;mnS.sp=k;syncBtns();}
+function mnText(err){const f=mnS.f;if(f<0)return;const T=$('mnT'),b=T.querySelector('b'),sm=T.querySelector('small');let h=PEL[f][0],t='';
+ if(err)t=err;else if(!MNV)t='';else if(mnS.m>=0){h=MNV.ROWS[mnS.m][0];if(mnS.m===0)h='The Moon';t=(W<400&&MNV.ROWS[mnS.m][4]<0?'':'Orbits in ')+MN_TURN(MNV.ROWS[mnS.m][4])+(MNV.ROWS[mnS.m][4]<0?', backwards':'');}
+ else{const n=MNV.count(f);t=n?(f===2?'1 moon':f===3?'2 moons':n===1?'1 major moon':n+' major moons')+', not to scale':'No moons';}
+ b.textContent=h;sm.textContent=t;$('mnX').textContent=mnS.m>=0?PEL[f][0]:W<480?'All':'All planets';$('mnX').setAttribute('aria-label',mnS.m>=0?'Back to '+PEL[f][0]:'All planets');$('mnP').setAttribute('aria-label',mnS.m>=0?'Previous moon':'Previous planet');$('mnN').setAttribute('aria-label',mnS.m>=0?'Next moon':'Next planet');}
+function mnView(){if(mnS.vo!=null){mnS.vo=null;cam.clearViewOffset();}}
+function mnOff(){if(mnS.f<0){mnS.tw=null;mnS.a=-1;return;}mnS.f=mnS.m=-1;mnS.tw=null;mnS.a=-1;ctr.minDistance=4;document.body.classList.remove('mnf');mnSpd(false);}
+function mnPos(i,out){sysVec(i,S.t,out);return out.multiplyScalar(sysRad(i)/PEL[i][1][0]);}
+const mnF=()=>(H/2)/Math.tan(cam.fov*Math.PI/360);
+// the free part of the screen, and half the width a family may take in it
+function mnArea(){const a=H>W?$('card').getBoundingClientRect().bottom+6:8,b=$('dock').getBoundingClientRect().top-64-($('mnPv')&&H>620?44:0);return [a,Math.max(a+120,b)];}
+function mnRoom(i){const [a,b]=mnArea();return Math.max(70,Math.min(W*.5-16,(b-a)*.5/[1,1,.62,.66,.68,.66,1,.95][i]));}
+// how far back the camera stands so the whole family fits
+function mnFit(i){return mnF()*(MNV?MNV.FAM[i]:[1.9,1.9,4.9,4.1,5.5,7.1,5.4,4.3][i])*SYS_SZ[i]*SYS_SC*MN_K/mnRoom(i);}
+function mnFocus(i,j,quiet){j=j==null?-1:j;const was=mnS.f;mnS.f=i;mnS.m=j;mnS.a=-1;mnLoad();if(MNV)MNV.prep(i);hideHint();if(was<0){document.body.classList.add('mnf');mnSpd(true);}mnText();
+ mnPos(i,mnS.P);mnS.dir.copy(j>=0&&MNV.pos(j)?mnB.copy(MNV.pos(j)).sub(mnS.P):mnS.P).normalize();ctr.minDistance=.01;
+ if(quiet)return;
+ // stand on the sunny side, a little above, turned so the moons' paths open up; for a moon, where its planet doesn't block the view
+ const P=mnS.P,sun=mnA.copy(P).negate().normalize().clone(),up=new THREE.Vector3(0,1,0),pole=up.clone().applyQuaternion(sysPl[i].quaternion);let best=null,bs=1e9;const tg=j>=0?MNV.pos(j).clone():P.clone();
+ const Rp=SYS_SZ[i]*SYS_SC*MN_K,D=j>=0?Math.max(.075,MNV.size(j)*mnF()/(Math.min(W,H)*.2)):mnFit(i);
+ for(const az of [-32,32,-50,50,-15,15,-75,75,-100,100])for(const el of (j>=0?[10,22]:[16,24,32])){const q=new THREE.Quaternion().setFromAxisAngle(up,az*Math.PI/180),d=sun.clone().applyQuaternion(q).multiplyScalar(Math.cos(el*Math.PI/180)).addScaledVector(up,Math.sin(el*Math.PI/180)).normalize();
+  let sc=Math.abs(az)*(j>=0?.03:.008);if(j<0)sc+=Math.abs(Math.abs(d.dot(pole))-.36)*3;else{const c=tg.clone().addScaledVector(d,D),v=P.clone().sub(tg),k=Math.max(0,Math.min(D,v.dot(d))),near=v.clone().addScaledVector(d,-k).length()/Rp;if(near<1.3)sc+=20*(1.3-near)+5;const pv=P.clone().sub(c).normalize();sc+=Math.abs(pv.dot(d.clone().negate())-.86)*1.2;}
+  if(sc<bs){bs=sc;best=d;}}
+ const o=cam.position.clone().sub(ctr.target);mnS.tw={s:performance.now(),d:RM?0:1500,T:ctr.target.clone(),o:o.clone().normalize(),l:o.length(),o1:best,l1:D};tween=null;}
+function mnTap(x,y){let b=null,bd=1e9;const hit=(qx,qy,r,v)=>{const d=Math.hypot(x-qx,y-qy)-r;if(d<22&&d<bd){bd=d;b=v;}};
+ const lab=(el,v)=>{if(+el.style.opacity<.3)return;const r=el.getBoundingClientRect();if(r.width&&x>r.left-8&&x<r.right+8&&y>r.top-9&&y<r.bottom+9&&bd>-1){bd=-1;b=v;}};
+ if(mnS.f>=0)for(const q of mnS.list)if(q.a>.5&&q.z<1&&!q.hid){hit(q.x,q.y,Math.max(q.r,4)+4,[mnS.f,q.e.j]);lab(q.e.el,[mnS.f,q.e.j]);}
+ for(let i=0;i<8;i++){const p=toScreen(sysPl[i].position);if(p.z>=1)continue;hit(p.x,p.y,sysPl[i].scale.x*mnF()/cam.position.distanceTo(sysPl[i].position),[i,-1]);lab(sysLblEl[i],[i,-1]);}
+ if(!b)return;if(b[1]>=0&&S.playing&&360/Math.abs(MNV.ROWS[b[1]][4])*MN_SPD[S.spd].d>20){S.playing=false;syncBtns();}
+ if(b[0]!==mnS.f||b[1]!==mnS.m||mnS.near<.9)mnFocus(b[0],b[1]);}
+function mnNear(x,y){let b=-1,bd=Math.min(W,H)*.22;const o=toScreen(new THREE.Vector3()),sd=Math.hypot(o.x-x,o.y-y);for(let i=0;i<8;i++){const p=toScreen(sysPl[i].position);if(p.z>=1)continue;const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;b=i;}}return b>=0&&sd<bd?-1:b;}
+// runs before the planets are drawn: sizes, the camera following its planet or moon, and zooming toward whatever is under the fingers
+function mnPre(dt){const now=performance.now(),D0=ctr.target.distanceTo(cam.position);mnS.w+=((mnS.f>=0?1:0)-mnS.w)*Math.min(1,dt*4);if(mnS.f<0&&mnS.w<.002)mnS.w=0;
+ let D=D0;const fitD=sysFit(),x=Math.max(0,Math.min(1,Math.log(D/25)/Math.log(90/25))),sm=x*x*(3-2*x);mnS.sc=1+(Math.pow(MN_K,1-sm)-1)*mnS.w;
+ for(let i=0;i<8;i++){const m=sysPl[i];mnPos(i,m.position);if(MNV)m.scale.setScalar(Math.max(SYS_SZ[i]*SYS_SC*mnS.sc,3.6*cam.position.distanceTo(m.position)/mnF()));}
+ const i=mnS.f,per=S.playing?MN_SPD[S.spd].d:0;
+ if(i>=0&&mnS.m>=0&&S.playing&&360/Math.abs(MNV.ROWS[mnS.m][4])*per>20)mnFocus(i,-1);// too quick to ride along: step back and watch the family
+ if(i>=0){const Df=mnFit(i),nx=Math.log(2.4*Df/D)/Math.log(2.4/1.15);mnS.near=mnS.m>=0&&!mnS.tw?1:Math.max(0,Math.min(1,nx));}else mnS.near=Math.max(0,mnS.near-dt*3);
+ if(MNV)MNV.update({t:S.t,i,near:mnS.near,sel:mnS.m,dt,W,H,f:mnF(),playing:S.playing,perSec:S.playing?(i>=0?per:SPEEDS[S.spd].d):0});
+ if(i>=0){const moon=mnS.m>=0&&MNV&&MNV.pos(mnS.m),tg=moon?MNV.pos(mnS.m):sysPl[i].position;
+  const d=mnB.copy(tg);if(moon)d.sub(sysPl[i].position);d.normalize();mnQ.setFromUnitVectors(mnS.dir,d);mnS.dir.copy(d);
+  if(mnS.tw){const q=mnS.tw,k=q.d?Math.min(1,(now-q.s)/q.d):1,e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;q.o1.applyQuaternion(mnQ);const gap=q.T.distanceTo(tg),l=Math.exp(Math.log(q.l)*(1-e)+Math.log(q.l1)*e)*(1+Math.sin(Math.PI*e)*Math.min(1.2,.25*gap/Math.max(q.l,q.l1)));
+   const o=q.o.clone().lerp(q.o1,e);if(o.length()<.05)o.y+=.3;o.normalize();ctr.target.copy(q.T).lerp(tg,e);cam.position.copy(ctr.target).addScaledVector(o,l);if(k>=1)mnS.tw=null;}
+  else{const o=mnA.copy(cam.position).sub(ctr.target).applyQuaternion(mnQ);ctr.target.copy(tg);cam.position.copy(tg).add(o);ctr.minDistance=Math.max(.07,(moon?MNV.radius(mnS.m):sysPl[i].scale.x)*1.5);
+   if(D>Math.min(75,fitD*.85)&&D>mnS.pd)mnOff();}}
+ else if(!tween&&mnS.pd){if(D<mnS.pd*.9995&&mnS.a>=0){if(D<fitD*.75)mnLoad();const L=Math.min(55,fitD*.6),k=Math.min(1,(mnS.pd-D)/Math.max(.001,mnS.pd-L));const sh=mnA.copy(sysPl[mnS.a].position).sub(ctr.target).multiplyScalar(k);ctr.target.add(sh);cam.position.add(sh);if(D<=L*1.02)mnFocus(mnS.a,-1,true);}
+  else if(D>mnS.pd*1.0005&&ctr.target.lengthSq()>1e-6){const k=Math.min(1,(D-mnS.pd)/Math.max(.001,fitD*.97-mnS.pd)),sh=mnA.copy(ctr.target).multiplyScalar(-k);ctr.target.add(sh);cam.position.add(sh);}}
+ if(mnS.w>0){const [a,b]=mnArea(),o=Math.round(mnS.w*(H/2-(a+b)/2));if(o!==mnS.vo||W!==mnS.vw||H!==mnS.vh){mnS.vo=o;mnS.vw=W;mnS.vh=H;cam.setViewOffset(W,H,0,o,W,H);}}else if(mnS.vo!=null)mnView();
+ D=ctr.target.distanceTo(cam.position);mnS.pd=D;cam.lookAt(ctr.target);cam.updateMatrixWorld();
+ mnS.list=MNV?MNV.screen():[];}
+const MN_SL=[[-.5,0,0,1],[-.5,-1,0,-1],[0,-.5,1,0],[-1,-.5,-1,0],[0,0,.7,.7],[-1,0,-.7,.7],[0,-1,.7,-.7],[-1,-1,-.7,-.7]];
+// names of the moons: they keep their side while it stays clear, and the smaller moon's name steps aside when two would touch
+function mnNames(obs,placed,dt){const L=mnS.list;if(!L.length)return;const now=performance.now();if(now-mnS.uiT>400){mnS.uiT=now;mnS.ui=['card','moonBadge','dock','mnHud','banner'].map(k=>$(k)).filter(e=>e&&e.offsetWidth).map(e=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom};});}
+ const P=sysPl[mnS.f>=0?mnS.f:0],pp=toScreen(P.position),pr=P.scale.x*mnF()/cam.position.distanceTo(P.position),pd=cam.position.distanceTo(P.position);
+ for(const q of L){q.hid=q.ds>pd&&Math.hypot(q.x-pp.x,q.y-pp.y)<pr*.97;}
+ const ob=obs.map((o,n)=>n===1+mnS.f?sysRect(pp.x-pr,pp.y-pr,2*pr,2*pr):o).concat(L.filter(q=>!q.hid).map(q=>sysRect(q.x-q.r-1,q.y-q.r-1,2*q.r+2,2*q.r+2)));
+ for(const q of L.slice().sort((a,b)=>(b.e.j===mnS.m)-(a.e.j===mnS.m)||b.r-a.r)){const e=q.e,el=e.el;const ax=q.top?q.top.x:q.x,ay=q.top?q.top.y:q.y,r=q.top?2:q.r;let show=q.a>.6&&q.z<1&&(!q.hid||q.top)&&mnS.f>=0;
+  if(show){const w=e.lw||(e.lw=el.offsetWidth||46),h=14,g=3;let b=null,bs=1e9,bi=0;const ord=(e.sl!=null?[e.sl]:[]).concat([0,1,2,3,4,5,6,7]);
+   for(const n of ord){const c=MN_SL[n],x=ax+c[0]*w+c[2]*(r+g),y=ay+c[1]*h+c[3]*(r+g),t=sysRect(x,y,w,h);let sc=0;for(const o of ob)sc+=sysOv(t,o)*.5;const tp={l:x-6,t:y-1,r:x+w+6,b:y+h+1};for(const o of placed)if(o)sc+=sysOv(tp,o)*4;for(const o of mnS.ui)sc+=sysOv(t,o)*6;if(x<3||x+w>W-3)sc+=900;if(sc<bs){bs=sc;b=t;bi=n;}if(sc===0)break;}
+   if(bs>(mnS.m>=0?25:170)&&e.j!==mnS.m)show=false;else{placed.push(b);e.sl=bi;const ox=b.l-ax,oy=b.t-ay;const k=e.ox==null||!e.sh?1:Math.min(1,dt*9);e.ox=(k===1?ox:e.ox+(ox-e.ox)*k);e.oy=(k===1?oy:e.oy+(oy-e.oy)*k);el.style.transform='translate('+(ax+e.ox).toFixed(1)+'px,'+(ay+e.oy).toFixed(1)+'px)';}}
+  e.sh=show;el.style.opacity=show?1:0;el.classList.toggle('on',e.j===mnS.m);}}
+{$('mnX').onclick=()=>{if(mnS.m>=0)mnFocus(mnS.f,-1);else setSysView(true);};
+ const st=k=>{if(mnS.f<0)return;if(mnS.m>=0){const a=MNV.moons(mnS.f);if(a.length<2){mnFocus(mnS.f,-1);return;}mnFocus(mnS.f,a[(a.indexOf(mnS.m)+k+a.length)%a.length]);}else mnFocus((mnS.f+k+8)%8);};$('mnP').onclick=()=>st(-1);$('mnN').onclick=()=>st(1);
+ const anc=(x,y)=>{const n=performance.now();if(mnS.f<0&&(n-mnS.at>500||Math.hypot(x-mnS.ax,y-mnS.ay)>40)){mnS.a=mnNear(x,y);mnS.ax=x;mnS.ay=y;}mnS.at=n;};
+ cv.addEventListener('wheel',e=>{if(!S.sys)return;if(mnS.tw&&performance.now()-mnS.tw.s>300)mnS.tw=null;anc(e.clientX,e.clientY);},{passive:true});
+ cv.addEventListener('pointerdown',e=>{mnPt.set(e.pointerId,[e.clientX,e.clientY]);if(S.sys&&mnPt.size===2){const a=[...mnPt.values()];mnS.at=0;if(mnS.tw&&performance.now()-mnS.tw.s>300)mnS.tw=null;anc((a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2);down=null;}});
+ for(const k of ['pointerup','pointercancel','pointerleave'])cv.addEventListener(k,e=>mnPt.delete(e.pointerId));
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sys&&mnS.f>=0&&!openPanel()&&!$('menu').classList.contains('open'))$('mnX').click();});}
+
 function frame(now){if(document.hidden){prevF=now;requestAnimationFrame(frame);return;}const dt=Math.min(0.1,(now-prevF)/1000);prevF=now;
  if(S.live)setT(Date.now());
- else if(S.playing){let nt=S.t+dt*SPEEDS[S.spd].d*DAY;if(S.nsky){const q=SKY_SPD[S.spd];if(q.step){skyF+=dt*q.d;const k=Math.floor(skyF);skyF-=k;nt=k?skySnap(S.t+k*DAY):S.t;}else nt=S.t+dt*q.d*DAY;}if(nt>=yEnd(Y1)-1000){nt=yEnd(Y1)-1000;S.playing=false;syncBtns();}setT(nt);}
+ else if(S.playing){let nt=S.t+dt*SPEEDS[S.spd].d*DAY;if(S.nsky){const q=SKY_SPD[S.spd];if(q.step){skyF+=dt*q.d;const k=Math.floor(skyF);skyF-=k;nt=k?skySnap(S.t+k*DAY):S.t;}else nt=S.t+dt*q.d*DAY;}else if(mnS.f>=0)nt=S.t+dt*MN_SPD[S.spd].d*DAY;if(nt>=yEnd(Y1)-1000){nt=yEnd(Y1)-1000;S.playing=false;syncBtns();}setT(nt);}
  // earth
  earthPos(S.t,ep);lastEp.copy(earthRoot.position);earthRoot.position.copy(ep);
  sd.copy(ep).negate().normalize();sunDirU.value.copy(sd);placeMoon(S.t);updOverlay(S.t);
@@ -2459,7 +2548,7 @@ function start(d){if(d&&d.t){S.t=d.live?Date.now():clampT(d.t);S.live=!!d.live;S
  // on a solstice, equinox or (when shown) cross-quarter day in the viewer's local date, play its celebration once per page load
  const td=new Date(Date.now()),same=x=>{const e=new Date(x);return e.getFullYear()===td.getFullYear()&&e.getMonth()===td.getMonth()&&e.getDate()===td.getDate();};
  const today=evAll(td.getFullYear()).find(e=>same(e.t));if(today){if(today.full)fmLoad();setTimeout(()=>celebrate(today),1200);}}
-addEventListener('resize',()=>{resize();if(!S.globe&&!tween){const dir=cam.position.clone().normalize();const dd=cam.position.length();if(dd<fitDist()*0.9||dd>fitDist()*1.6)cam.position.copy(dir.multiplyScalar(fitDist()));}});
+addEventListener('resize',()=>{resize();if(!S.globe&&!tween&&mnS.f<0){const dir=cam.position.clone().normalize();const dd=cam.position.length();if(dd<fitDist()*0.9||dd>fitDist()*1.6)cam.position.copy(dir.multiplyScalar(fitDist()));}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){prevF=performance.now();syncPull();}});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 {let q=null,sv=null;try{const u=new URLSearchParams(location.search);q=u.get('view');sv=u.get('s');}catch(e){}if(q&&sv){const v=svDec(sv);if(v){try{sessionStorage.setItem('shareSet',JSON.stringify({code:q,s:sv}));}catch(e){}svApply(v,true);}}else if(!q&&SHARED){try{const k=JSON.parse(sessionStorage.getItem('shareSet')||'null');const v=k&&k.code===SHARED.code&&svDec(k.s);if(v)svApply(v,true);}catch(e){}}if(q){try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}setTimeout(()=>loadShared(q,true),300);}else if(SHARED)setTimeout(()=>loadShared(SHARED.code,false),1500);}

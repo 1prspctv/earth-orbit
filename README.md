@@ -17,6 +17,7 @@ An interactive 3D view of Earth orbiting the sun, showing the exact date and tim
 - Add your own events (birthday, anniversary, personal, work, other) with a title, card text and a celebration for each category. They're saved in the visitor's browser, and can also be saved under a name and 4-digit PIN to load on other devices (see below).
 - Meteor showers and comets: ten showers a year at their peaks, and a few brighter comets, including Halley in 2061, with the best hour and a realistic count for your city and whether the Moon gets in the way. Off at first; turn it on under More events in the menu.
 - Night sky: the fourth view shows the sky over your city for the time shown, with stars, constellations, planets and the Moon. Drag to look around, pinch to zoom, and tap anything to see what it is. The star data loads only when the view opens.
+- Moons: in the solar system view, tap a planet or pinch toward it to see its major moons (20 in all, including Jupiter's four and Saturn's seven) at their real positions, with detailed planet surfaces. Tap a moon to fly to it. Play slows down near a planet.
 
 Event times use Meeus, *Astronomical Algorithms*, chapter 27, with a Delta T correction. They match published times to within about a minute.
 
@@ -49,3 +50,4 @@ Setup: import this repo as a Vercel project, connect an Upstash Redis database t
 
 - Night sky: star, constellation and Milky Way data from d3-celestial, © 2015 Olaf Frohn, BSD 3-Clause (see `sky/LICENSE.txt`). Stars from XHIP (Anderson & Francis, 2012); Milky Way outlines by Jose R. Vieira. Planet positions from JPL's approximate elements.
 - Meteor shower data: International Meteor Organization 2027 calendar.
+- Moons: positions from the IAU/WGCCRE 2015 rotation models, IMCCE satellite theories, and Yuan et al. 2021 (Astronomy & Astrophysics, Triton). Surfaces are drawn by code.

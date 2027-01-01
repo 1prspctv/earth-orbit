@@ -1743,8 +1743,8 @@ $('miTips').onclick=()=>coachOpen();
 $('coach').addEventListener('click',()=>coachClose());
 addEventListener('keydown',e=>{if(coachOn&&e.key==='Escape')coachClose();});
 addEventListener('resize',()=>{if(coachOn)coachLayout();});
-// /tips link: show the tips for 2 s, fade them over 4 s while the controls hold still, then the controls move
-// down, the address becomes the plain page and a small tip points at the menu button for 4 s
+// /tips link: show the tips for 4 s, fade them over 4 s while the controls hold still, then the controls move
+// down, the address becomes the plain page and a small tip points at the menu button for 6 s
 // a celebration is playing while its card shows or any of its items are still moving
 // (a 3D effect counts until its last item has faded; one with no items, like an eclipse tint, counts until it ends)
 function celebBusy(){const gp=GFX.parts||[];return !!(window.celebDue||document.body.classList.contains('celeb')||parts.length||HI.length||
@@ -1758,7 +1758,7 @@ function tipHint(){const b=$('bMenu');if(coachOn||!b)return;const r=b.getBoundin
  if(!h){h=document.createElement('div');h.id='tipHint';h.setAttribute('role','status');h.textContent='You can open Tips from the menu';document.body.appendChild(h);h.addEventListener('click',()=>tipHintOff());}
  h.classList.remove('on');h.style.visibility='hidden';h.style.display='block';const w=h.offsetWidth,hh=h.offsetHeight,cx=r.left+r.width/2;
  const x=Math.max(8,Math.min(innerWidth-8-w,cx-w+24));h.style.left=x+'px';h.style.top=(r.top-hh-12)+'px';h.style.setProperty('--ax',(cx-x)+'px');h.style.visibility='';
- void h.offsetWidth;h.classList.add('on');clearTimeout(tipHint.t);tipHint.t=setTimeout(tipHintOff,4000);
+ void h.offsetWidth;h.classList.add('on');clearTimeout(tipHint.t);tipHint.t=setTimeout(tipHintOff,6000);
  const off=()=>{tipHintOff();removeEventListener('pointerdown',off,true);removeEventListener('resize',off);};addEventListener('pointerdown',off,true);addEventListener('resize',off);}
 // wait until the controls have stopped moving (they slide for 0.3 s), then point at the menu button where it ends up
 function tipHintWait(){const d=$('dock'),t0=performance.now();let last=null,still=0;
@@ -1773,7 +1773,7 @@ function tipHintOff(){const h=$('tipHint');if(!h||!h.classList.contains('on'))re
    // the controls slide back down in 0.3 s once the tips close; the small tip waits for them
    tipHintWait();}};
   coachFl.t1=setTimeout(()=>{if(!coachFl)return;c.style.transition='opacity 4s ease-in-out';c.style.opacity='0';
-   coachFl.t2=setTimeout(()=>coachClose(),4000);},2000);};
+   coachFl.t2=setTimeout(()=>coachClose(),4000);},4000);};
  const go=()=>{(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>tipsWhenCalm(flash),150))));};
  if(document.readyState==='complete')go();else addEventListener('load',go,{once:true});})();
 

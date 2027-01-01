@@ -1289,8 +1289,7 @@ const syncOn=!!SYNC_API&&canSave&&typeof fetch==='function';
 // open someone's view-only link (?view=CODE)
 async function loadShared(code,fresh){if(!SYNC_API||typeof fetch!=='function')return;
  try{const j=await api({action:'view',code});SHARED={code,name:String(j.name||'').slice(0,24),events:Array.isArray(j.events)?j.events:[]};
-  try{localStorage.setItem('shareView',JSON.stringify(SHARED));}catch(e){}buildYear(curYear());updateCard();if(openPanel()==='mine')buildMine();
-  if(fresh){panel('mine');}}
+  try{localStorage.setItem('shareView',JSON.stringify(SHARED));}catch(e){}buildYear(curYear());updateCard();if(openPanel()==='mine')buildMine();}
  catch(e){if(e.status===404){if(fresh){SHARED={code,name:'',events:[],gone:true};if(SVS){svOwn();if(!noGL){setOrbitView(false);gbSync();}}}else if(SHARED){SHARED.gone=true;}if(openPanel()==='mine'||fresh){panel('mine');}}}}
 let syncState='',syncMsg='',pushing=null,pushAgain=false,pullAt=0;
 function gotShare(j){if(SY&&j&&'share' in j&&SY.share!==j.share){SY.share=j.share||null;sySave();if(openPanel()==='mine')shareUI();}}

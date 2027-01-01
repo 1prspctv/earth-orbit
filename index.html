@@ -325,7 +325,7 @@ body.celeb #next{flex-basis:100%;margin-top:0;font-size:13px}
 @media(max-height:620px){#top{flex-direction:row;top:calc(6px + var(--st))}#card,#banner{padding:8px 12px}#time{font-size:24px}#banner h3{font-size:19px}}
 @media(max-height:620px) and (min-width:640px){#dock{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:'r1 ctl' 'tl tl';align-items:center;column-gap:12px;row-gap:0;max-width:none;padding:6px 10px}#row1{grid-area:r1;margin:0}#row1 .sp{display:none}#tl{grid-area:tl;height:46px}#ctl{grid-area:ctl;margin:0;flex-wrap:nowrap;gap:6px}#spdSeg .lg,#spdSeg .sps{display:none}#spdSeg .sm{display:inline}.btn{padding:0 11px}}
 @media(prefers-reduced-motion:reduce){#banner,#banner.show,#banner.out,#mode.live::before{transition:none;animation:none}}
-</style>
+#coach{position:fixed;inset:0;z-index:60;touch-action:none}#coach[hidden]{display:none}#coachSvg{position:absolute;inset:0;width:100%;height:100%}#coach .cl{position:absolute;max-width:124px;padding:5px 9px 6px;border-radius:10px;background:rgba(16,21,34,.94);border:1px solid rgba(255,207,90,.55);color:#f3f5fa;font-size:13px;line-height:1.25;font-weight:500;box-shadow:0 4px 16px rgba(0,0,0,.45);white-space:normal}#coach .cl b{display:block;font-weight:700;color:#ffd77a}#coach .cl.rich{max-width:240px}#coach .cr{list-style:none;margin:3px 0 0;padding:0}#coach .cr li{display:flex;gap:7px;align-items:flex-start;margin-top:4px;font-size:12.5px;line-height:1.25;color:#e6ebf4}#coach .cr svg{width:15px;height:15px;flex:none;margin-top:1px;fill:none;stroke:#ffd77a;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#coachMid{position:absolute;left:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:10px;width:min(84vw,340px);text-align:center}#coachMid .cm1{font-size:13.5px;line-height:1.35;color:#dfe5f0;background:rgba(16,21,34,.85);border:1px solid rgba(255,255,255,.12);padding:7px 11px;border-radius:12px}#dock.coachUp{transition:transform .3s ease}#dock.coachNW #ctl{flex-wrap:nowrap!important;gap:3px!important}#dock.coachNW #npSeg button{padding:0 6px!important}#dock.coachNW #spdSeg button{padding:0 5px!important}#dock.coachNW #bGlobe.gbA.g3 span{width:24px!important}</style>
 </head>
 <body>
 <div id="load">Loading the solar system…</div>
@@ -362,7 +362,9 @@ body.celeb #next{flex-basis:100%;margin-top:0;font-size:13px}
     <div class="mdiv"></div>
     <button type="button" class="mi" id="miEv"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="7" r="1.1" fill="currentColor" stroke="none"/><circle cx="5.5" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="5.5" cy="17" r="1.1" fill="currentColor" stroke="none"/><path d="M9.5 7h9.5M9.5 12h9.5M9.5 17h9.5"/></svg><span>Events</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     <button type="button" class="mi" id="miMine"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.6 20c.9-3.9 3.8-6 7.4-6s6.5 2.1 7.4 6"/></svg><span>Profile</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button type="button" class="mi" id="miTips"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg><span>Tips</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
   </div>
+<div id="coach" role="dialog" aria-label="Tips" hidden><svg id="coachSvg" aria-hidden="true"></svg><div id="coachLbls"></div><div id="coachMid"><div class="cm1">Drag to turn · pinch to zoom · tap Earth for the globe</div><button type="button" class="btn sm" id="coachDone">Done</button></div></div>
 <div class="glass" id="sheet">
     <div class="shh"><h2 id="setH">Events</h2><button type="button" class="btn sm" id="setDone">Done</button></div>
     <h3 class="sub" id="sheetH">Events in 2026</h3>
@@ -1237,6 +1239,111 @@ function labMenu(){document.querySelectorAll('#labSws .lt').forEach(b=>{const c=
 document.querySelectorAll('#labSws .lt').forEach(b=>b.addEventListener('click',()=>{const c=b.dataset.lc;LAB.cats[c]=LAB.cats[c]===false;labSave();labMenu();if(openPanel()==='sheet')buildYear(curYear());}));
 ['xqOn','leapOn','cnyOn'].forEach(id=>$(id).addEventListener('change',labMenu));$('kProf').onclick=()=>panel('mine');labMenu();
 $('miMine').onclick=()=>panel('mine');
+/* ---- Tips overlay: each tip is joined by a line to the control it explains ---- */
+const COACH=[
+ {el:()=>$('yr'),t:'Year',d:'‹ › or tap to pick'},
+ {el:()=>$('bAdd'),t:'Add',d:'your own event'},
+ {el:()=>$('bMenu'),t:'Menu',d:'switches, labels, list',rich:'<ul class="cr"><li><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="10" rx="5"/><circle cx="16.5" cy="12" r="3" fill="currentColor" stroke="none"/></svg>Show or hide cross-quarter days, leap day, Lunar New Year, moon</li><li><svg viewBox="0 0 24 24"><path d="M3.5 12.5V5a1.5 1.5 0 0 1 1.5-1.5h7.5l8 8-9 9z"/><circle cx="8" cy="8" r="1.4"/></svg>Names on the orbit, on or off</li><li><svg viewBox="0 0 24 24"><path d="M9.5 7h9.5M9.5 12h9.5M9.5 17h9.5"/><circle cx="5.5" cy="7" r="1" fill="currentColor"/><circle cx="5.5" cy="12" r="1" fill="currentColor"/><circle cx="5.5" cy="17" r="1" fill="currentColor"/></svg>Events list, with reminders</li><li><svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.6 20c.9-3.9 3.8-6 7.4-6s6.5 2.1 7.4 6"/></svg>Profile: your events and city</li></ul>'},
+ {el:()=>$('tl'),t:'Timeline',d:'drag through the year',x:0.62},
+ {el:()=>$('bNow'),t:'Now',d:'back to now'},
+ {el:()=>$('bPlay'),t:'Play',d:'run time'},
+ {el:()=>$('spdSeg'),t:'Speed',d:'time per second'},
+ {el:()=>$('bGlobe'),t:'View',d:'orbit, globe, planets'},
+ {el:()=>$('moonBadge'),t:'Moon',d:'tap for events'},
+ {el:()=>$('spot'),t:'City',d:'sunrise and sunset',tight:1,x:0.3}];
+let coachOn=false;
+function coachOpen(){setMenu(false);panel(null);coachOn=true;$('coach').hidden=false;coachLayout();}
+function coachClose(){coachOn=false;$('coach').hidden=true;const d=$('dock');d.style.transform='';d.classList.remove('coachNW');setTimeout(()=>{if(!coachOn)d.classList.remove('coachUp');},350);}
+function coachLayout(){if(!coachOn)return;const W=innerWidth,H=innerHeight,dock=$('dock'),ns='http://www.w3.org/2000/svg';
+ dock.classList.remove('coachUp');dock.style.transform='';dock.classList.toggle('coachNW',W<370);
+ const vis=COACH.map(c=>({c,e:c.el()})).filter(o=>o.e&&!o.e.hidden&&o.e.getClientRects().length>0&&o.e.getBoundingClientRect().width>0);
+ const inDock=o=>dock.contains(o.e);
+ const rect=o=>{if(o.c.tight){const g=document.createRange();g.selectNodeContents(o.e);const b=g.getBoundingClientRect();if(b.width)return b;}return o.e.getBoundingClientRect();};
+ let rs=vis.map(o=>({...o,r:rect(o)}));
+ const dk=rs.filter(inDock),maxCy=Math.max(...dk.map(o=>o.r.top+o.r.height/2));
+ const low=dk.filter(o=>o.r.top+o.r.height/2>maxCy-14);
+ // make room under the panel for the bottom row's tips
+ const ROW=46,lift=low.length>0;
+ const lbls=$('coachLbls');lbls.innerHTML='';
+ const mk=o=>{const d=document.createElement('div');d.className='cl'+(o.c.rich?' rich':'');d.innerHTML='<b>'+o.c.t+'</b>'+(o.c.rich||o.c.d);lbls.appendChild(d);o.w=Math.min(o.c.rich?240:124,d.offsetWidth+1);o.h=d.offsetHeight;o.div=d;};
+ rs.forEach(mk);
+ rs.forEach(o=>{o.tx=o.r.left+(o.c.x!=null?o.r.width*o.c.x:o.r.width/2);});
+ const card=$('card').getBoundingClientRect(),topB=Math.max(card.bottom,$('moonBadge').getBoundingClientRect().bottom);
+ const dR0=dock.getBoundingClientRect();
+ const groups={up:[],down:[],top:[]};
+ for(const o of rs){if(!inDock(o))groups.top.push(o);else if(lift&&low.some(l=>l.e===o.e))groups.down.push(o);else groups.up.push(o);}
+ const placed=[];
+ // choose a row and a left edge for each tip so that no tip overlaps another in its row
+ // and no line passes through a tip nearer the controls; fewest rows wins
+ function solve(list,loose){list.sort((a,b)=>a.tx-b.tx);const n=list.length;if(!n)return 0;
+  const opts=list.map(o=>{const xs=[];for(const f of [0.5,0.15,0.85,0.3,0.7,0.02,0.98]){let x=o.tx-o.w*f;x=Math.max(8,Math.min(W-8-o.w,x));if(o.tx>=x+8&&o.tx<=x+o.w-8&&!xs.includes(x))xs.push(x);}return xs;});
+  for(let maxR=0;maxR<6;maxR++){const pick=new Array(n);
+   const okAt=(k,row,x)=>{const o=list[k];for(let q=0;q<k;q++){const p=pick[q],po=list[q];
+     if(p.row===row&&x<p.x+po.w+6&&p.x<x+o.w+6)return false;
+     if(!loose&&p.row>row&&po.tx>x-4&&po.tx<x+o.w+4)return false;
+     if(!loose&&p.row<row&&o.tx>p.x-4&&o.tx<p.x+po.w+4)return false;}return true;};
+   const dfs=k=>{if(k===n)return true;for(let row=0;row<=maxR;row++)for(const x of opts[k]){if(okAt(k,row,x)){pick[k]={row,x};if(dfs(k+1))return true;}}return false;};
+   if(dfs(0)){list.forEach((o,k)=>o.pick=pick[k]);return maxR+1;}}
+  list.forEach(o=>o.pick=null);return 0;}
+ let nUp=solve(groups.up),nDown=solve(groups.down),nTop=solve(groups.top);
+ const rowsOf=l=>{const hs=[];for(const o of l)if(o.pick)hs[o.pick.row]=Math.max(hs[o.pick.row]||0,o.h+8);return hs.map(h=>h||0);};
+ const tall=l=>rowsOf(l).reduce((x,y)=>x+y,0);
+ const room=dR0.top-topB-24;
+ if((groups.up.length&&!nUp)||(groups.down.length&&!nDown)||tall(groups.up)+tall(groups.down)+tall(groups.top)>room){
+  // not enough room for full tips: show the names only
+  const shrink=keepRich=>{for(const o of rs){if(keepRich&&o.c.rich)continue;o.div.innerHTML='<b>'+o.c.t+'</b>';o.div.className='cl';o.div.style.maxWidth='none';o.w=o.div.offsetWidth+1;o.h=o.div.offsetHeight;}
+   nUp=solve(groups.up);nDown=solve(groups.down);nTop=solve(groups.top);};
+  shrink(true);
+  if((groups.up.length&&!nUp)||(groups.down.length&&!nDown)||tall(groups.up)+tall(groups.down)+tall(groups.top)>room)shrink(false);
+  // very small screens: allow a line to pass behind a tip rather than drop the tip
+  if(groups.up.length&&!nUp)nUp=solve(groups.up,1);if(groups.down.length&&!nDown)nDown=solve(groups.down,1);if(groups.top.length&&!nTop)nTop=solve(groups.top,1);}
+ if(nDown){const need=tall(groups.down)+10;dock.style.transform='translateY(-'+need+'px)';
+  rs.forEach(o=>{if(inDock(o)){o.r=rect(o);o.tx=o.r.left+(o.c.x!=null?o.r.width*o.c.x:o.r.width/2);}});}
+ const dR2=dock.getBoundingClientRect();
+ const put=(list,dir,base)=>{const hs=rowsOf(list),off=r=>hs.slice(0,r).reduce((x,y)=>x+y,0);for(const o of list){if(!o.pick){o.box=null;continue;}const y=dir<0?base-off(o.pick.row)-o.h:base+off(o.pick.row);
+  o.box={x:o.pick.x+(o.tx-(o.pickTx??o.tx)),y,w:o.w,h:o.h,row:o.pick.row,dir,base,tx:o.tx};placed.push(o.box);}};
+ put(groups.up,-1,dR2.top-14);put(groups.down,1,dR2.bottom+12);put(groups.top,1,topB+16);
+ const dR=dR2;
+ // a tip by the clock card gives way to the panel's tips: slide it sideways, or leave it out
+ const hit=(b,c)=>b.x<c.x+c.w+6&&c.x<b.x+b.w+6&&b.y<c.y+c.h+4&&c.y<b.y+b.h+4;
+ for(const o of groups.top){if(!o.box)continue;const others=placed.filter(p=>p!==o.box&&p.base!==o.box.base);
+  if(!others.some(p=>hit(o.box,p)))continue;let ok=false;
+  for(const f of [0.02,0.98,0.2,0.8]){let x=Math.max(8,Math.min(W-8-o.w,o.tx-o.w*f));if(o.tx<x+8||o.tx>x+o.w-8)continue;const nb={...o.box,x};
+   if(!others.some(p=>hit(nb,p))&&!placed.some(p=>p!==o.box&&p.base===o.box.base&&hit(nb,p))){Object.assign(o.box,nb);ok=true;break;}}
+  if(!ok){placed.splice(placed.indexOf(o.box),1);o.box=null;}}
+ // draw
+ const svg=$('coachSvg');svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML='';
+ const defs=document.createElementNS(ns,'defs'),m=document.createElementNS(ns,'mask');m.id='coachM';
+ const full=document.createElementNS(ns,'rect');full.setAttribute('width',W);full.setAttribute('height',H);full.setAttribute('fill','#fff');m.appendChild(full);
+ const hole=(r,pad)=>{const h=document.createElementNS(ns,'rect');h.setAttribute('x',r.left-pad);h.setAttribute('y',r.top-pad);h.setAttribute('width',r.width+pad*2);h.setAttribute('height',r.height+pad*2);h.setAttribute('rx',10);return h;};
+ for(const o of rs){if(!o.box)continue;const h=hole(o.r,3);h.setAttribute('fill','#000');m.appendChild(h);}
+ defs.appendChild(m);svg.appendChild(defs);
+ const dim=document.createElementNS(ns,'rect');dim.setAttribute('width',W);dim.setAttribute('height',H);dim.setAttribute('fill','rgba(3,5,11,.8)');dim.setAttribute('mask','url(#coachM)');svg.appendChild(dim);
+ for(const o of rs){if(!o.box){o.div.remove();continue;}const b=o.box;o.div.style.left=b.x+'px';o.div.style.top=b.y+'px';
+  const ring=hole(o.r,3);ring.setAttribute('fill','none');ring.setAttribute('stroke','rgba(255,207,90,.9)');ring.setAttribute('stroke-width','1.5');svg.appendChild(ring);
+  const y1=b.dir<0?b.y+b.h:b.y,y2=b.dir<0?o.r.top-3:o.r.bottom+3;
+  const ln=document.createElementNS(ns,'line');ln.setAttribute('x1',o.tx);ln.setAttribute('x2',o.tx);ln.setAttribute('y1',y1);ln.setAttribute('y2',y2);
+  ln.setAttribute('stroke','rgba(255,207,90,.95)');ln.setAttribute('stroke-width','1.5');svg.appendChild(ln);
+  const dt=document.createElementNS(ns,'circle');dt.setAttribute('cx',o.tx);dt.setAttribute('cy',y2);dt.setAttribute('r',3);dt.setAttribute('fill','#ffcf5a');svg.appendChild(dt);}
+ // the gesture hint and Done sit in the open space between the top and bottom tips
+ const tops=placed.filter(p=>p.base===topB+16).map(p=>p.y+p.h),ups=placed.filter(p=>p.dir<0).map(p=>p.y);
+ const a=Math.max(topB+16,...tops),z=Math.min(dR.top-16,...ups);const mid=$('coachMid');
+ mid.style.display='flex';mid.style.visibility='hidden';const mh=mid.offsetHeight;mid.style.visibility='';if(z-a<mh+20){mid.querySelector('.cm1').style.display='none';}else mid.querySelector('.cm1').style.display='';const mh2=mid.offsetHeight;if(z-a>mh2+16){mid.style.top=(a+(z-a)/2)+'px';}else{mid.querySelector('.cm1').style.display='none';
+  // find an open spot for Done that touches no tip, ring or line, nearest the middle of the screen
+  const bw=mid.querySelector('#coachDone').offsetWidth+4,bh=mid.querySelector('#coachDone').offsetHeight+4;let best=null;
+  const segs=rs.filter(o=>o.box).map(o=>({x:o.tx,y1:Math.min(o.box.dir<0?o.box.y+o.box.h:o.box.y,o.box.dir<0?o.r.top:o.r.bottom),y2:Math.max(o.box.dir<0?o.box.y+o.box.h:o.box.y,o.box.dir<0?o.r.top:o.r.bottom)}));
+  const rings=rs.filter(o=>o.box).map(o=>({x:o.r.left-6,y:o.r.top-6,w:o.r.width+12,h:o.r.height+12}));
+  for(let y=topB+8;y<H-bh-8;y+=6)for(let x=8;x<W-bw-8;x+=6){const b={x,y,w:bw,h:bh};
+   if(placed.some(p=>hit(b,p))||rings.some(r=>hit(b,r))||segs.some(g=>g.x>x-6&&g.x<x+bw+6&&g.y2>y-4&&g.y1<y+bh+4))continue;
+   const d=Math.hypot(x+bw/2-W/2,(y+bh/2-H*0.42)*1.3);if(!best||d<best.d)best={x,y,d};}
+  if(best){mid.style.left=(best.x+bw/2)+'px';mid.style.top=(best.y+bh/2)+'px';}else{mid.style.left='50%';mid.style.top=(44+(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--st'))||0))+'px';}}
+ if(mid.querySelector('.cm1').style.display!=='none')mid.style.left='50%';mid.style.display='flex';
+ if(nDown)dock.classList.add('coachUp');}
+$('miTips').onclick=()=>coachOpen();
+$('coach').addEventListener('click',()=>coachClose());
+addEventListener('keydown',e=>{if(coachOn&&e.key==='Escape')coachClose();});
+addEventListener('resize',()=>{if(coachOn)coachLayout();});
+
 document.addEventListener('click',e=>{if($('menu').classList.contains('open')&&!$('menu').contains(e.target)&&!$('bMenu').contains(e.target))setMenu(false);});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('menu').classList.contains('open')){setMenu(false);$('bMenu').focus({preventScroll:true});}});
 $('setDone').onclick=()=>{panel(null);$('bMenu').focus({preventScroll:true});};
@@ -1248,7 +1355,7 @@ function buildMine(){const now=Date.now(),rows=CUSTOM.map(c=>({c,e:nextOf(c)})).
  $('myEmpty').textContent=rows.length?'Tap one to edit it, or switch it off to hide it.':'Tap the plus button to add birthdays, anniversaries and other moments. Each one gets its own celebration and card.';
  $('myH').textContent='Your events'+(rows.length?' ('+rows.length+')':'');shareUI();
  {const b=$('svBox');b.hidden=!SHARED;if(SHARED){const ev=normList(SHARED.events);const dead=SHARED.gone&&!ev.length;$('svH').textContent=dead?'Shared link':(SHARED.name?SHARED.name+"'s":'Shared')+' events ('+ev.length+')';
-  $('svNote').textContent=dead?"This link isn't shared anymore.":SHARED.gone?"This link isn't shared anymore, so these may be out of date.":'Shared with you by link. You can see them here and on the timeline, but not change them.'+(SVS?' You are seeing '+(SHARED.name?SHARED.name+"'s":'their')+" menu switches and labels for this visit; your own settings come back when you tap Stop viewing.":'');
+  $('svNote').textContent=dead?"This link isn't shared anymore.":SHARED.gone?"This link isn't shared anymore, so these may be out of date.":'Shared with you by link. You can see them here and on the timeline, but not change them.'+(SVS?' You are seeing '+(SHARED.name?SHARED.name+"'s":'their')+" menu switches and labels for this visit; your own settings come back when you tap Stop showing these.":'');
   $('svl').innerHTML=ev.map(c=>'<div><i style="background:'+CATS[c.cat].col+'"></i><span>'+esc(c.title||CATS[c.cat].label)+'<small>'+esc(CATS[c.cat].label)+' · '+esc(c.date)+(c.repeat?' · every year':'')+'</small></span></div>').join('');}}
  $('pCity').querySelector('em').textContent=PLACE?'Change':'Add';$('pCityT').innerHTML=PLACE?esc(PLACE.n):'Add your city for sunrise and sunset';syncUI();
  $('myl').innerHTML=rows.map(({c,e})=>'<div class="mrow'+(c.off?' off':'')+'"><button data-id="'+esc(c.id)+'" class="'+(e.t<now?'past':'')+'"><i class="cust" style="background:'+e.col+';--c:'+e.col+'"></i><span><b>'+esc(e.name)+'</b><small>'+esc(CATS[c.cat].label)+(c.repeat?' · yearly':'')+' · '+fMyD.format(new Date(rMin(e.t)))+'</small></span><em>'+(c.off?'Off':e.t>now?'in '+dur(e.t-now).replace(/ \d+ h.*$| \d+ min.*$| \d+ s$/,''):'')+'</em></button><label class="sw msw"><input type="checkbox" data-id="'+esc(c.id)+'"'+(c.off?'':' checked')+' aria-label="Show '+esc(e.name)+'"><span></span></label></div>').join('');}

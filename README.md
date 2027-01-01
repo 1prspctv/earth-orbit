@@ -41,4 +41,4 @@ Setup: import this repo as a Vercel project, connect an Upstash Redis database t
 
 - Full Moon picture (`moon/nasa_*.webp`): NASA's Scientific Visualization Studio, "Moon Phase and Libration, 2023" (https://svs.gsfc.nasa.gov/5048), made from Lunar Reconnaissance Orbiter data. NASA material is not protected by copyright. Cropped to the disc and resized. It loads only shortly before a full moon celebration.
 - Moon surface map on the 3D Moon (`moon/moonmap_*.webp`): NASA's Scientific Visualization Studio, "CGI Moon Kit" colour map (https://svs.gsfc.nasa.gov/4720), from the LROC wide-angle camera mosaic. Resized. The 1024 px map loads after the page is up; the 1536 px map only when the globe view opens.
-- Zodiac characters on the Chinese New Year seal (`cny/zodiac.woff2`): a 12-character subset of Noto Serif TC Black, under the SIL Open Font License 1.1 (see `cny/OFL.txt`). It loads only after Chinese New Year is switched on.
+- Zodiac characters on the Lunar New Year seal (`cny/zodiac.woff2`): a 12-character subset of Noto Serif TC Black, under the SIL Open Font License 1.1 (see `cny/OFL.txt`). It loads only after Lunar New Year is switched on.

@@ -15,6 +15,8 @@ An interactive 3D view of Earth orbiting the sun, showing the exact date and tim
 - Reminders: a bell on the event card and on every upcoming event in the Events list opens Remind me. Pick when to be alerted (at the time, 1 hour, 1 day or 1 week before), then add the event to your own calendar: "Add to my calendar" downloads a calendar file with the alert built in (Apple Calendar, Outlook, phone calendars), and "Add to Google Calendar" opens Google's own add-event page. Yearly birthdays and anniversaries repeat yearly at the same local time. The calendar file comes from `api/ics.js` on Vercel, which stores nothing. A calendar keeps its own copy, so a reminder doesn't follow later edits to an event.
 - Where each eclipse can be seen, 2026 to 2100: on an eclipse day the globe shows the path of totality or the ring of fire, the area that sees a partial eclipse, or for a lunar eclipse the side of Earth where the Moon is up, and the globe button turns Earth to face it. The eclipse card names the places. Worked out offline with PyEphem and checked against NASA's eclipse catalog (all 341 eclipses match in type and date).
 - Add your own events (birthday, anniversary, personal, work, other) with a title, card text and a celebration for each category. They're saved in the visitor's browser, and can also be saved under a name and 4-digit PIN to load on other devices (see below).
+- Meteor showers and comets: ten showers a year at their peaks, and a few brighter comets, including Halley in 2061, with the best hour and a realistic count for your city and whether the Moon gets in the way. Off at first; turn it on under More events in the menu.
+- Night sky: the fourth view shows the sky over your city for the time shown, with stars, constellations, planets and the Moon. Drag to look around, pinch to zoom, and tap anything to see what it is. The star data loads only when the view opens.
 
 Event times use Meeus, *Astronomical Algorithms*, chapter 27, with a Delta T correction. They match published times to within about a minute.
 
@@ -42,3 +44,8 @@ Setup: import this repo as a Vercel project, connect an Upstash Redis database t
 - Full Moon picture (`moon/nasa_*.webp`): NASA's Scientific Visualization Studio, "Moon Phase and Libration, 2023" (https://svs.gsfc.nasa.gov/5048), made from Lunar Reconnaissance Orbiter data. NASA material is not protected by copyright. Cropped to the disc and resized. It loads only shortly before a full moon celebration.
 - Moon surface map on the 3D Moon (`moon/moonmap_*.webp`): NASA's Scientific Visualization Studio, "CGI Moon Kit" colour map (https://svs.gsfc.nasa.gov/4720), from the LROC wide-angle camera mosaic. Resized. The 1024 px map loads after the page is up; the 1536 px map only when the globe view opens.
 - Zodiac characters on the Lunar New Year seal (`cny/zodiac.woff2`): a 12-character subset of Noto Serif TC Black, under the SIL Open Font License 1.1 (see `cny/OFL.txt`). It loads only after Lunar New Year is switched on.
+
+## Data credits
+
+- Night sky: star, constellation and Milky Way data from d3-celestial, © 2015 Olaf Frohn, BSD 3-Clause (see `sky/LICENSE.txt`). Stars from XHIP (Anderson & Francis, 2012); Milky Way outlines by Jose R. Vieira. Planet positions from JPL's approximate elements.
+- Meteor shower data: International Meteor Organization 2027 calendar.

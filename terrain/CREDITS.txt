@@ -1,0 +1,5 @@
+Close-up Earth pictures in this folder are made from public-domain sources:
+Heights: GMTED2010 data courtesy of the U.S. Geological Survey; ETOPO1 Global Relief Model, NOAA National Centers for Environmental Information (not for navigation). Downloaded as Terrain Tiles on AWS (Mapzen/Tilezen).
+Surface color: Blue Marble Next Generation, NASA Earth Observatory (Reto Stockli, NASA GSFC).
+City lights: NASA Earth Observatory night lights.
+Changes: heights turned into slopes and shading, sea floor colored by depth, lakes recolored, cut into small WebP pictures.

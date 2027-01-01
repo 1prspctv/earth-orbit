@@ -19,6 +19,7 @@ An interactive 3D view of Earth orbiting the sun, showing the exact date and tim
 - Night sky: the fourth view shows the sky over your city for the time shown, with stars, constellations, planets and the Moon. Drag to look around, pinch to zoom, and tap anything to see what it is. The star data loads only when the view opens.
 - Moons: in the solar system view, tap a planet or pinch toward it to see its major moons (20 in all, including Jupiter's four and Saturn's seven) at their real positions, with detailed planet surfaces. Tap a moon to fly to it. Play slows down near a planet.
 - Your city on the globe: a push pin marks the city you picked, and when it's round the back a small button with its name turns the globe to it.
+- Close-up Earth: zoom in on the globe and NASA's real surface fades in, with shaded mountains and ocean trenches and real city lights at night. The pictures load only when you zoom in.
 
 Event times use Meeus, *Astronomical Algorithms*, chapter 27, with a Delta T correction. They match published times to within about a minute.
 
@@ -52,3 +53,4 @@ Setup: import this repo as a Vercel project, connect an Upstash Redis database t
 - Night sky: star, constellation and Milky Way data from d3-celestial, © 2015 Olaf Frohn, BSD 3-Clause (see `sky/LICENSE.txt`). Stars from XHIP (Anderson & Francis, 2012); Milky Way outlines by Jose R. Vieira. Planet positions from JPL's approximate elements.
 - Meteor shower data: International Meteor Organization 2027 calendar.
 - Moons: positions from the IAU/WGCCRE 2015 rotation models, IMCCE satellite theories, and Yuan et al. 2021 (Astronomy & Astrophysics, Triton). Surfaces are drawn by code.
+- Close-up Earth: heights from GMTED2010 (U.S. Geological Survey) and ETOPO1 (NOAA National Centers for Environmental Information); surface from NASA's Blue Marble Next Generation; city lights from NASA Earth Observatory. See `terrain/CREDITS.txt`.

@@ -1,4 +1,4 @@
-# Earth orbit: solstices and equinoxes
+# Orbital Calendar
 
 An interactive 3D view of Earth orbiting the sun, showing the exact date and time of each year's solstices and equinoxes from 2026 to 2100, in the viewer's own time zone.
 

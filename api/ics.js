@@ -40,8 +40,18 @@ function build(q, now) {
   let uidPart;
   // Yearly events (birthdays, anniversaries) use the person's own wall-clock
   // time with no zone ("floating"), so they stay at the same local time every year.
+  // Holidays (h) are all-day entries that repeat by their own rule, like the 4th Thursday in November.
+  const hr = /^(?:f-(\d{2})-(\d{2})|n-(0[1-9]|1[0-2])-([1-5])-([0-6]))$/.exec(String(q.h || '')), hd = /^(\d{4})(\d{2})(\d{2})$/.exec(String(q.f || ''));
+  const day = !!(hr && hd);
   const fl = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})$/.exec(String(q.f || ''));
-  if (q.r === '1' && fl) {
+  if (day) {
+    const d0 = new Date(Date.UTC(+hd[1], +hd[2] - 1, +hd[3])), d1 = new Date(d0.getTime() + 864e5);
+    if (+hd[1] < 2000 || +hd[1] > 2200 || d0.getUTCMonth() !== +hd[2] - 1 || d0.getUTCDate() !== +hd[3]) throw new Error('bad time');
+    const ymd = d => d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate());
+    lines.push('DTSTART;VALUE=DATE:' + ymd(d0), 'DTEND;VALUE=DATE:' + ymd(d1));
+    lines.push('RRULE:FREQ=YEARLY' + (hr[3] ? ';BYMONTH=' + +hr[3] + ';BYDAY=' + (hr[4] === '5' ? '-1' : hr[4]) + ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'][+hr[5]] : hr[1] === '02' && hr[2] === '29' ? ';BYMONTH=2;BYMONTHDAY=-1' : ''));
+    uidPart = 'h' + q.h;
+  } else if (q.r === '1' && fl) {
     const [, Y, M, D, h, m] = fl;
     const dd = new Date(Date.UTC(+Y, +M - 1, +D));
     if (+Y < 2000 || +Y > 2200 || dd.getUTCMonth() !== +M - 1 || dd.getUTCDate() !== +D || +h > 23 || +m > 59) throw new Error('bad time');
@@ -62,7 +72,7 @@ function build(q, now) {
   const h = require('crypto').createHash('sha256').update(uidPart + '|' + title).digest('hex').slice(0, 20);
   lines.push('UID:' + h + '@solstice.medalkatz.com', 'DTSTAMP:' + utc(now), 'SUMMARY:' + esc(title));
   lines.push('DESCRIPTION:' + esc((desc ? desc + '\n\n' : '') + 'From ' + SITE), 'URL:' + SITE, 'TRANSP:TRANSPARENT');
-  lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(title), 'TRIGGER:' + (alert ? '-PT' + alert + 'M' : 'PT0M'), 'END:VALARM');
+  lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(title), 'TRIGGER:' + (day ? (alert >= 1440 ? '-PT' + (alert / 60 - 9) + 'H' : 'PT9H') : alert ? '-PT' + alert + 'M' : 'PT0M'), 'END:VALARM');
   lines.push('END:VEVENT', 'END:VCALENDAR');
   return { text: lines.map(fold).join('\r\n') + '\r\n', title };
 }

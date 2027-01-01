@@ -20,6 +20,7 @@ An interactive 3D view of Earth orbiting the sun, showing the exact date and tim
 - Moons: in the solar system view, tap a planet or pinch toward it to see its major moons (20 in all, including Jupiter's four and Saturn's seven) at their real positions, with detailed planet surfaces. Tap a moon to fly to it. Play slows down near a planet.
 - Your city on the globe: a push pin marks the city you picked, and when it's round the back a small button with its name turns the globe to it.
 - Close-up Earth: zoom in on the globe and NASA's real surface fades in, with shaded mountains and ocean trenches and real city lights at night. The pictures load only when you zoom in.
+- Holidays: US federal holidays, on at first, with the actual date and a note when the day off moves to a weekday. Each has its own celebration of small items drifting across the view. The list can be edited (rename, switch off, add your own by date or rule like the 4th Thursday in November), and the edits save with your name and PIN. Names on the orbit start off.
 
 Event times use Meeus, *Astronomical Algorithms*, chapter 27, with a Delta T correction. They match published times to within about a minute.
 
@@ -54,3 +55,4 @@ Setup: import this repo as a Vercel project, connect an Upstash Redis database t
 - Meteor shower data: International Meteor Organization 2027 calendar.
 - Moons: positions from the IAU/WGCCRE 2015 rotation models, IMCCE satellite theories, and Yuan et al. 2021 (Astronomy & Astrophysics, Triton). Surfaces are drawn by code.
 - Close-up Earth: heights from GMTED2010 (U.S. Geological Survey) and ETOPO1 (NOAA National Centers for Environmental Information); surface from NASA's Blue Marble Next Generation; city lights from NASA Earth Observatory. See `terrain/CREDITS.txt`.
+- Holiday celebration pictures (`holiday/`): made for this site in Blender, with no outside material.

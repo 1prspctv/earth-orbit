@@ -75,6 +75,39 @@ function cleanEvents(a) {
   return out;
 }
 
+// Holidays are saved as changes only: {id: {n name, b card text, r rule, f celebration, o day-off note, x off, d removed, u changed at}}.
+// Accounts from before holidays have no 'hol' at all, which means the default list.
+const HOL_DEF = new Set(['ny', 'mlk', 'pres', 'mem', 'june', 'july', 'labor', 'col', 'vet', 'thx', 'xmas']);
+const MAX_HOL = 80, HOL_FORGET = 400 * 864e5; // entries kept; removed ones are dropped after 400 days
+const ruleOk = r => typeof r === 'string' && /^(f-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])|n-(0[1-9]|1[0-2])-[1-5]-[0-6])$/.test(r);
+function cleanHol(o) {
+  const out = {};
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return out;
+  for (const id of Object.keys(o).slice(0, 200)) {
+    const c = o[id];
+    if (!/^[a-z0-9]{2,32}$/i.test(id) || id in Object.prototype || !c || typeof c !== 'object') continue;
+    const def = HOL_DEF.has(id), r = { u: Number.isFinite(+c.u) ? Math.min(Date.now() + 6e4, Math.max(0, Math.floor(+c.u))) : 0 };
+    if (c.d) { if (!def && Date.now() - r.u < HOL_FORGET) out[id] = { d: 1, u: r.u }; continue; }
+    if (typeof c.n === 'string' && c.n.trim()) r.n = c.n.trim().slice(0, 60);
+    if (typeof c.b === 'string') r.b = c.b.slice(0, 240);
+    if (ruleOk(c.r)) r.r = c.r;
+    if (typeof c.f === 'string' && /^[a-z]{2,12}$/.test(c.f)) r.f = c.f;
+    if (c.o === 0 || c.o === 1) r.o = c.o;
+    if (c.x) r.x = 1;
+    if (!def && (!r.n || !r.r)) continue;
+    out[id] = r;
+  }
+  return out;
+}
+// merged one holiday at a time, newest change first, so a device that sends an old list can't wipe a newer one
+function mergeHol(a, b) {
+  const m = { ...a };
+  for (const k of Object.keys(b)) if (!m[k] || b[k].u > (m[k].u || 0)) m[k] = b[k];
+  const ids = Object.keys(m);
+  if (ids.length > MAX_HOL) ids.sort((p, q) => (!!m[p].d - !!m[q].d) || (m[q].u - m[p].u)).slice(MAX_HOL).forEach(k => { if (!HOL_DEF.has(k)) delete m[k]; });
+  return m;
+}
+
 function clientIp(req) {
   const f = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
   return f || String(req.headers['x-real-ip'] || '') || 'unknown';
@@ -99,7 +132,7 @@ async function getAcct(key) {
   const s = await redis(['GET', key]);
   return s ? JSON.parse(s) : null;
 }
-const view = a => ({ name: a.name, events: a.events, rev: a.rev, share: a.share || null });
+const view = a => ({ name: a.name, events: a.events, hol: a.hol || {}, rev: a.rev, share: a.share || null });
 // view-only share links: a long random code maps to the account; the code is not the name or PIN
 const shareKey = code => P + 'share:' + sha(code);
 async function dropShare(acct) { if (acct.share) await redis(['DEL', shareKey(acct.share)]); delete acct.share; }
@@ -118,7 +151,7 @@ async function act(body, ip) {
     const events = cleanEvents(body.events || []);
     if ((await count(P + 'rl:claim:' + ip)) >= LIMITS.claim[0]) throw new HttpError(429, 'Too many new names from here today. Please try tomorrow.');
     const salt = crypto.randomBytes(16).toString('hex');
-    const acct = { name, salt, pin: hashPin(pin, salt), events, rev: 1, created: Date.now(), updated: Date.now() };
+    const acct = { name, salt, pin: hashPin(pin, salt), events, hol: cleanHol(body.hol), rev: 1, created: Date.now(), updated: Date.now() };
     const ok = await redis(['SET', key, JSON.stringify(acct), 'NX']);
     if (!ok) throw new HttpError(409, 'That name is taken. Please pick another.', { taken: true });
     await hit(P + 'rl:claim:' + ip, LIMITS.claim[1]);
@@ -150,7 +183,9 @@ async function act(body, ip) {
     const { key, acct } = await fromToken(body.token);
     const events = cleanEvents(body.events);
     if (Number(body.rev) !== acct.rev) throw new HttpError(409, 'Your events changed on another device.', view(acct));
-    acct.events = events; acct.rev += 1; acct.updated = Date.now();
+    acct.events = events; acct.rev += 1;
+    if ('hol' in body) acct.hol = mergeHol(acct.hol || {}, cleanHol(body.hol)); // an older copy of the page sends none: keep what's saved
+    acct.updated = Date.now();
     await redis(['SET', key, JSON.stringify(acct)]);
     return view(acct);
   }
@@ -176,7 +211,10 @@ async function act(body, ip) {
     const i = v.lastIndexOf('|'), key = v.slice(0, i);
     const acct = await getAcct(key);
     if (!acct || acct.salt !== v.slice(i + 1) || acct.share !== code) throw new HttpError(404, "This link isn't shared anymore.", { gone: true });
-    return { name: acct.name, events: (acct.events || []).filter(c => !c.off).map(({ u, off, ...c }) => c) };
+    // holidays: a switched-off default is only named as off, and switched-off or removed ones the person added are left out
+    const hol = {};
+    for (const [id, { u, ...c }] of Object.entries(acct.hol || {})) { if (c.d || (c.x && !HOL_DEF.has(id))) continue; hol[id] = c.x ? { x: 1 } : c; }
+    return { name: acct.name, events: (acct.events || []).filter(c => !c.off).map(({ u, off, ...c }) => c), hol };
   }
 
   if (action === 'delete') {

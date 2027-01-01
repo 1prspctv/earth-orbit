@@ -1712,6 +1712,14 @@ addEventListener('keydown',e=>{if(coachOn&&e.key==='Escape')coachClose();});
 addEventListener('resize',()=>{if(coachOn)coachLayout();});
 // /tips link: show the tips for 2 s, fade them over 4 s while the controls hold still, then the controls move
 // down, the address becomes the plain page and a small tip points at the menu button for 4 s
+// a celebration is playing while its card shows or any of its items are still moving
+// (a 3D effect counts until its last item has faded; one with no items, like an eclipse tint, counts until it ends)
+function celebBusy(){const gp=GFX.parts||[];return !!(window.celebDue||document.body.classList.contains('celeb')||parts.length||HI.length||
+ (GFX.ev&&(!gp.length||gp.some(q=>q.life<(q.delay||0)+(q.max||0)))));}
+// run f once the page has started: at once when nothing celebrates, else once all has been calm for half a second (at most 25 s of waiting)
+function tipsWhenCalm(f){const t0=performance.now();let calm=0,seen=0;const tick=()=>{if(performance.now()-t0>25000){f();return;}
+ if(!window.pageStarted&&performance.now()-t0<4000){calm=0;setTimeout(tick,150);return;}
+ const b=celebBusy();if(b)seen=1;calm=b?0:calm+1;if(calm>=(seen?4:1)){f();return;}setTimeout(tick,150);};tick();}
 let coachFl=null;const RMOT=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function tipHint(){const b=$('bMenu');if(coachOn||!b)return;const r=b.getBoundingClientRect();if(!r.width)return;let h=$('tipHint');
  if(!h){h=document.createElement('div');h.id='tipHint';h.setAttribute('role','status');h.textContent='You can open Tips from the menu';document.body.appendChild(h);h.addEventListener('click',()=>tipHintOff());}
@@ -1733,7 +1741,7 @@ function tipHintOff(){const h=$('tipHint');if(!h||!h.classList.contains('on'))re
    tipHintWait();}};
   coachFl.t1=setTimeout(()=>{if(!coachFl)return;c.style.transition='opacity 4s ease-in-out';c.style.opacity='0';
    coachFl.t2=setTimeout(()=>coachClose(),4000);},2000);};
- const go=()=>{(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(flash,150))));};
+ const go=()=>{(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>tipsWhenCalm(flash),150))));};
  if(document.readyState==='complete')go();else addEventListener('load',go,{once:true});})();
 
 document.addEventListener('click',e=>{if($('menu').classList.contains('open')&&!$('menu').contains(e.target)&&!$('bMenu').contains(e.target))setMenu(false);});
@@ -2930,7 +2938,7 @@ function start(d){if(d&&d.t){S.t=d.live?Date.now():clampT(d.t);S.live=!!d.live;S
  setOrbitView(false);if(d&&d.globe)setGlobeView(false);syncBtns();updateCard();if(noGL){$('load').textContent='This browser can\'t draw 3D graphics, so the orbit is hidden. The times, countdown and events still work.';$('load').className='note';}else $('load').remove();requestAnimationFrame(frame);
  // on a solstice, equinox or (when shown) cross-quarter day in the viewer's local date, play its celebration once per page load
  const td=new Date(Date.now()),same=x=>{const e=new Date(x);return e.getFullYear()===td.getFullYear()&&e.getMonth()===td.getMonth()&&e.getDate()===td.getDate();};
- const tds=evAll(td.getFullYear()).filter(e=>same(e.t)),today=tds.find(e=>!e.hol&&!e.full)||tds.find(e=>e.hol)||tds[0];if(today){if(today.full)fmLoad();setTimeout(()=>celebrate(today),1200);}}
+ const tds=evAll(td.getFullYear()).filter(e=>same(e.t)),today=tds.find(e=>!e.hol&&!e.full)||tds.find(e=>e.hol)||tds[0];if(today){if(today.full)fmLoad();window.celebDue=1;setTimeout(()=>{window.celebDue=0;celebrate(today);},1200);}window.pageStarted=1;}
 addEventListener('resize',()=>{resize();if(!S.globe&&!tween&&mnS.f<0){const dir=cam.position.clone().normalize();const dd=cam.position.length();if(dd<fitDist()*0.9||dd>fitDist()*1.6)cam.position.copy(dir.multiplyScalar(fitDist()));}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){prevF=performance.now();syncPull();}});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

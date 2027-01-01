@@ -2280,39 +2280,11 @@ function drawFx(dt){fxc.clearRect(0,0,W,H);if(!parts.length)return;const c=fxc;
 /* ---------- card ---------- */
 let lastCard=0;
 // ---------- facts: things that happened on a date, and general facts ----------
-// Each fact has a sentence for the banner, a little more for the card, and the page that backs it. All checked on those pages on January 1, 2027 (facts-checked.csv).
+// Each fact has a sentence for the banner, a little more for the card, and the page that backs it. All checked on those pages on January 1, 2027.
 // {miles|metric} shows the units the visitor uses. A page is written as a site's letter, a colon and the rest of its address:
-const FCT_SRC={s:['https://science.nasa.gov/','NASA'],n:['https://www.nasa.gov/','NASA'],j:['https://www.jpl.nasa.gov/','NASA'],d:['https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=','NASA'],e:['https://eclipse.gsfc.nasa.gov/','NASA'],f:['https://nssdc.gsfc.nasa.gov/','NASA'],x:['https://exoplanetarchive.ipac.caltech.edu/','NASA'],w:['https://www.weather.gov/','the National Weather Service'],p:['https://www.planetary.org/','The Planetary Society'],k:['https://earthsky.org/','EarthSky'],u:['https://wxguys.ssec.wisc.edu/','the University of Wisconsin'],a:['https://www.amsmeteors.org/','the American Meteor Society']};
-// [month-day, year, banner sentence, more, page]. Keep a banner sentence to about 75 letters so that it fits two lines.
-const FCT_HIST=[
-['01-01',1801,'Giuseppe Piazzi spots Ceres, the first object found in the asteroid belt.','He saw it from the observatory in Palermo, Sicily, and told the press it was a comet. Since 2006 Ceres has counted as a dwarf planet.','j:news/ceres-keeping-well-guarded-secrets-for-215-years/'],
-['01-01',2019,'New Horizons flies past Arrokoth, the farthest world explored up close so far.','Arrokoth is about {22 miles|35 km} long and shaped like a flattened snowman. It’s about {4 billion miles|6.5 billion km} from the Sun.','s:solar-system/kuiper-belt/arrokoth-2014-mu69/facts/'],
-['01-07',1610,'Galileo sees three “stars” beside Jupiter. They turn out to be its moons.','He soon saw a fourth. They were the first things found circling something other than Earth or the Sun.','s:jupiter/jupiter-moons/ganymede/exploration/'],
-['01-14',2005,'The Huygens probe lands on Titan, the first landing in the outer solar system.','Europe built the probe, and NASA’s Cassini spacecraft carried it to Saturn. It sent back pictures on the way down and from the ground.','s:saturn/moons/titan/exploration/'],
-['01-31',1958,'Explorer 1, the first American satellite, goes into orbit.','Its instruments found the belts of radiation around Earth. They’re named after James Van Allen, the scientist behind the experiment.','n:history/sputnik/index.html'],
-['02-18',1930,'Clyde Tombaugh discovers Pluto.','It was counted as the ninth planet until 2006, when astronomers made it a dwarf planet.','n:image-article/pluto-past-future/'],
-['03-13',1781,'William Herschel finds Uranus, and at first takes it for a comet.','Only six planets were known before it. Herschel wanted to name it after King George III, but astronomers in other countries objected.','s:missions/hubble/240-years-ago-astronomer-william-herschel-identifies-uranus-as-the-seventh-planet/'],
-['03-18',1965,'Alexei Leonov takes the first walk in space.','He floated out of an airlock on the Soviet ship Voskhod 2. The first American spacewalk came less than three months later.','n:history/space-station-20th-spacewalking-history/'],
-['04-12',1961,'Yuri Gagarin becomes the first person in space, for 108 minutes.','His ship, Vostok 1, flew at about {17,000 mph|27,400 km/h}. He ejected before it landed and came down by parachute.','n:image-article/april-1961-first-human-entered-space/'],
-['04-12',1981,'Columbia lifts off on the first space shuttle flight.','John Young, who had walked on the Moon, flew it with Robert Crippen. It was 20 years to the day after Yuri Gagarin’s flight.','n:image-article/an-historic-day-human-spaceflight/'],
-['04-24',1990,'The Hubble Space Telescope launches aboard the shuttle Discovery.','The crew set it free the next day, about {380 miles|612 km} up. It’s {43 feet|13 meters} long.','s:mission/hubble/observatory/missions-to-hubble/deployment/'],
-['06-03',1965,'Ed White takes the first American spacewalk. It lasts 36 minutes.','White floated out of the Gemini 4 capsule, less than three months after Alexei Leonov took the first walk in space.','n:history/space-station-20th-spacewalking-history/'],
-['06-16',1963,'Valentina Tereshkova, the first woman in space, starts her 48 orbits.','She flew on Vostok 6 and spent almost three days in orbit.','n:history/sally-ride-and-valentina-tereshkova-changing-the-course-of-human-space-exploration/'],
-['06-18',1983,'Sally Ride becomes the first American woman in space.','She flew on the shuttle Challenger as one of three mission specialists, and went back to space in October 1984.','n:history/sally-ride-and-valentina-tereshkova-changing-the-course-of-human-space-exploration/'],
-['07-14',2015,'New Horizons passes {7,750 miles|12,500 km} above Pluto.','The trip took almost ten years. The spacecraft went by at more than {30,000 mph|48,000 km/h}.','n:news-release/nasas-three-billion-mile-journey-to-pluto-reaches-historic-encounter/'],
-['07-20',1969,'Armstrong and Aldrin land on the Moon. They stay 21 hours 36 minutes.','They came down in the lunar module Eagle, explored on foot, took photos and collected samples of the ground.','n:image-article/explorers-on-the-moon-apollo-11-landing/'],
-['08-17',1877,'Asaph Hall discovers Phobos, a moon that circles Mars three times a day.','Phobos is only about {17 miles|27 km} long. It flies so low that it can’t always be seen from some places on Mars.','s:mars/moons/phobos/'],
-['08-20',1977,'Voyager 2 launches. It goes on to pass all four giant planets.','It left about two weeks before Voyager 1. In 1989 it became the first spacecraft to fly by Neptune.','s:mission/voyager/fast-facts/'],
-['08-25',2012,'Voyager 1 becomes the first spacecraft to enter interstellar space.','Out there the Sun’s stream of particles gives way to the space between the stars. Every year Voyager 1 gets farther by about 3.6 times the distance from Earth to the Sun.','s:mission/voyager/fast-facts/'],
-['09-05',1977,'Voyager 1 launches. It becomes the farthest thing people have ever sent.','It took that record from Pioneer 10 on February 17, 1998, and it moves faster than its twin, Voyager 2.','s:mission/voyager/fast-facts/'],
-['09-23',1846,'Johann Galle finds Neptune, 1 degree from where math said it would be.','Urbain Le Verrier had worked out where to look, because something was pulling on Uranus. Neptune’s moon Triton was found 17 days later.','n:history/175-years-ago-astronomers-discover-neptune-the-eighth-planet/'],
-['10-04',1957,'Sputnik, the size of a beach ball, becomes the first satellite.','It weighed {184 pounds|84 kg} and took about 98 minutes to go around Earth.','n:history/sputnik/index.html'],
-['11-05',2018,'Voyager 2 enters interstellar space, six years after Voyager 1.','Both are still heading outward. Every year Voyager 2 gets farther by about 3.3 times the distance from Earth to the Sun.','s:mission/voyager/fast-facts/'],
-['11-12',2014,'Philae makes the first landing on a comet.','It took seven hours to come down from the Rosetta spacecraft, after more than ten years in space. The comet’s name is 67P/Churyumov-Gerasimenko.','j:news/rosettas-philae-makes-historic-first-landing-on-a-comet/'],
-['11-20',1998,'Zarya, the first piece of the International Space Station, launches.','It went up on a Proton rocket from Kazakhstan and was the young station’s first control module.','n:image-article/20-years-ago-construction-began-international-space-station/'],
-['12-14',1972,'Apollo 17 lifts off from the Moon, ending the last Apollo landing.','Gene Cernan and Harrison Schmitt had stayed a record 75 hours and collected more rock than they expected.','n:history/50-years-ago-apollo-17-heads-home-to-earth/'],
-['12-24',1968,'Bill Anders takes the “Earthrise” photo from Moon orbit.','He was there with Frank Borman and Jim Lovell on Apollo 8, the first flight to take people into orbit around the Moon.','n:image-article/this-week-nasa-history-apollo-8-captures-earthrise-dec-24-1968/'],
-['12-25',2021,'The James Webb Space Telescope launches on a {million-mile|1.5 million km} trip.','It went up folded inside an Ariane 5 rocket from French Guiana. The trip took 29 days.','s:mission/webb/launch/']];
+const FCT_SRC={s:['https://science.nasa.gov/','NASA'],n:['https://www.nasa.gov/','NASA'],j:['https://www.jpl.nasa.gov/','NASA'],d:['https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=','NASA'],e:['https://eclipse.gsfc.nasa.gov/','NASA'],f:['https://nssdc.gsfc.nasa.gov/','NASA'],x:['https://exoplanetarchive.ipac.caltech.edu/','NASA'],w:['https://www.weather.gov/','the National Weather Service'],p:['https://www.planetary.org/','The Planetary Society'],k:['https://earthsky.org/','EarthSky'],u:['https://wxguys.ssec.wisc.edu/','the University of Wisconsin'],a:['https://www.amsmeteors.org/','the American Meteor Society'],m:['https://mathshistory.st-andrews.ac.uk/Biographies/','the University of St Andrews'],q:['https://en.wikipedia.org/wiki/','Wikipedia'],z:['https://www.astronomy.com/today-in-the-history-of-astronomy/','Astronomy magazine'],E:['https://www.esa.int/Science_Exploration/Space_Science/','the European Space Agency'],A:['https://aas.org/','the American Astronomical Society'],G:['https://news.agu.org/','the American Geophysical Union'],M:['https://www.amnh.org/','the American Museum of Natural History'],O:['https://eso.org/','the European Southern Observatory']};
+// Dates: [month-day, year (minus for BC), banner sentence, more, page]. Keep a banner sentence to about 75 letters so that it fits two lines.
+let FCT_HIST=[]; // comes from facts/history.js, see fctGet
 // [banner sentence, more, page]
 const FCT_ANY=[
 ['A day on Venus is longer than its year: 243 Earth days against 225.','A day here means one full turn. Venus turns extremely slowly, and backward compared with Earth.','s:venus/venus-facts/'],
@@ -2321,7 +2293,7 @@ const FCT_ANY=[
 ['Jupiter has the shortest day of any planet, under 10 hours.','That’s how fast a planet 11 times as wide as Earth turns. Its year lasts about 12 of ours.','s:jupiter/jupiter-facts/'],
 ['Jupiter weighs more than twice as much as all the other planets together.','It’s 11 times as wide as Earth, and its Great Red Spot is a storm bigger than our whole planet.','s:jupiter/jupiter-facts/'],
 ['Saturn is less dense than water.','It’s the only planet that is. It’s a giant ball made mostly of hydrogen and helium.','s:saturn/facts/'],
-['Saturn has at least 274 moons, more than any other planet.','That was the count of confirmed moons in March 2025.','s:saturn/facts/'],
+['In 2025 the count of Saturn’s known moons reached 274.','That was the count of confirmed moons in March that year, more than for any other planet.','s:saturn/facts/'],
 ['Saturn’s main rings are typically only about {30 feet|10 meters} thick.','Yet the whole ring system reaches as far as {175,000 miles|282,000 km} out from the planet.','s:saturn/facts/'],
 ['Each pole of Uranus gets a winter that lasts 21 years.','Uranus is tipped on its side, so it circles the Sun like a rolling ball. One trip takes about 84 Earth years.','s:uranus/facts/'],
 ['Neptune’s winds blow at over {1,200 mph|2,000 km/h}, the fastest in the solar system.','Even the strongest winds on Earth reach only about {250 mph|400 km/h}.','s:neptune/facts/'],
@@ -2331,9 +2303,9 @@ const FCT_ANY=[
 ['The Sun takes about 230 million years to circle the Milky Way once.','It takes all of us along, at an average of about {450,000 mph|720,000 km/h}.','s:sun/facts/'],
 ['The Moon moves about {an inch|3 cm} farther from Earth each year.','It probably formed when something the size of Mars hit Earth, several billion years ago.','s:moon/facts/'],
 ['You could line up 30 Earths between here and the Moon.','The Moon is {238,855 miles|384,400 km} away on average. If Earth were the size of a nickel, the Moon would be about as big as a coffee bean.','s:moon/facts/'],
-['Space station crews see 16 sunrises and 16 sunsets every day.','The station goes around Earth in about 90 minutes, at {five miles|eight km} a second.','n:international-space-station/space-station-facts-and-figures/'],
+['In orbit near Earth, a day brings 16 sunrises and 16 sunsets.','One trip around takes the International Space Station about 90 minutes, at {five miles|eight km} a second.','n:international-space-station/space-station-facts-and-figures/'],
 ['Phobos is slowly falling toward Mars. It has about 50 million years left.','It gets about {six feet|1.8 meters} closer every hundred years. In the end it will hit Mars or break up into a ring.','s:mars/moons/phobos/'],
-['More than 6,000 planets are known around other stars.','Most were found when they crossed in front of their star and dimmed its light a little.','x:docs/counts_detail.html']];
+['Thousands of planets are known around other stars.','Most of the first 6,000 were found when they crossed in front of their star and dimmed its light a little.','x:docs/counts_detail.html']];
 // asteroids passing about as near as the Moon or nearer: [time (UTC), name, distance in millions of km], from JPL's close approach list
 const FCT_AST=[['2027-08-07T07:11',0,'1999 AN10',0.38985],['2028-06-26T05:23',0,'2001 WN5',0.24871],['2029-04-13T21:46',1,'Apophis',0.0316],['2041-04-08T02:58',0,'2012 UE34',0.11033],['2058-09-22T10:48',0,'2007 TV18',0.35195],['2065-05-28T01:12',0,'2005 WY55',0.33274],['2075-11-08T07:28',0,'2005 YU55',0.20127],['2100-04-26T07:54',0,'2011 JA',0.20781]];
 // ---------- facts for the day on screen ----------
@@ -2371,7 +2343,14 @@ const fctU=s=>s.replace(/\{([^|}]*)\|([^}]*)\}/g,(q,a,b)=>APS_MI?a:b),fctAny=i=>
 // a page's letter and the rest of its address -> [address, name of the site]
 function fctUrl(u){const q=FCT_SRC[u[0]];return [q[0]+u.slice(2),q[1]];}
 const FCT_APM='Earth’s path is slightly oval: about {91 million miles|147 million km} from the Sun in early January and {95 million|152 million} in early July. The seasons come from Earth’s tilt, not from this.',FCT_APU='s:image-article/apod-2025-january-4-welcome-to-perihelion/';
-let fctMemo={};
+let fctMemo={},fctLd=0,fctT0=0; // fctLd: 0 not asked, 1 on its way, 2 here, 3 didn't come
+function fctGet(){if(fctLd===1||fctLd===2)return;fctLd=1;const e=document.createElement('script');e.src='facts/history.js';e.fetchPriority='low';
+ e.onerror=()=>{e.remove();fctLd=3;};
+ e.onload=()=>{e.remove();if(!globalThis.FCT_YEAR){fctLd=3;return;}FCT_HIST=FCT_YEAR.split('\n').map(l=>{const q=l.split('\t');q[1]=+q[1];return q;});FCT_YEAR=null;fctLd=2;fctMemo={};
+  // the strip moves on to the day's event, unless someone is reading or has tapped through to another fact
+  if(fctDay&&fctDay!=='play'){const c=fctF;fctL=fctFor(S.t);if(fctI||fctOn())fctI=Math.max(0,fctL.findIndex(f=>c&&f.s===c.s));else if(!c||c.s!==fctL[0].s)fctPut(fctL[0]);}};
+ document.head.appendChild(e);}
+addEventListener('online',fctGet);
 function fctFor(t){const d=new Date(t),y=d.getFullYear(),mo=d.getMonth(),da=d.getDate(),real=new Date(),now=real.getFullYear()===y&&real.getMonth()===mo&&real.getDate()===da,key=y+'-'+mo+'-'+da+now+(PLACE?PLACE.lat+','+PLACE.lon:'');
  if(fctMemo.key===key)return fctMemo.v;
  const a=new Date(y,mo,da).getTime(),b=new Date(y,mo,da+1).getTime(),noon=new Date(y,mo,da,12).getTime(),on=x=>x>=a&&x<b,out=[];
@@ -2384,7 +2363,7 @@ function fctFor(t){const d=new Date(t),y=d.getFullYear(),mo=d.getMonth(),da=d.ge
  for(const q of FCT_AST)if(on(Date.parse(q[0]+'Z')))add('sky','Close pass',q[1]?'Apophis passes about '+(APS_MI?'20,000 miles':'32,000 km')+' above Earth today, closer than some satellites.':'Asteroid '+q[2]+' passes '+fctDist(q[3])+' away today, '+(q[3]>.3844?'about as far as':'nearer than')+' the Moon.',q[1]?'It’s about {1,100 feet|340 meters} wide. In Europe, Africa and Asia people may see it without a telescope. Something this big comes this close only once every few thousand years.':'The distance is from the center of Earth. This page lists the asteroid’s other passes too; its table is sorted by date.',q[1]?'s:solar-system/asteroids/apophis-facts/':'d:'+q[2].replace(' ','')+'&view=C');
  for(const m of MET)for(const Y of [y,y+1])if(on(metPeak(Y,m[3])))add('sky',m[2],'The meteors peak about now. They’re dust from '+FCT_MET[m[0]]+'.',FCT_METM[m[0]][0],FCT_METM[m[0]][1][1]===':'?FCT_METM[m[0]][1]:'s:solar-system/meteors-meteorites/'+FCT_METM[m[0]][1]+'/');
  // 2. on this date
- const md=pad(mo+1)+'-'+pad(da);for(const h of FCT_HIST)if(h[0]===md&&h[1]<=y)add('hist','On this day, '+h[1],fctU(h[2]),h[3],h[4]);
+ const md=pad(mo+1)+'-'+pad(da);for(const h of FCT_HIST)if(h[0]===md&&h[1]<=y)add('hist','On this day, '+(h[1]<0?-h[1]+' BC':h[1]),fctU(h[2]),h[3],h[4]);
  for(const q of moonRaw(y))if(q.q!==undefined&&on(q.t)&&!out.some(f=>f.h==='Eclipse'))add('sky',['New Moon','First quarter Moon','Full Moon','Last quarter Moon'][q.q],['The Moon is between us and the Sun today, so its night side faces us.','Half of the Moon’s face is lit today. It stands highest around sunset.','The Moon is opposite the Sun today, so the whole side facing us is lit.','Half of the Moon’s face is lit today. It stands highest around sunrise.'][q.q],['It usually passes a little above or below the Sun, because its path is tilted. When it crosses right in front, there’s a solar eclipse.','It rises around midday and sets around the middle of the night.','It rises around sunset and sets around sunrise, so it’s up all night.','It rises around the middle of the night and sets around midday.'][q.q],'s:moon/moon-phases/');
  // 3. worked out for that day; the order turns by one each day, so two days in a row don't open on the same kind
  const R=sunLon(noon).R,v=29.7847*Math.sqrt(2/R-1),c=[],calc=(h,s,m,u)=>c.push({k:'calc',h,s:say(s),m:fctU(m),u});
@@ -2411,13 +2390,17 @@ function fctPut(f,now){if(!f)return;fctF=f;const b=$('fact'),sw=()=>{b.querySele
  b.dataset.k=f.k;b.setAttribute('aria-label',f.h+': '+f.s+' Read more.');fctShow();clearTimeout(fctTm);if(now||RM||fctOn())sw();else{b.classList.add('out');fctTm=setTimeout(sw,180);}}
 // the card: the same fact, a little more about it, and a link to the page that backs it. Only the link needs a connection.
 function fctShow(){const f=fctF;if(!f||!fctOn())return;const [u,n]=fctUrl(f.u),a=$('fctA');$('fctT').querySelector('svg').innerHTML=FCT_IC[f.k];$('fctH').textContent=f.h;$('fctS').textContent=f.s;$('fctM').textContent=f.m;a.href=u;$('fctN').textContent=n;$('fctOffl').hidden=navigator.onLine!==false;}
-function fctOpen(){setMenu(false);panel(null);$('fctCard').hidden=false;$('fact').setAttribute('aria-expanded','true');document.body.classList.add('fctOn');fctShow();}
+function fctOpen(){if(!fctF)return;setMenu(false);panel(null);$('fctCard').hidden=false;$('fact').setAttribute('aria-expanded','true');document.body.classList.add('fctOn');fctShow();}
 function fctClose(back){if(!fctOn())return;$('fctCard').hidden=true;$('fact').setAttribute('aria-expanded','false');document.body.classList.remove('fctOn');if(back)$('fact').focus({preventScroll:true});}
 // called with the clock card: a new day gives a new fact. While time runs fast the strip keeps to general facts, which are true on any day. An open card stays on its fact.
 function fctUp(){const now=performance.now(),d=new Date(S.t),k=S.playing?'play':d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()+(PLACE?PLACE.n:'');
  if(S.playing){if(fctDay!=='play'||now-fctAt>8000&&!fctOn()){fctI=fctDay==='play'?fctI+1:Math.floor(S.t/DAY);fctDay='play';fctAt=now;fctPut(fctAny(fctI));}return;}
- if(k===fctDay||(dragTL&&now-fctAt<260))return;const first=!fctDay;fctDay=k;fctI=0;fctL=fctFor(S.t);fctAt=now;fctPut(fctL[0],first||dragTL);}
-function fctNext(){if(S.playing){fctI++;fctAt=performance.now();fctPut(fctAny(fctI));return;}fctI=(fctI+1)%fctL.length;fctPut(fctL[fctI]);}
+ if(k===fctDay||(dragTL&&now-fctAt<260))return;const first=!fctDay,L=fctFor(S.t);
+ // the first fact waits a moment for the file, so that the strip doesn't open on one fact and switch to another
+ if(!fctT0){fctT0=now;if(document.readyState==='complete')setTimeout(fctGet,0);else addEventListener('load',()=>setTimeout(fctGet,0));}else if(!first&&fctLd===3)fctGet();
+ if(first&&fctLd<2&&now-fctT0<1500&&L[0].k!=='sky')return;
+ fctDay=k;fctI=0;fctL=L;fctAt=now;fctPut(fctL[0],first||dragTL);}
+function fctNext(){if(S.playing){fctI++;fctAt=performance.now();fctPut(fctAny(fctI));return;}if(!fctL.length)return;fctI=(fctI+1)%fctL.length;fctPut(fctL[fctI]);}
 $('fact').onclick=fctOpen;$('fctNext').onclick=$('fctMore').onclick=fctNext;$('fctX').onclick=()=>fctClose(1);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&fctOn())fctClose(1);});
 addEventListener('pointerdown',e=>{if(fctOn()&&!$('fctCard').contains(e.target))fctClose();},true);

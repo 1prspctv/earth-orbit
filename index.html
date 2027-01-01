@@ -1503,13 +1503,12 @@ function celebrate(e){const key=e.y+'-'+e.k,now=performance.now();if(lastCeleb[k
  if(RM)return;
  parts=[];
  if(GFX.fx3d(e))return;
- if(e.fx==='cnyS'){for(let i=0;i<14;i++){const s=rnd(44,86);parts.push({k:'cl',x:rnd(W*0.06,W*0.94),y:H+rnd(20,H*0.35),vy:-rnd(38,70),s,sw:rnd(0,6),life:-rnd(0,2.5),max:rnd(7,9)});}parts.push({k:'seal',x:W/2,y:H*0.44,ch:e.ch,an:e.an,life:-0.2,max:6});return;}
  const sp=toScreen(earthPos(e.t)),ss=toScreen(sun.position);
  if(e.fx==='flowers'){const C=['#ffb3d1','#ffffff','#d9b3ff','#ffd6e8','#fff0a0'];for(let i=0;i<70;i++){const a=Math.random()*Math.PI*2,v=60+Math.random()*260;parts.push({k:'f',x:sp.x,y:sp.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,r:6+Math.random()*12,rot:Math.random()*6,vr:(Math.random()-.5)*3,c:C[i%5],life:0,max:3.2+Math.random()*1.6,petals:5+(i%2)});}}
  if(e.fx==='rays'){flare=1;parts.push({k:'r',x:ss.x,y:ss.y,life:0,max:3.6,rot:0});for(let i=0;i<90;i++){const a=Math.random()*Math.PI*2,v=120+Math.random()*420;parts.push({k:'s',x:ss.x,y:ss.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:1.5+Math.random()*3,c:i%3?'#ffd76a':'#fff4c8',life:0,max:1.8+Math.random()*1.4});}}
  if(e.fx==='leaves'){const C=['#ff8a3d','#e0542a','#f2b23a','#b5651d','#c9381f'];for(let i=0;i<60;i++){parts.push({k:'l',x:Math.random()*W*1.2-W*0.1,y:-30-Math.random()*H*0.7,vx:30+Math.random()*60,vy:50+Math.random()*80,r:9+Math.random()*10,rot:Math.random()*6,vr:(Math.random()-.5)*4,sw:Math.random()*6,c:C[i%5],life:0,max:7+Math.random()*2});}}
  const rnd=(a,b)=>a+Math.random()*(b-a);
- if(e.fx==='candles'){for(let i=0;i<34;i++){const a=rnd(0,Math.PI*2),r=rnd(10,90);parts.push({k:'cd',x:sp.x+Math.cos(a)*r,y:sp.y+Math.sin(a)*r*0.6,vx:rnd(-8,8),vy:rnd(-38,-14),r:rnd(2,4.5),ph:rnd(0,6),life:0,max:rnd(3.5,5)});}}
+ if(e.fx==='cnyS'){for(let i=0;i<14;i++){const s=rnd(44,86);parts.push({k:'cl',x:rnd(W*0.06,W*0.94),y:H+rnd(20,H*0.35),vy:-rnd(38,70),s,sw:rnd(0,6),life:-rnd(0,2.5),max:rnd(7,9)});}parts.push({k:'seal',x:W/2,y:H*0.44,ch:e.ch,an:e.an,life:-0.2,max:6});return;} if(e.fx==='candles'){for(let i=0;i<34;i++){const a=rnd(0,Math.PI*2),r=rnd(10,90);parts.push({k:'cd',x:sp.x+Math.cos(a)*r,y:sp.y+Math.sin(a)*r*0.6,vx:rnd(-8,8),vy:rnd(-38,-14),r:rnd(2,4.5),ph:rnd(0,6),life:0,max:rnd(3.5,5)});}}
  if(e.fx==='embers'){const C=['#ffb347','#ff7a2e','#ff5a1f','#ffd27a'];for(let i=0;i<70;i++){parts.push({k:'em',x:rnd(W*0.15,W*0.85),y:H*0.78+rnd(0,H*0.3),vx:rnd(-12,12),vy:rnd(-150,-70),r:rnd(1.2,3.2),c:C[i%4],ph:rnd(0,6),life:0,max:rnd(3,4.6)});}}
  if(e.fx==='wheat'){for(let i=0;i<26;i++){parts.push({k:'wh',x:rnd(-W*0.3,W*0.4),y:rnd(-H*0.5,H*0.2),vx:rnd(50,90),vy:rnd(35,65),r:rnd(14,22),rot:rnd(-0.6,0.6),vr:rnd(-0.6,0.6),sw:rnd(0,6),life:0,max:rnd(5,6.5)});}}
  if(e.fx==='lanterns'){for(let i=0;i<13;i++){parts.push({k:'ln',x:rnd(W*0.08,W*0.92),y:H+rnd(20,H*0.4),vy:rnd(-80,-45),r:rnd(9,15),sw:rnd(0,6),c:i%3?'#ff9a3c':'#c58cff',life:0,max:rnd(6,7.5)});}}

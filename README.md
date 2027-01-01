@@ -22,6 +22,7 @@ An interactive 3D view of Earth orbiting the sun, showing the exact date and tim
 - Close-up Earth: zoom in on the globe and NASA's real surface fades in, with shaded mountains and ocean trenches and real city lights at night. The pictures load only when you zoom in.
 - Holidays: US federal holidays, on at first, with the actual date and a note when the day off moves to a weekday. Each has its own celebration of small items drifting across the view. The list can be edited (rename, switch off, add your own by date or rule like the 4th Thursday in November), and the edits save with your name and PIN. Names on the orbit start off.
 - Starting settings: closest and farthest from the sun and leap day start on with names off. Eclipses have their own names (off at first) and a small ring on the orbit; full moons have no names.
+- Tips: from the menu, or at solstice.medalkatz.com/tips, which shows them for 2 seconds, fades them over 4 while the controls stay put, then points a small tip at the menu button for 4 seconds.
 
 Event times use Meeus, *Astronomical Algorithms*, chapter 27, with a Delta T correction. They match published times to within about a minute.
 

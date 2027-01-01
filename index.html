@@ -101,7 +101,7 @@ body.nsky #skyHud{display:flex}body:has(#menu.open) #skyHud,body:has(#sheet.open
 #yr button:disabled{opacity:.3}
 #year{appearance:none;-webkit-appearance:none;border:0;background:none;font-size:20px;font-weight:600;padding:0 6px;height:44px;text-align:center;cursor:pointer}
 #year option{background:#111}
-#dock{bottom:calc(10px + var(--sb));max-width:820px;margin:0 auto;padding:10px 14px 10px}
+#dock{bottom:calc(58px + var(--sb));max-width:820px;margin:0 auto;padding:10px 14px 10px}
 #tl{position:relative;height:58px;touch-action:none;cursor:pointer;outline:none;border-radius:10px}
 #tl:focus-visible{box-shadow:0 0 0 2px var(--acc)}
 #track{position:absolute;left:0;right:0;top:20px;height:8px;border-radius:8px;opacity:.85}
@@ -208,7 +208,8 @@ body.pgA #ctl,body.pgB #ctl,body.pgC #ctl{flex-wrap:nowrap}
 #mine #myEmpty{margin:0 0 4px!important;font-size:12px!important}
 
 #menu{position:fixed;z-index:5;right:calc(12px + var(--sr));bottom:calc(var(--dockH,190px) + 18px + var(--sb));width:min(calc(100% - 24px - var(--sl) - var(--sr)),330px);max-height:calc(100% - var(--dockH,190px) - 40px - var(--sb) - var(--st));overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 10px 8px 14px;display:none;flex-direction:column;background:rgba(12,16,28,.94)}
-#menu.open{display:flex}#menu:not(.sub) .ko{display:none}#menu.sub .kr:not(.ko),#menu.sub .mdiv,#menu.sub .mi{display:none}#menu .km{background:none;border:0;border-top:1px solid rgba(255,255,255,.06);color:inherit;font:inherit;text-align:left;width:100%;padding:0;cursor:pointer;min-height:48px}#menu .km .kx{font-size:13px;color:var(--dim);text-align:center}#menu .km .chev{width:18px;height:18px;justify-self:center;fill:none;stroke:var(--dim);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#menu .shh .mback{background:none;border:0;color:inherit;padding:6px;margin:-6px 2px -6px -8px;display:flex;cursor:pointer}#menu .shh .mback[hidden]{display:none}#menu .shh .mback svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#menu .shh{display:flex;align-items:center}#menu .shh h2{flex:1}#menu h2{margin:0;font-size:17px;font-weight:600}
+#menu.open{display:flex}#menu:not(.sub) .ko{display:none}#menu.sub .kr:not(.ko),#menu.sub .mdiv,#menu.sub .mi{display:none}#menu .km{background:none;border:0;border-top:1px solid rgba(255,255,255,.06);color:inherit;font:inherit;text-align:left;width:100%;padding:0;cursor:pointer;min-height:48px}#menu .km .kx{font-size:13px;color:var(--dim);text-align:center}
+@media (max-height:700px){#menu .km{min-height:44px}}#menu .km .chev{width:18px;height:18px;justify-self:center;fill:none;stroke:var(--dim);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#menu .shh .mback{background:none;border:0;color:inherit;padding:6px;margin:-6px 2px -6px -8px;display:flex;cursor:pointer}#menu .shh .mback[hidden]{display:none}#menu .shh .mback svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#menu .shh{display:flex;align-items:center}#menu .shh h2{flex:1}#menu h2{margin:0;font-size:17px;font-weight:600}
 #menu .sws{flex-direction:column}#menu .sws .sw{min-height:46px}
 #menu .mdiv{height:1px;background:var(--line);margin:6px 0 4px;flex:none}
 #menu .mi{display:flex;align-items:center;gap:14px;min-height:50px;width:100%;padding:0 6px 0 2px;border:0;border-radius:12px;background:none;font:inherit;font-size:16px;text-align:left;cursor:pointer;color:inherit;flex:none}
@@ -368,7 +369,36 @@ body.celeb #next{flex-basis:100%;margin-top:0;font-size:13px}
 #tipHint{position:fixed;z-index:61;display:none;padding:6px 11px 7px;border-radius:10px;background:rgba(16,21,34,.95);border:1px solid rgba(255,207,90,.6);color:#f3f5fa;font-size:13px;font-weight:500;line-height:1.25;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.45);opacity:0;transform:translateY(5px);transition:opacity .45s ease,transform .45s ease;cursor:pointer}
 #tipHint.on{opacity:1;transform:none}
 #tipHint::after{content:'';position:absolute;left:calc(var(--ax) - 6px);bottom:-6px;width:10px;height:10px;background:rgba(16,21,34,.95);border-right:1px solid rgba(255,207,90,.6);border-bottom:1px solid rgba(255,207,90,.6);transform:rotate(45deg)}
-@media (prefers-reduced-motion:reduce){#dock.coachUp{transition:none}#tipHint{transform:none;transition:opacity .45s ease}}#dock.coachNW #ctl{flex-wrap:nowrap!important;gap:3px!important}#dock.coachNW #npSeg button{padding:0 6px!important}#dock.coachNW #spdSeg button{padding:0 5px!important}#dock.coachNW #bGlobe.gbA.g3 span{width:24px!important}</style>
+@media (prefers-reduced-motion:reduce){#dock.coachUp{transition:none}#tipHint{transform:none;transition:opacity .45s ease}}#dock.coachNW #ctl{flex-wrap:nowrap!important;gap:3px!important}#dock.coachNW #npSeg button{padding:0 6px!important}#dock.coachNW #spdSeg button{padding:0 5px!important}#dock.coachNW #bGlobe.gbA.g3 span{width:24px!important}
+/* the strip at the bottom: 320 x 50, the smallest standard phone ad size, above the phone's home bar */
+#adbar{position:fixed;z-index:4;left:0;right:0;bottom:0;height:calc(51px + var(--sb));border-top:1px solid rgba(255,255,255,.1);background:#070a13}
+#adbar>div{position:relative;width:320px;height:50px;margin:0 auto}
+#fact{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;column-gap:9px;width:291px;height:50px;padding:0 0 0 10px;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;overflow:hidden}
+#adbar svg,#fctCard svg{width:20px;height:20px;fill:none;stroke:#ffd98a;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#adbar svg .f,#fctCard svg .f{fill:#ffd98a;stroke:none}
+/* the arrow is a button of its own, 44 px wide or more: it reaches past the 320 px into the free space beside them */
+#fctNext{position:absolute;left:276px;top:0;width:min(60px,calc(50vw - 116px));height:50px;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation}
+#fctNext svg{position:absolute;left:24px;top:19px;width:12px;height:12px;stroke:var(--dim);stroke-width:2.2}
+#factM{margin-left:7px;font-weight:400;color:var(--dim);text-decoration:underline;text-underline-offset:2px}
+/* the card: the strip opened up, over the controls, with the next-fact arrow where the strip has it */
+#fctCard{position:fixed;z-index:7;left:50%;bottom:0;width:min(100vw,420px);max-height:calc(100% - var(--st) - 12px);overflow-y:auto;transform:translateX(-50%);padding:10px 16px var(--sb);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;background:#0c1120;color:var(--ink);box-shadow:0 -14px 40px rgba(0,0,0,.5);animation:fctUp .2s ease-out}
+#fctCard[hidden]{display:none}@keyframes fctUp{from{transform:translate(-50%,24px);opacity:0}}
+#fctT{display:flex;align-items:center;gap:9px;min-height:36px;padding-right:36px;font-size:13px;font-weight:600;color:#ffd98a}
+#fctX{position:absolute;right:4px;top:4px;width:46px;height:46px;padding:0;border:0;background:none;cursor:pointer}#fctCard #fctX svg{width:16px;height:16px;stroke:var(--dim);stroke-width:2.2}
+#fctCard p{margin:2px 0 0}#fctS{font-size:16px;line-height:1.35}#fctCard #fctM{margin-top:7px;font-size:14px;line-height:1.45;color:#c3cddd}
+#fctB{display:flex;align-items:stretch;justify-content:space-between;gap:12px;min-height:50px;margin-top:8px;border-top:1px solid var(--line)}
+#fctA{flex:0 1 auto;min-width:0;display:flex;align-items:center;padding:6px 0;font-size:14px;line-height:1.25;color:var(--acc);text-decoration:none}#fctA b{font-weight:500;text-decoration:underline;text-underline-offset:3px}
+#fctCard #fctA svg{flex:none;width:13px;height:13px;margin-left:6px;stroke:var(--acc);stroke-width:2}
+#fctOffl{display:block;font-size:12px;color:var(--dim)}#fctOffl[hidden]{display:none}
+#fctMore{flex:none;display:flex;align-items:center;gap:7px;padding:0 4px 0 12px;border:0;background:none;color:var(--ink);font-size:14px;cursor:pointer;touch-action:manipulation}#fctCard #fctMore svg{width:12px;height:12px;stroke:var(--dim);stroke-width:2.2}
+#factX{display:block;font-size:12.5px;line-height:15px;transition:opacity .18s}#fact.out #factX{opacity:0}
+#factX>span:first-child{display:block;font-size:11px;line-height:13px;white-space:nowrap;overflow:hidden}#factH{font-weight:600;color:#ffd98a}
+#factS{display:block}
+body:has(#coach:not([hidden])) #adbar>div{visibility:hidden}
+#fact:focus-visible,#fctNext:focus-visible,#fctCard :focus-visible{outline:2px solid var(--acc);outline-offset:-3px;border-radius:10px}
+@media(prefers-reduced-motion:reduce){#factX{transition:none}#fctCard{animation:none}}
+/* a phone held sideways has no height to spare: the strip steps aside */
+@media(max-height:480px){#adbar,#fctCard{display:none}#dock{bottom:calc(10px + var(--sb))}}
+</style>
 </head>
 <body>
 <div id="load">Loading the solar system…</div>
@@ -503,6 +533,8 @@ body.celeb #next{flex-basis:100%;margin-top:0;font-size:13px}
   <div class="acts"><span class="sp"></span><button type="button" class="btn" id="sCancel">Cancel</button><button type="submit" class="btn pri" id="sGo">Save</button></div>
 </form>
 </div>
+<div id="adbar"><div><button type="button" id="fact" aria-haspopup="dialog" aria-expanded="false" aria-controls="fctCard"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span id="factX"><span><span id="factH"></span><span id="factM">More</span></span><span id="factS"></span></span></button><button type="button" id="fctNext" aria-label="Next fact" title="Next fact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+<div id="fctCard" role="dialog" aria-label="About this fact" hidden><div id="fctT"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span id="fctH"></span></div><div aria-live="polite"><p id="fctS"></p><p id="fctM"></p></div><div id="fctB"><a id="fctA" target="_blank" rel="noopener"><span><b>Read more from <span id="fctN"></span></b><span id="fctOffl" hidden>Needs a connection</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L17 7M9 7h8v8"/></svg></a><button type="button" id="fctMore">Next fact<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><button type="button" id="fctX" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
 <div class="ui glass" id="dock">
   <div id="row1">
     <div id="yr">
@@ -1481,7 +1513,8 @@ const orbitOnly=scene.children.filter(c=>c!==sun&&c!==sunGlow&&c!==sunHalo&&c.ma
 /* ---------- camera fitting & modes ---------- */
 let W=1,H=1;
 function fitDist(){const a=W/H,vt=Math.tan(cam.fov*Math.PI/360);return Math.max(26,(AU*1.2)/(vt*Math.min(a,1.6)),(AU*1.12)/vt);}
-function resize(){W=innerWidth;H=innerHeight;document.documentElement.style.setProperty('--dockH',$('dock').offsetHeight+'px');R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();fx.width=W*FXR;fx.height=H*FXR;fxc.setTransform(FXR,0,0,FXR,0,0);if(typeof GFX!=='undefined')GFX.resize();
+function fctOff(){if($('adbar').offsetHeight)cam.setViewOffset(W,H,0,24,W,H);else cam.clearViewOffset();}
+function resize(){W=innerWidth;H=innerHeight;document.documentElement.style.setProperty('--dockH',$('dock').offsetHeight+($('adbar').offsetHeight?48:0)+'px');R.setSize(W,H,false);cam.aspect=W/H;fctOff();cam.updateProjectionMatrix();fx.width=W*FXR;fx.height=H*FXR;fxc.setTransform(FXR,0,0,FXR,0,0);if(typeof GFX!=='undefined')GFX.resize();
  const dock=$('dock').getBoundingClientRect();$('hint').style.top=(dock.top-26)+'px';if(noGL)$('hint').style.display='none';}
 const fx=$('fx'),fxc=fx.getContext('2d'),FXR=Math.min(devicePixelRatio||1,2);
 let tween=null;
@@ -1589,8 +1622,8 @@ function svOwn(){SVS=null;try{sessionStorage.removeItem('shareSet');}catch(e){}
  try{S.hol=localStorage.getItem('hol')!=='0';S.aps=localStorage.getItem('aps')!=='0';S.sky=localStorage.getItem('sky')==='1';S.cny=localStorage.getItem('cny')==='1';S.xq=localStorage.getItem('xq')==='1';S.seas=localStorage.getItem('seas')!=='0';S.leap=localStorage.getItem('leap')!=='0';S.moon=localStorage.getItem('moon')!=='0';
   const v=JSON.parse(localStorage.getItem('labels')||'null');if(v&&typeof v==='object'){LAB.cats=v.cats||{};LAB.off=Array.isArray(v.off)?v.off:[];}}catch(e){}labDef();
  if(S.cny)cnyFont();ovlAt=-1e15;buildYear(curYear());updateCard();if(typeof labMenu==='function')labMenu();}
-function setMenu(o){const m=$('menu');if(!o&&m.classList.contains('sub')){m.classList.remove('sub');$('menuH').textContent='Menu';$('menuBack').hidden=true;}if(o&&typeof moreCount==='function')moreCount();if(o){const d=$('dock').getBoundingClientRect();m.style.right=Math.max(8,innerWidth-d.right)+'px';m.style.bottom=(innerHeight-d.top+10)+'px';}m.classList.toggle('open',o);$('bMenu').classList.toggle('on',o||!!openPanel());$('bMenu').setAttribute('aria-expanded',o);}
-function panel(w){if(w)setMenu(false);for(const id of ['sheet','mine','hols'])$(id).classList.toggle('open',id===w);$('bMenu').classList.toggle('on',!!w||$('menu').classList.contains('open'));
+function setMenu(o){if(o)fctClose();const m=$('menu');if(!o&&m.classList.contains('sub')){m.classList.remove('sub');$('menuH').textContent='Menu';$('menuBack').hidden=true;}if(o&&typeof moreCount==='function')moreCount();if(o){const d=$('dock').getBoundingClientRect();m.style.right=Math.max(8,innerWidth-d.right)+'px';m.style.bottom=(innerHeight-d.top+10)+'px';}m.classList.toggle('open',o);$('bMenu').classList.toggle('on',o||!!openPanel());$('bMenu').setAttribute('aria-expanded',o);}
+function panel(w){if(w){fctClose();setMenu(false);}for(const id of ['sheet','mine','hols'])$(id).classList.toggle('open',id===w);$('bMenu').classList.toggle('on',!!w||$('menu').classList.contains('open'));
  if(w==='sheet')buildYear(curYear());if(w==='mine')buildMine();if(w==='hols')buildHols();if(w)syncPull();}
 const openPanel=()=>$('sheet').classList.contains('open')?'sheet':$('mine').classList.contains('open')?'mine':$('hols').classList.contains('open')?'hols':null;
 $('bMenu').onclick=e=>{e.stopPropagation();if(openPanel()){panel(null);return;}setMenu(!$('menu').classList.contains('open'));};
@@ -1619,7 +1652,7 @@ const COACH=[
  {el:()=>$('moonBadge'),t:'Moon',d:'tap for events'},
  {el:()=>$('spot'),t:'City',d:'sunrise and sunset',tight:1,x:0.3}];
 let coachOn=false;
-function coachOpen(){setMenu(false);panel(null);coachOn=true;$('coach').hidden=false;coachLayout();}
+function coachOpen(){fctClose();setMenu(false);panel(null);coachOn=true;$('coach').hidden=false;coachLayout();}
 function coachClose(){if(coachFl)coachFl.clean();coachOn=false;$('coach').hidden=true;const d=$('dock');d.style.transform='';d.classList.remove('coachNW');setTimeout(()=>{if(!coachOn)d.classList.remove('coachUp');},350);}
 function coachLayout(){if(!coachOn)return;const W=innerWidth,H=innerHeight,dock=$('dock'),ns='http://www.w3.org/2000/svg';
  dock.classList.remove('coachUp');dock.style.transform='';dock.classList.toggle('coachNW',W<370);
@@ -1655,7 +1688,7 @@ function coachLayout(){if(!coachOn)return;const W=innerWidth,H=innerHeight,dock=
  let nUp=solve(groups.up),nDown=solve(groups.down),nTop=solve(groups.top);
  const rowsOf=l=>{const hs=[];for(const o of l)if(o.pick)hs[o.pick.row]=Math.max(hs[o.pick.row]||0,o.h+8);return hs.map(h=>h||0);};
  const tall=l=>rowsOf(l).reduce((x,y)=>x+y,0);
- const room=dR0.top-topB-24;
+ const spare=$('adbar').offsetHeight?48:0,room=dR0.top+spare-topB-24;
  if((groups.up.length&&!nUp)||(groups.down.length&&!nDown)||tall(groups.up)+tall(groups.down)+tall(groups.top)>room){
   // not enough room for full tips: show the names only
   const shrink=keepRich=>{for(const o of rs){if(keepRich&&o.c.rich)continue;o.div.innerHTML='<b>'+o.c.t+'</b>';o.div.className='cl';o.div.style.maxWidth='none';o.w=o.div.offsetWidth+1;o.h=o.div.offsetHeight;}
@@ -1664,7 +1697,7 @@ function coachLayout(){if(!coachOn)return;const W=innerWidth,H=innerHeight,dock=
   if((groups.up.length&&!nUp)||(groups.down.length&&!nDown)||tall(groups.up)+tall(groups.down)+tall(groups.top)>room)shrink(false);
   // very small screens: allow a line to pass behind a tip rather than drop the tip
   if(groups.up.length&&!nUp)nUp=solve(groups.up,1);if(groups.down.length&&!nDown)nDown=solve(groups.down,1);if(groups.top.length&&!nTop)nTop=solve(groups.top,1);}
- if(nDown){const need=tall(groups.down)+10;dock.style.transform='translateY(-'+need+'px)';
+ if(nDown){const need=Math.max(0,tall(groups.down)+10-spare);dock.style.transform='translateY(-'+need+'px)';
   rs.forEach(o=>{if(inDock(o)){o.r=rect(o);o.tx=o.r.left+(o.c.x!=null?o.r.width*o.c.x:o.r.width/2);}});}
  const dR2=dock.getBoundingClientRect();
  const put=(list,dir,base)=>{const hs=rowsOf(list),off=r=>hs.slice(0,r).reduce((x,y)=>x+y,0);for(const o of list){if(!o.pick){o.box=null;continue;}const y=dir<0?base-off(o.pick.row)-o.h:base+off(o.pick.row);
@@ -2040,7 +2073,7 @@ function checkCross(a,b){if(a===b||Math.abs(b-a)>60*DAY)return;const lo=Math.min
  for(let y=yearOf(lo);y<=yearOf(hi);y++)for(const e of evAll(y))if(e.t>lo&&e.t<=hi){if(e.hol&&performance.now()-bigAt<2500)continue;if(!e.hol&&!e.full)bigAt=performance.now();celebrate(e);}
  if(b>a)fmAhead(lo,hi);}
 // clip to everything except the cards and the control bar, so the drawing passes behind them
-function behindUI(c){c.beginPath();c.rect(0,0,W,H);for(const id of ['card','banner','dock']){const el=$(id);if(!el||!el.offsetParent&&id!=='dock')continue;const b=el.getBoundingClientRect();if(!b.width||!b.height)continue;
+function behindUI(c){c.beginPath();c.rect(0,0,W,H);for(const id of ['card','banner','dock','adbar','fctCard']){const el=$(id);if(!el||!el.offsetParent&&!/^(dock|adbar|fctCard)$/.test(id))continue;const b=el.getBoundingClientRect();if(!b.width||!b.height)continue;
  if(c.roundRect)c.roundRect(b.left,b.top,b.width,b.height,18);else c.rect(b.left,b.top,b.width,b.height);}c.clip('evenodd');}
 function moonDisk(c,x,y,r,a,sh,depth,pen,halo){halo=halo||1;c.save();c.globalAlpha=a;
  const red=depth>=1?sh:0;
@@ -2246,7 +2279,149 @@ function drawFx(dt){fxc.clearRect(0,0,W,H);if(!parts.length)return;const c=fxc;
 
 /* ---------- card ---------- */
 let lastCard=0;
-function updateCard(){const t=S.t,d=new Date(t);$('date').textContent=fDate.format(d);$('time').textContent=fTime.format(d);$('zone').textContent=zoneName(t);
+// ---------- facts: things that happened on a date, and general facts ----------
+// Each fact has a sentence for the banner, a little more for the card, and the page that backs it. All checked on those pages on January 1, 2027 (facts-checked.csv).
+// {miles|metric} shows the units the visitor uses. A page is written as a site's letter, a colon and the rest of its address:
+const FCT_SRC={s:['https://science.nasa.gov/','NASA'],n:['https://www.nasa.gov/','NASA'],j:['https://www.jpl.nasa.gov/','NASA'],d:['https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=','NASA'],e:['https://eclipse.gsfc.nasa.gov/','NASA'],f:['https://nssdc.gsfc.nasa.gov/','NASA'],x:['https://exoplanetarchive.ipac.caltech.edu/','NASA'],w:['https://www.weather.gov/','the National Weather Service'],p:['https://www.planetary.org/','The Planetary Society'],k:['https://earthsky.org/','EarthSky'],u:['https://wxguys.ssec.wisc.edu/','the University of Wisconsin'],a:['https://www.amsmeteors.org/','the American Meteor Society']};
+// [month-day, year, banner sentence, more, page]. Keep a banner sentence to about 75 letters so that it fits two lines.
+const FCT_HIST=[
+['01-01',1801,'Giuseppe Piazzi spots Ceres, the first object found in the asteroid belt.','He saw it from the observatory in Palermo, Sicily, and told the press it was a comet. Since 2006 Ceres has counted as a dwarf planet.','j:news/ceres-keeping-well-guarded-secrets-for-215-years/'],
+['01-01',2019,'New Horizons flies past Arrokoth, the farthest world explored up close so far.','Arrokoth is about {22 miles|35 km} long and shaped like a flattened snowman. It’s about {4 billion miles|6.5 billion km} from the Sun.','s:solar-system/kuiper-belt/arrokoth-2014-mu69/facts/'],
+['01-07',1610,'Galileo sees three “stars” beside Jupiter. They turn out to be its moons.','He soon saw a fourth. They were the first things found circling something other than Earth or the Sun.','s:jupiter/jupiter-moons/ganymede/exploration/'],
+['01-14',2005,'The Huygens probe lands on Titan, the first landing in the outer solar system.','Europe built the probe, and NASA’s Cassini spacecraft carried it to Saturn. It sent back pictures on the way down and from the ground.','s:saturn/moons/titan/exploration/'],
+['01-31',1958,'Explorer 1, the first American satellite, goes into orbit.','Its instruments found the belts of radiation around Earth. They’re named after James Van Allen, the scientist behind the experiment.','n:history/sputnik/index.html'],
+['02-18',1930,'Clyde Tombaugh discovers Pluto.','It was counted as the ninth planet until 2006, when astronomers made it a dwarf planet.','n:image-article/pluto-past-future/'],
+['03-13',1781,'William Herschel finds Uranus, and at first takes it for a comet.','Only six planets were known before it. Herschel wanted to name it after King George III, but astronomers in other countries objected.','s:missions/hubble/240-years-ago-astronomer-william-herschel-identifies-uranus-as-the-seventh-planet/'],
+['03-18',1965,'Alexei Leonov takes the first walk in space.','He floated out of an airlock on the Soviet ship Voskhod 2. The first American spacewalk came less than three months later.','n:history/space-station-20th-spacewalking-history/'],
+['04-12',1961,'Yuri Gagarin becomes the first person in space, for 108 minutes.','His ship, Vostok 1, flew at about {17,000 mph|27,400 km/h}. He ejected before it landed and came down by parachute.','n:image-article/april-1961-first-human-entered-space/'],
+['04-12',1981,'Columbia lifts off on the first space shuttle flight.','John Young, who had walked on the Moon, flew it with Robert Crippen. It was 20 years to the day after Yuri Gagarin’s flight.','n:image-article/an-historic-day-human-spaceflight/'],
+['04-24',1990,'The Hubble Space Telescope launches aboard the shuttle Discovery.','The crew set it free the next day, about {380 miles|612 km} up. It’s {43 feet|13 meters} long.','s:mission/hubble/observatory/missions-to-hubble/deployment/'],
+['06-03',1965,'Ed White takes the first American spacewalk. It lasts 36 minutes.','White floated out of the Gemini 4 capsule, less than three months after Alexei Leonov took the first walk in space.','n:history/space-station-20th-spacewalking-history/'],
+['06-16',1963,'Valentina Tereshkova, the first woman in space, starts her 48 orbits.','She flew on Vostok 6 and spent almost three days in orbit.','n:history/sally-ride-and-valentina-tereshkova-changing-the-course-of-human-space-exploration/'],
+['06-18',1983,'Sally Ride becomes the first American woman in space.','She flew on the shuttle Challenger as one of three mission specialists, and went back to space in October 1984.','n:history/sally-ride-and-valentina-tereshkova-changing-the-course-of-human-space-exploration/'],
+['07-14',2015,'New Horizons passes {7,750 miles|12,500 km} above Pluto.','The trip took almost ten years. The spacecraft went by at more than {30,000 mph|48,000 km/h}.','n:news-release/nasas-three-billion-mile-journey-to-pluto-reaches-historic-encounter/'],
+['07-20',1969,'Armstrong and Aldrin land on the Moon. They stay 21 hours 36 minutes.','They came down in the lunar module Eagle, explored on foot, took photos and collected samples of the ground.','n:image-article/explorers-on-the-moon-apollo-11-landing/'],
+['08-17',1877,'Asaph Hall discovers Phobos, a moon that circles Mars three times a day.','Phobos is only about {17 miles|27 km} long. It flies so low that it can’t always be seen from some places on Mars.','s:mars/moons/phobos/'],
+['08-20',1977,'Voyager 2 launches. It goes on to pass all four giant planets.','It left about two weeks before Voyager 1. In 1989 it became the first spacecraft to fly by Neptune.','s:mission/voyager/fast-facts/'],
+['08-25',2012,'Voyager 1 becomes the first spacecraft to enter interstellar space.','Out there the Sun’s stream of particles gives way to the space between the stars. Every year Voyager 1 gets farther by about 3.6 times the distance from Earth to the Sun.','s:mission/voyager/fast-facts/'],
+['09-05',1977,'Voyager 1 launches. It becomes the farthest thing people have ever sent.','It took that record from Pioneer 10 on February 17, 1998, and it moves faster than its twin, Voyager 2.','s:mission/voyager/fast-facts/'],
+['09-23',1846,'Johann Galle finds Neptune, 1 degree from where math said it would be.','Urbain Le Verrier had worked out where to look, because something was pulling on Uranus. Neptune’s moon Triton was found 17 days later.','n:history/175-years-ago-astronomers-discover-neptune-the-eighth-planet/'],
+['10-04',1957,'Sputnik, the size of a beach ball, becomes the first satellite.','It weighed {184 pounds|84 kg} and took about 98 minutes to go around Earth.','n:history/sputnik/index.html'],
+['11-05',2018,'Voyager 2 enters interstellar space, six years after Voyager 1.','Both are still heading outward. Every year Voyager 2 gets farther by about 3.3 times the distance from Earth to the Sun.','s:mission/voyager/fast-facts/'],
+['11-12',2014,'Philae makes the first landing on a comet.','It took seven hours to come down from the Rosetta spacecraft, after more than ten years in space. The comet’s name is 67P/Churyumov-Gerasimenko.','j:news/rosettas-philae-makes-historic-first-landing-on-a-comet/'],
+['11-20',1998,'Zarya, the first piece of the International Space Station, launches.','It went up on a Proton rocket from Kazakhstan and was the young station’s first control module.','n:image-article/20-years-ago-construction-began-international-space-station/'],
+['12-14',1972,'Apollo 17 lifts off from the Moon, ending the last Apollo landing.','Gene Cernan and Harrison Schmitt had stayed a record 75 hours and collected more rock than they expected.','n:history/50-years-ago-apollo-17-heads-home-to-earth/'],
+['12-24',1968,'Bill Anders takes the “Earthrise” photo from Moon orbit.','He was there with Frank Borman and Jim Lovell on Apollo 8, the first flight to take people into orbit around the Moon.','n:image-article/this-week-nasa-history-apollo-8-captures-earthrise-dec-24-1968/'],
+['12-25',2021,'The James Webb Space Telescope launches on a {million-mile|1.5 million km} trip.','It went up folded inside an Ariane 5 rocket from French Guiana. The trip took 29 days.','s:mission/webb/launch/']];
+// [banner sentence, more, page]
+const FCT_ANY=[
+['A day on Venus is longer than its year: 243 Earth days against 225.','A day here means one full turn. Venus turns extremely slowly, and backward compared with Earth.','s:venus/venus-facts/'],
+['On Venus the Sun rises in the west and sets in the east.','Venus turns backward compared with Earth. Its surface is about {872°F|467°C}, hot enough to melt lead.','s:venus/venus-facts/'],
+['One sunrise to the next takes 176 Earth days on Mercury. That’s two of its years.','Mercury turns once in 59 Earth days but circles the Sun in 88. No other planet goes around faster.','s:mercury/facts/'],
+['Jupiter has the shortest day of any planet, under 10 hours.','That’s how fast a planet 11 times as wide as Earth turns. Its year lasts about 12 of ours.','s:jupiter/jupiter-facts/'],
+['Jupiter weighs more than twice as much as all the other planets together.','It’s 11 times as wide as Earth, and its Great Red Spot is a storm bigger than our whole planet.','s:jupiter/jupiter-facts/'],
+['Saturn is less dense than water.','It’s the only planet that is. It’s a giant ball made mostly of hydrogen and helium.','s:saturn/facts/'],
+['Saturn has at least 274 moons, more than any other planet.','That was the count of confirmed moons in March 2025.','s:saturn/facts/'],
+['Saturn’s main rings are typically only about {30 feet|10 meters} thick.','Yet the whole ring system reaches as far as {175,000 miles|282,000 km} out from the planet.','s:saturn/facts/'],
+['Each pole of Uranus gets a winter that lasts 21 years.','Uranus is tipped on its side, so it circles the Sun like a rolling ball. One trip takes about 84 Earth years.','s:uranus/facts/'],
+['Neptune’s winds blow at over {1,200 mph|2,000 km/h}, the fastest in the solar system.','Even the strongest winds on Earth reach only about {250 mph|400 km/h}.','s:neptune/facts/'],
+['A year on Neptune is 165 of ours. It finished its first since discovery in 2011.','Neptune is about 30 times as far from the Sun as we are. Sunlight takes about four hours to get there.','s:neptune/facts/'],
+['The Sun holds 99.8% of everything in the solar system.','That’s by mass. It would take more than 330,000 Earths to match the Sun.','s:sun/facts/'],
+['About 1.3 million Earths would fit inside the Sun.','It’s more than {27 million °F|15 million °C} at the center.','s:sun/facts/'],
+['The Sun takes about 230 million years to circle the Milky Way once.','It takes all of us along, at an average of about {450,000 mph|720,000 km/h}.','s:sun/facts/'],
+['The Moon moves about {an inch|3 cm} farther from Earth each year.','It probably formed when something the size of Mars hit Earth, several billion years ago.','s:moon/facts/'],
+['You could line up 30 Earths between here and the Moon.','The Moon is {238,855 miles|384,400 km} away on average. If Earth were the size of a nickel, the Moon would be about as big as a coffee bean.','s:moon/facts/'],
+['Space station crews see 16 sunrises and 16 sunsets every day.','The station goes around Earth in about 90 minutes, at {five miles|eight km} a second.','n:international-space-station/space-station-facts-and-figures/'],
+['Phobos is slowly falling toward Mars. It has about 50 million years left.','It gets about {six feet|1.8 meters} closer every hundred years. In the end it will hit Mars or break up into a ring.','s:mars/moons/phobos/'],
+['More than 6,000 planets are known around other stars.','Most were found when they crossed in front of their star and dimmed its light a little.','x:docs/counts_detail.html']];
+// asteroids passing about as near as the Moon or nearer: [time (UTC), name, distance in millions of km], from JPL's close approach list
+const FCT_AST=[['2027-08-07T07:11',0,'1999 AN10',0.38985],['2028-06-26T05:23',0,'2001 WN5',0.24871],['2029-04-13T21:46',1,'Apophis',0.0316],['2041-04-08T02:58',0,'2012 UE34',0.11033],['2058-09-22T10:48',0,'2007 TV18',0.35195],['2065-05-28T01:12',0,'2005 WY55',0.33274],['2075-11-08T07:28',0,'2005 YU55',0.20127],['2100-04-26T07:54',0,'2011 JA',0.20781]];
+// ---------- facts for the day on screen ----------
+// fctFor(t) gives the day's facts, best first: what happens in the sky that day, what happened on that date in
+// history, then numbers worked out for that day, then general facts. Nothing is fetched, so it works offline.
+const fctJd=t=>t/864e5+2440587.5,fctSn=x=>Math.sin(x*Math.PI/180),fctCs=x=>Math.cos(x*Math.PI/180);
+const FCT_AU=149.5978707; // million km
+const fctN=(v,d)=>v.toLocaleString(undefined,{maximumFractionDigits:d||0});
+// a distance given in million km, written in the reader's units
+function fctDist(m){const v=APS_MI?m/1.609344:m,u=APS_MI?' miles':' km';return v>=1?fctN(v,v<10?1:0)+' million'+u:v>=.1?fctN(Math.round(v*1000)*1000)+u:fctN(Math.round(v*1e4)*100)+u;}
+const fctSpd=k=>APS_MI?fctN(Math.round(k*3600/1.609344/100)*100)+' mph':fctN(Math.round(k*3600/100)*100)+' km/h';
+const fctLight=m=>{const s=Math.round(m*1e6/299792.458),h=Math.floor(s/3600),mi=Math.floor(s%3600/60),q=(n,w)=>n+' '+w+(n===1?'':'s');
+ return h?q(h,'hour')+(mi?' '+q(mi,'minute'):''):s>=1800?q(Math.round(s/60),'minute'):mi?q(mi,'minute')+(s%60?' '+q(s%60,'second'):''):q(s,'second');};
+const fctPl=(t,i,j)=>{const a=plPos(i,t),b=plPos(j,t);return Math.hypot(a[3]-b[3],a[4]-b[4],a[5]-b[5])*FCT_AU;};
+// Earth to Moon, km (Meeus ch. 47, largest terms, good to about 100 km)
+function fctMoonKm(t){const T=(fctJd(t)+deltaT(new Date(t).getUTCFullYear())/86400-2451545)/36525,D=297.8501921+445267.1114034*T,M=357.5291092+35999.0502909*T,P=134.9633964+477198.8675055*T,F=93.272095+483202.0175233*T,E=1-.002516*T;
+ return 385000.56-20905.355*fctCs(P)-3699.111*fctCs(2*D-P)-2955.968*fctCs(2*D)-569.925*fctCs(2*P)+48.888*E*fctCs(M)-3.149*fctCs(2*F)+246.158*fctCs(2*D-2*P)-152.138*E*fctCs(2*D-M-P)-170.733*fctCs(2*D+P)-204.586*E*fctCs(2*D-M)-129.62*E*fctCs(M-P)+108.743*fctCs(D)+104.755*E*fctCs(M+P)+10.321*fctCs(2*D-2*F)+79.661*fctCs(P-2*F)-34.782*fctCs(4*D-P)-23.21*fctCs(3*P)-21.636*fctCs(4*D-2*P)+24.208*E*fctCs(2*D+M-P)+30.824*E*fctCs(2*D+M)-8.379*fctCs(D-P)-16.675*E*fctCs(D+M)-12.831*E*fctCs(2*D-M+P)-10.445*fctCs(2*D+2*P)-11.65*fctCs(4*D)+14.403*fctCs(2*D-3*P);}
+// Mars: 0 = its northern spring starts, 90 summer, 180 autumn, 270 winter (Allison and McEwen 2000)
+function fctMarsLs(t){const d=fctJd(t)-2451545+deltaT(new Date(t).getUTCFullYear())/86400,M=19.3871+.52402073*d;
+ return ((270.3871+.524038496*d+(10.691+3e-7*d)*fctSn(M)+.623*fctSn(2*M)+.05*fctSn(3*M)+.005*fctSn(4*M))%360+360)%360;}
+// where the sun stands along the real constellations: longitude (J2000) at which it enters each one
+const FCT_CON=[[28.71,'Aries'],[53.43,'Taurus'],[90.17,'Gemini'],[118.03,'Cancer'],[138.07,'Leo'],[173.88,'Virgo'],[217.82,'Libra'],[241.08,'Scorpius'],[247.65,'Ophiuchus'],[266.27,'Sagittarius'],[299.68,'Capricornus'],[327.5,'Aquarius'],[351.67,'Pisces']];
+function fctCon(t){const T=(fctJd(t)-2451545)/36525,l=((sunLon(t).lon-1.396971*T-.0003*T*T)%360+360)%360;let c='Pisces';for(const q of FCT_CON)if(l>=q[0])c=q[1];return c;}
+const FCT_MET={QUA:'the asteroid 2003 EH1',LYR:'Comet Thatcher, last seen in 1861',ETA:'Halley’s Comet',SDA:'Comet Machholz, most likely',PER:'Comet Swift-Tuttle',DRA:'Comet Giacobini-Zinner',ORI:'Halley’s Comet',LEO:'Comet Tempel-Tuttle',GEM:'an asteroid, Phaethon',URS:'Comet Tuttle'};
+const FCT_ECL={'solar total':'The Moon hides the whole Sun today along a narrow strip of Earth.','solar annular':'The Moon is too far to cover the Sun today. A bright ring is left around it.','solar hybrid':'Today’s solar eclipse is total in some places and a ring of fire in others.','solar partial':'The Moon takes a bite out of the Sun today, seen from part of Earth.',
+ 'lunar total':'Earth’s shadow covers the full Moon today and turns it deep red.','lunar partial':'Earth’s shadow covers part of the full Moon today.','lunar penumbral':'The full Moon dims a little today in Earth’s faint outer shadow.'};
+const FCT_ECL1={'2027-7-2':'The Moon hides the Sun for up to 6 min 23 s today, near Luxor, Egypt.','2027-1-6':'The Moon leaves a ring of Sun today, for up to 7 min 51 s off South America.'};
+// the card's extra lines: [more, page]
+const FCT_METM={QUA:['The peak lasts only a few hours, with about 120 meteors an hour under a dark sky.','quadrantids'],LYR:['There are about 18 an hour under a dark sky. People have watched them for 2,700 years.','lyrids'],ETA:['They’re best before dawn. The southern half of the world sees up to 50 an hour, the north about 10.','eta-aquarids'],SDA:['There are about 7 or 8 an hour under a dark sky, best seen from the south.','delta-aquariids'],PER:['There are about 50 to 100 an hour under a dark sky. The comet comes back every 133 years.','perseids'],DRA:['Most years are quiet, but in 1933 people in Europe saw about 500 a minute.','s:solar-system/comets/21p-giacobini-zinner/'],ORI:['There are about 20 an hour under a dark sky. They’re best after midnight.','orionids'],LEO:['Most years bring about 15 an hour. Roughly every 33 years they can come as a storm of at least 1,000 an hour.','leonids'],GEM:['There are up to about 150 an hour under a dark sky. Phaethon is about {3 miles|5 km} wide and circles the Sun every 1.4 years.','geminids'],URS:['There are usually about 5 to 10 an hour, coming from near the Little Dipper.','a:2022/12/viewing-the-ursid-meteor-shower-in-2022/']};
+const FCT_EYE=' Always look through eclipse glasses.',FCT_TOT='Only while the Sun is completely covered is it safe to look without eclipse glasses.',FCT_LUN='s:solar-system/moon/what-you-need-to-know-about-the-march-2025-total-lunar-eclipse/';
+const FCT_ECLM={'solar total':'The sky goes as dark as at dusk. '+FCT_TOT,'solar annular':'The Moon is farther from Earth in its orbit, so it looks smaller than the Sun.'+FCT_EYE,'solar hybrid':'Earth’s curve makes the difference as the Moon’s shadow crosses it.'+FCT_EYE,'solar partial':'The Sun, the Moon and Earth aren’t quite in line, so the Sun turns into a crescent.'+FCT_EYE,'lunar total':'The only sunlight that reaches the Moon has come through Earth’s air, which takes out the blue. You need no equipment to watch.','lunar partial':'It looks as if a bite has been taken out of the Moon. You need no equipment to watch.','lunar penumbral':'The change is small, so it’s easy to miss.'};
+const FCT_ECLM1={'2027-7-2':['The path where the Sun is fully hidden is {160 miles|258 km} wide at that point. '+FCT_TOT,'e:OH/OH2027.html'],'2027-1-6':['The path where the ring shows is {175 miles|282 km} wide at that point.'+FCT_EYE,'e:OH/OH2027.html']};
+// {miles|metric} in a text
+const fctU=s=>s.replace(/\{([^|}]*)\|([^}]*)\}/g,(q,a,b)=>APS_MI?a:b),fctAny=i=>{const q=FCT_ANY[i%FCT_ANY.length];return {k:'any',h:'Did you know?',s:fctU(q[0]),m:fctU(q[1]),u:q[2]};};
+// a page's letter and the rest of its address -> [address, name of the site]
+function fctUrl(u){const q=FCT_SRC[u[0]];return [q[0]+u.slice(2),q[1]];}
+const FCT_APM='Earth’s path is slightly oval: about {91 million miles|147 million km} from the Sun in early January and {95 million|152 million} in early July. The seasons come from Earth’s tilt, not from this.',FCT_APU='s:image-article/apod-2025-january-4-welcome-to-perihelion/';
+let fctMemo={};
+function fctFor(t){const d=new Date(t),y=d.getFullYear(),mo=d.getMonth(),da=d.getDate(),real=new Date(),now=real.getFullYear()===y&&real.getMonth()===mo&&real.getDate()===da,key=y+'-'+mo+'-'+da+now+(PLACE?PLACE.lat+','+PLACE.lon:'');
+ if(fctMemo.key===key)return fctMemo.v;
+ const a=new Date(y,mo,da).getTime(),b=new Date(y,mo,da+1).getTime(),noon=new Date(y,mo,da,12).getTime(),on=x=>x>=a&&x<b,out=[];
+ const say=s=>now?s:s.replace('The sunlight you see today left the Sun','Sunlight that day left the Sun').replace(/ ago\.$/,' before.').replace(/\btoday\b/g,'that day').replace('Today’s','That day’s').replace('about now','around then').replace('than yesterday','than the day before').replace('as yesterday','as the day before').replace('from now','after this day').replace('this month','that month'),add=(k,h,s,m,u)=>out.push({k,h,s:say(s),m:fctU(m),u});
+ // 1. in the sky that day
+ for(const r of moonRaw(y))if(r.ecl&&on(r.t)){const q=y+'-'+mo+'-'+da,w=(r.ecl.lunar?'lunar ':'solar ')+r.ecl.type;add('sky','Eclipse',FCT_ECL1[q]||FCT_ECL[w],...(FCT_ECLM1[q]||[FCT_ECLM[w],r.ecl.lunar?FCT_LUN:'s:eclipses/types/']));}
+ for(const e of events(y))if(on(e.t))add('sky',e.kind,e.k===1?'The Sun climbs as far north as it gets, over the Tropic of Cancer.':e.k===3?'The Sun sinks as far south as it gets, over the Tropic of Capricorn.':'The Sun crosses the equator, so day and night are nearly equal everywhere.',e.k===1?'The north leans toward the Sun as far as it can. It gets its longest day of the year, and the south its shortest.':e.k===3?'The north leans away from the Sun as far as it can. It gets its shortest day of the year, and the south its longest.':'Earth leans neither toward nor away from the Sun. Day still comes out a few minutes longer than night, because the air bends the light.','w:cle/seasons');
+ {const v=apsT(y);if(v){const gap=(v[3]-v[1])/1000;if(on(v[0]*6e4))add('sky','Closest to the Sun','Earth is '+fctDist(gap)+' nearer the Sun than in July.',FCT_APM,FCT_APU);
+  if(on(v[2]*6e4))add('sky','Farthest from the Sun','Earth is '+fctDist(gap)+' farther from the Sun than in January.',FCT_APM,FCT_APU);}}
+ for(const q of FCT_AST)if(on(Date.parse(q[0]+'Z')))add('sky','Close pass',q[1]?'Apophis passes about '+(APS_MI?'20,000 miles':'32,000 km')+' above Earth today, closer than some satellites.':'Asteroid '+q[2]+' passes '+fctDist(q[3])+' away today, '+(q[3]>.3844?'about as far as':'nearer than')+' the Moon.',q[1]?'It’s about {1,100 feet|340 meters} wide. In Europe, Africa and Asia people may see it without a telescope. Something this big comes this close only once every few thousand years.':'The distance is from the center of Earth. This page lists the asteroid’s other passes too; its table is sorted by date.',q[1]?'s:solar-system/asteroids/apophis-facts/':'d:'+q[2].replace(' ','')+'&view=C');
+ for(const m of MET)for(const Y of [y,y+1])if(on(metPeak(Y,m[3])))add('sky',m[2],'The meteors peak about now. They’re dust from '+FCT_MET[m[0]]+'.',FCT_METM[m[0]][0],FCT_METM[m[0]][1][1]===':'?FCT_METM[m[0]][1]:'s:solar-system/meteors-meteorites/'+FCT_METM[m[0]][1]+'/');
+ // 2. on this date
+ const md=pad(mo+1)+'-'+pad(da);for(const h of FCT_HIST)if(h[0]===md&&h[1]<=y)add('hist','On this day, '+h[1],fctU(h[2]),h[3],h[4]);
+ for(const q of moonRaw(y))if(q.q!==undefined&&on(q.t)&&!out.some(f=>f.h==='Eclipse'))add('sky',['New Moon','First quarter Moon','Full Moon','Last quarter Moon'][q.q],['The Moon is between us and the Sun today, so its night side faces us.','Half of the Moon’s face is lit today. It stands highest around sunset.','The Moon is opposite the Sun today, so the whole side facing us is lit.','Half of the Moon’s face is lit today. It stands highest around sunrise.'][q.q],['It usually passes a little above or below the Sun, because its path is tilted. When it crosses right in front, there’s a solar eclipse.','It rises around midday and sets around the middle of the night.','It rises around sunset and sets around sunrise, so it’s up all night.','It rises around the middle of the night and sets around midday.'][q.q],'s:moon/moon-phases/');
+ // 3. worked out for that day; the order turns by one each day, so two days in a row don't open on the same kind
+ const R=sunLon(noon).R,v=29.7847*Math.sqrt(2/R-1),c=[],calc=(h,s,m,u)=>c.push({k:'calc',h,s:say(s),m:fctU(m),u});
+ {let m=0;const y0=yStart(y),n=Math.round((a-y0)/DAY);for(let i=0;i<n;i++)m+=29.7847*Math.sqrt(2/sunLon(y0+(i+.5)*DAY).R-1)*.0864;
+  if(n<1)calc('Earth’s trip','Earth moves '+fctDist(v*.0864)+' along its orbit today.','Worked out by adding up Earth’s speed day by day. It runs from about {65,500 mph|105,400 km/h} in July to {67,800 mph|109,000 km/h} in January.','f:planetary/factsheet/earthfact.html');else calc('Earth’s trip','Earth has gone '+fctDist(m)+' around the Sun since January 1.','Worked out by adding up Earth’s speed day by day. It runs from about {65,500 mph|105,400 km/h} in July to {67,800 mph|109,000 km/h} in January.','f:planetary/factsheet/earthfact.html');}
+ calc('Earth’s speed','We’re circling the Sun at '+fctSpd(v)+' today, '+(v<29.4?'near the slowest of the year.':v>30.24?'near the fastest of the year.':'about '+fctSpd(v-29.29)+' faster than in July.'),'Worked out from how far Earth is from the Sun on this date. A planet moves fastest when it’s closest to the Sun and slowest when it’s farthest, as Johannes Kepler found.','s:solar-system/orbits-and-keplers-laws/');
+ calc('Old sunlight','The sunlight you see today left the Sun '+fctLight(R*FCT_AU)+' ago.','Worked out from how far Earth is from the Sun on this date. On average that’s {93 million miles|150 million km}, about eight minutes for light.','s:earth/facts/');
+ {const k=fctCon(noon);calc('Behind the Sun',k==='Ophiuchus'?'The Sun is in front of Ophiuchus, which isn’t one of the 12 zodiac signs.':'The Sun is in front of the stars of '+k+' today.','Worked out from where the Sun stands against the borders that astronomers set for the constellations. Horoscope signs don’t follow those borders, so their dates are different.','k:astronomy-essentials/sun-in-zodiac-constellations/');}
+ calc('Calling Mars','A radio message to Mars takes '+fctLight(fctPl(noon,2,3))+' today.','Worked out from how far apart Earth and Mars are on this date. As both circle the Sun, it takes a few minutes at the nearest and more than 20 at the farthest.','n:centers-and-facilities/goddard/space-communications-7-things-you-need-to-know/');
+ {const k=Math.round(fctMoonKm(noon)/1000)/1000;calc('The Moon','The Moon is about '+fctDist(k)+' away. Its light takes '+fctN(k*1e6/299792.458,1)+' seconds.','Worked out for noon on this date. The Moon’s path is oval, so every month it swings from about {226,000 miles|363,300 km} away to about {251,000|405,500}.','s:moon/supermoons/');}
+ {const L=fctMarsLs(noon);calc('Mars’s season','It’s '+['spring','summer','autumn','winter'][Math.floor(L/90)]+' in the north of Mars. Its seasons last about twice as long as ours.','Worked out from where Mars is on its path. A year there lasts 687 Earth days. This page lists the dates when its seasons start.','p:articles/mars-calendar');}
+ calc('Saturn’s light','Light from Saturn needs '+fctLight(fctPl(noon,2,5))+' to reach us today.','Worked out from how far apart Earth and Saturn are on this date. Sunlight takes about 80 minutes to get from the Sun to Saturn.','s:saturn/facts/');
+ let hal=null;if(noon<Date.UTC(2061,6,28)){let n=(2061-y)*12+6-mo;const Y=Math.floor(n/12),q=(k,w)=>k+' '+w+(k===1?'':'s');hal={k:'calc',h:'Halley’s Comet',s:say(n<1?'Halley’s Comet is at its closest to the Sun this month.':'It’s back in July 2061, '+(Y?q(Y,'year')+(n%12?' and '+q(n%12,'month'):''):q(n%12,'month'))+' from now.'),m:'Its next closest point to the Sun is July 28, 2061. It comes by every 74 to 79 years, and the last time was 1986.',u:'n:history/955-years-ago-halleys-comet-and-the-battle-of-hastings/'};}
+ if(PLACE){const s=sunTimes(noon,PLACE.lat,PLACE.lon),p=sunTimes(noon-DAY,PLACE.lat,PLACE.lon);if(s.len&&p.len){const df=Math.round((s.len-p.len)/1000),ab=Math.abs(df),w=ab<60?ab+' second'+(ab===1?'':'s'):Math.floor(ab/60)+' min '+(ab%60)+' s';
+  c.unshift({k:'calc',h:'Daylight',s:say(ab<2?PLACE.n+' has the same daylight as yesterday, to the second.':PLACE.n+' gets '+w+(df>0?' more':' less')+' daylight than yesterday.'),m:'Worked out for the city you picked. The length of the day changes fastest around the equinoxes and hardly at all around the solstices.',u:'u:2019/10/14/day-length-vary'});}}
+ const n=Math.round(a/DAY),rot=n%c.length;for(let i=0;i<c.length;i++)out.push(c[(i+rot)%c.length]);if(hal)out.push(hal);
+ // 4. general facts, one slotted in after every two worked-out ones
+ let at=out.findIndex(f=>f.k==='calc')+2;for(let i=0;i<4;i++){out.splice(Math.min(at,out.length),0,fctAny(n*4+i));at+=3;}
+ fctMemo={key,v:out};return out;}
+// ---------- the strip at the bottom: one 320 x 50 space, the smallest standard phone ad, holding a fact for now ----------
+const FCT_IC={sky:'<path d="M12 3l1.9 6.1L20 11l-6.1 1.9L12 19l-1.9-6.1L4 11l6.1-1.9z"/>',hist:'<circle cx="12" cy="12" r="8.2"/><path d="M12 7.2V12l3.2 2"/>',calc:'<ellipse cx="12" cy="12" rx="9.4" ry="4" transform="rotate(-24 12 12)"/><circle cx="12" cy="12" r="2.4"/><circle class="f" cx="19.6" cy="7.4" r="1.7"/>',any:'<circle cx="12" cy="12" r="5"/><path d="M4.6 15.6c-2 1.8-2.7 3.1-2 3.800 1.2 1.3 6.300-1.500 11.300-6.100s8-9.400 6.900-10.700c-.6-.7-2.200-.2-4.300 1.100"/>'};
+let fctDay='',fctI=0,fctL=[],fctAt=-1e9,fctTm=0,fctF=null;const fctOn=()=>!$('fctCard').hidden;
+function fctPut(f,now){if(!f)return;fctF=f;const b=$('fact'),sw=()=>{b.querySelector('svg').innerHTML=FCT_IC[f.k];$('factH').textContent=f.h;$('factS').textContent=f.s;b.classList.remove('out');};
+ b.dataset.k=f.k;b.setAttribute('aria-label',f.h+': '+f.s+' Read more.');fctShow();clearTimeout(fctTm);if(now||RM||fctOn())sw();else{b.classList.add('out');fctTm=setTimeout(sw,180);}}
+// the card: the same fact, a little more about it, and a link to the page that backs it. Only the link needs a connection.
+function fctShow(){const f=fctF;if(!f||!fctOn())return;const [u,n]=fctUrl(f.u),a=$('fctA');$('fctT').querySelector('svg').innerHTML=FCT_IC[f.k];$('fctH').textContent=f.h;$('fctS').textContent=f.s;$('fctM').textContent=f.m;a.href=u;$('fctN').textContent=n;$('fctOffl').hidden=navigator.onLine!==false;}
+function fctOpen(){setMenu(false);panel(null);$('fctCard').hidden=false;$('fact').setAttribute('aria-expanded','true');document.body.classList.add('fctOn');fctShow();}
+function fctClose(back){if(!fctOn())return;$('fctCard').hidden=true;$('fact').setAttribute('aria-expanded','false');document.body.classList.remove('fctOn');if(back)$('fact').focus({preventScroll:true});}
+// called with the clock card: a new day gives a new fact. While time runs fast the strip keeps to general facts, which are true on any day. An open card stays on its fact.
+function fctUp(){const now=performance.now(),d=new Date(S.t),k=S.playing?'play':d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()+(PLACE?PLACE.n:'');
+ if(S.playing){if(fctDay!=='play'||now-fctAt>8000&&!fctOn()){fctI=fctDay==='play'?fctI+1:Math.floor(S.t/DAY);fctDay='play';fctAt=now;fctPut(fctAny(fctI));}return;}
+ if(k===fctDay||(dragTL&&now-fctAt<260))return;const first=!fctDay;fctDay=k;fctI=0;fctL=fctFor(S.t);fctAt=now;fctPut(fctL[0],first||dragTL);}
+function fctNext(){if(S.playing){fctI++;fctAt=performance.now();fctPut(fctAny(fctI));return;}fctI=(fctI+1)%fctL.length;fctPut(fctL[fctI]);}
+$('fact').onclick=fctOpen;$('fctNext').onclick=$('fctMore').onclick=fctNext;$('fctX').onclick=()=>fctClose(1);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&fctOn())fctClose(1);});
+addEventListener('pointerdown',e=>{if(fctOn()&&!$('fctCard').contains(e.target))fctClose();},true);
+function updateCard(){fctUp();const t=S.t,d=new Date(t);$('date').textContent=fDate.format(d);$('time').textContent=fTime.format(d);$('zone').textContent=zoneName(t);
  const nx=nextEvent(t),pv=prevEvent(t);let h='';
  const nm=e=>e.aps?esc(e.name.toLowerCase()):e.custom||e.minor||e.cny?esc(e.name):e.leap?'leap day':e.ecl?(/^[AEIOU]/.test(e.name)?'an ':'a ')+esc(e.name.toLowerCase()):'the '+esc(e.name),Nm=e=>esc(e.name);
  if(pv&&pv.hol&&t<pv.end)h='<i style="background:'+pv.col+'"></i><span>Today is '+esc(pv.short)+'</span>';
@@ -2814,7 +2989,7 @@ function mnText(err){const f=mnS.f;if(f<0)return;const T=$('mnT'),b=T.querySelec
  if(err)t=err;else if(!MNV)t='';else if(mnS.m>=0){h=MNV.ROWS[mnS.m][0];if(mnS.m===0)h='The Moon';t=(W<400&&MNV.ROWS[mnS.m][4]<0?'':'Orbits in ')+MN_TURN(MNV.ROWS[mnS.m][4])+(MNV.ROWS[mnS.m][4]<0?', backwards':'');}
  else{const n=MNV.count(f);t=n?(f===2?'1 moon':f===3?'2 moons':n===1?'1 major moon':n+' major moons')+', not to scale':'No moons';}
  b.textContent=h;sm.textContent=t;$('mnX').textContent=mnS.m>=0?PEL[f][0]:W<480?'All':'All planets';$('mnX').setAttribute('aria-label',mnS.m>=0?'Back to '+PEL[f][0]:'All planets');$('mnP').setAttribute('aria-label',mnS.m>=0?'Previous moon':'Previous planet');$('mnN').setAttribute('aria-label',mnS.m>=0?'Next moon':'Next planet');}
-function mnView(){if(mnS.vo!=null){mnS.vo=null;cam.clearViewOffset();}}
+function mnView(){if(mnS.vo!=null){mnS.vo=null;fctOff();}}
 function mnOff(){if(mnS.f<0){mnS.tw=null;mnS.a=-1;return;}mnS.f=mnS.m=-1;mnS.tw=null;mnS.a=-1;ctr.minDistance=4;document.body.classList.remove('mnf');mnSpd(false);}
 function mnPos(i,out){sysVec(i,S.t,out);return out.multiplyScalar(sysRad(i)/PEL[i][1][0]);}
 const mnF=()=>(H/2)/Math.tan(cam.fov*Math.PI/360);
@@ -2856,7 +3031,7 @@ function mnPre(dt){const now=performance.now(),D0=ctr.target.distanceTo(cam.posi
    if(D>Math.min(75,fitD*.85)&&D>mnS.pd)mnOff();}}
  else if(!tween&&mnS.pd){if(D<mnS.pd*.9995&&mnS.a>=0){if(D<fitD*.75)mnLoad();const L=Math.min(55,fitD*.6),k=Math.min(1,(mnS.pd-D)/Math.max(.001,mnS.pd-L));const sh=mnA.copy(sysPl[mnS.a].position).sub(ctr.target).multiplyScalar(k);ctr.target.add(sh);cam.position.add(sh);if(D<=L*1.02)mnFocus(mnS.a,-1,true);}
   else if(D>mnS.pd*1.0005&&ctr.target.lengthSq()>1e-6){const k=Math.min(1,(D-mnS.pd)/Math.max(.001,fitD*.97-mnS.pd)),sh=mnA.copy(ctr.target).multiplyScalar(-k);ctr.target.add(sh);cam.position.add(sh);}}
- if(mnS.w>0){const [a,b]=mnArea(),o=Math.round(mnS.w*(H/2-(a+b)/2));if(o!==mnS.vo||W!==mnS.vw||H!==mnS.vh){mnS.vo=o;mnS.vw=W;mnS.vh=H;cam.setViewOffset(W,H,0,o,W,H);}}else if(mnS.vo!=null)mnView();
+ if(mnS.w>0){const [a,b]=mnArea(),q=$('adbar').offsetHeight?24:0,o=Math.round(q+mnS.w*(H/2-(a+b)/2-q));if(o!==mnS.vo||W!==mnS.vw||H!==mnS.vh){mnS.vo=o;mnS.vw=W;mnS.vh=H;cam.setViewOffset(W,H,0,o,W,H);}}else if(mnS.vo!=null)mnView();
  D=ctr.target.distanceTo(cam.position);mnS.pd=D;cam.lookAt(ctr.target);cam.updateMatrixWorld();
  mnS.list=MNV?MNV.screen():[];}
 const MN_SL=[[-.5,0,0,1],[-.5,-1,0,-1],[0,-.5,1,0],[-1,-.5,-1,0],[0,0,.7,.7],[-1,0,-.7,.7],[0,-1,.7,-.7],[-1,-1,-.7,-.7]];

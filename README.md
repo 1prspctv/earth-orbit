@@ -23,6 +23,7 @@ An interactive 3D view of Earth orbiting the sun, showing the exact date and tim
 - Holidays: US federal holidays, on at first, with the actual date and a note when the day off moves to a weekday. Each has its own celebration of small items drifting across the view. The list can be edited (rename, switch off, add your own by date or rule like the 4th Thursday in November), and the edits save with your name and PIN. Names on the orbit start off.
 - Starting settings: closest and farthest from the sun and leap day start on with names off. Eclipses have their own names (off at first) and a small ring on the orbit; full moons have no names.
 - Tips: from the menu, or at solstice.medalkatz.com/tips, which shows them for 2 seconds, fades them over 4 while the controls stay put, then points a small tip at the menu button for 4 seconds. If the page opens on an event day, the tips wait until its celebration has finished.
+- Fact banner: a 320x50 strip at the bottom (the standard small phone ad size, kept for ads later) shows an astronomy fact for the day on screen. Tap it for a card with more and a link to its source; the arrow shows the next fact.
 
 Event times use Meeus, *Astronomical Algorithms*, chapter 27, with a Delta T correction. They match published times to within about a minute.
 
@@ -58,3 +59,4 @@ Setup: import this repo as a Vercel project, connect an Upstash Redis database t
 - Moons: positions from the IAU/WGCCRE 2015 rotation models, IMCCE satellite theories, and Yuan et al. 2021 (Astronomy & Astrophysics, Triton). Surfaces are drawn by code.
 - Close-up Earth: heights from GMTED2010 (U.S. Geological Survey) and ETOPO1 (NOAA National Centers for Environmental Information); surface from NASA's Blue Marble Next Generation; city lights from NASA Earth Observatory. See `terrain/CREDITS.txt`.
 - Holiday celebration pictures (`holiday/`): made for this site in Blender, with no outside material.
+- Fact banner: facts and links checked against NASA and JPL pages (listed in the source folder's facts-checked.csv); worked-out figures checked against astronomy-engine.
